@@ -8,7 +8,9 @@ About ten minutes, most of it reading. You need Python 3.11 or newer. Your own c
 pip install git+https://github.com/yaitsmesj/claim-check
 ```
 
-There are no other packages to install.
+There are no other packages to install. With uv, use the address
+`https://github.com/yaitsmesj/claim-check/archive/refs/heads/main.zip`, because uv can't read this kind of git repository
+(sha256) yet.
 
 ## 2. See it find a mistake
 
