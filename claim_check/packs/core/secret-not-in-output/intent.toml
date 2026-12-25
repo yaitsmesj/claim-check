@@ -1,0 +1,24 @@
+id = "core/secret-not-in-output"
+version = 1
+sentence = "For each input in {inputs}, with the marker put in place of the secret, the marker is not in the output, the error message, the printed text or the log text of {target}."
+why = "Passwords, keys and email addresses end up in logs and error messages by accident."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Secrets the code gets from somewhere else, such as a file.",
+    "Secrets changed in a way other than base64 or percent-encoding.",
+    "Logs written straight to a file or sent to another service.",
+]
+suggest_when = ["password", "passwords", "secret", "token", "api key", "key", "credentials", "email address", "pii", "personal data", "log", "logs", "logging", "proxy", "psk"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+target = "echo"
+
+[args.target]
+kind = "target"
+meaning = "The code to call."
+
+[args.inputs]
+kind = "list"
+meaning = "Inputs that contain the text SECRET where the private value goes. At least one must contain it."

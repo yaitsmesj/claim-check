@@ -1,0 +1,34 @@
+id = "core/sorted-by"
+version = 1
+sentence = "For each list in {lists}, {target} returns the same items in {order} order of the sort key {key}."
+why = "Numbers sorted as text put 10 before 9, and a careless sort can lose items."
+status = "tested"
+reviewers = []
+not_checked = [
+    "The order of items with an equal key.",
+    "Sorting names by the rules of a language.",
+]
+suggest_when = ["sort", "sorted", "sorting", "order by", "ascending", "descending", "newest first", "latest first", "ranking"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+target = "junk"
+
+[args.target]
+kind = "target"
+meaning = "Called with a list. Returns it sorted."
+
+[args.lists]
+kind = "list"
+meaning = "Lists of items to sort. Include equal keys, and numbers with a different number of digits."
+
+[args.key]
+kind = "text"
+default = ""
+meaning = "The part of each item to sort by. Leave it out when the items themselves are sorted."
+
+[args.order]
+kind = "choice"
+choices = ["rising", "falling"]
+default = "rising"
+meaning = "rising: each key is equal to or more than the one before. falling: equal to or less."

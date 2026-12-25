@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 853 507" width="853" height="507" role="img" aria-label="The report. Charges and refunds always add up: failed. After a refund of 300 from 500, a refund of 201 was accepted."><style>text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;white-space:pre}@media (prefers-reduced-motion:no-preference){.l{animation:in .25s both}@keyframes in{from{opacity:0}to{opacity:1}}}</style><rect width="100%" height="100%" rx="10" fill="#0f172a"/><path d="M0 34H853" stroke="#334155"/><text x="22" y="22" fill="#94a3b8">The check finds the mistake</text><text x="22" y="62" fill="#e2e8f0" xml:space="preserve"><tspan fill="#93c5fd">$ claim-check run examples/node-payments/claims.toml</tspan></text>
+<text x="22" y="83" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:0.72s"></text>
+<text x="22" y="104" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:0.84s">Request: Build a payment system with refunds</text>
+<text x="22" y="125" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:0.96s"></text>
+<text x="22" y="146" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:1.08s"><tspan fill="#fb7185">[FAIL]</tspan> Charges and refunds always add up</text>
+<text x="22" y="167" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:1.20s"><tspan fill="#fda4af">       -&gt; payments/refund-within-charge: after a refund of 300 from 500, a refund of 201 was</tspan></text>
+<text x="22" y="188" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:1.32s">       accepted</text>
+<text x="22" y="209" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:1.44s">       <tspan fill="#4ade80">[PASS]</tspan> payments/retry-charges-once (1 cases)</text>
+<text x="22" y="230" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:1.56s">       <tspan fill="#fb7185">[FAIL]</tspan> payments/refund-within-charge (2 cases)</text>
+<text x="22" y="251" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:1.68s">       <tspan fill="#4ade80">[PASS]</tspan> payments/bad-amount-refused (6 cases)</text>
+<text x="22" y="272" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:1.80s">       <tspan fill="#4ade80">[PASS]</tspan> payments/declined-changes-nothing (1 cases)</text>
+<text x="22" y="293" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:1.92s">       <tspan fill="#fb7185">[FAIL]</tspan> payments/ledger-matches (16 cases)</text>
+<text x="22" y="314" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:2.04s"></text>
+<text x="22" y="335" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:2.16s"><tspan fill="#fcd34d">Nobody checked these (no check exists yet):</tspan></text>
+<text x="22" y="356" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:2.28s">- Two charges at the same moment</text>
+<text x="22" y="377" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:2.40s">- Messages from the payment provider</text>
+<text x="22" y="398" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:2.52s"></text>
+<text x="22" y="419" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:2.64s"><tspan fill="#fcd34d">These need a person to decide:</tspan></text>
+<text x="22" y="440" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:2.76s">- Who may refund, and until when</text>
+<text x="22" y="461" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:2.88s"></text>
+<text x="22" y="482" fill="#e2e8f0" xml:space="preserve" class="l" style="animation-delay:3.00s">0 passed, 1 failed, 0 could not run, 2 with no check, 1 left to you</text></svg>

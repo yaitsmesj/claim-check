@@ -1,0 +1,17 @@
+name = "payments"
+version = 1
+description = "Checks for code that charges and refunds. Use a test copy with a pretend payment provider, never real money."
+tasks = ["payment", "payments", "checkout", "billing", "stripe", "refund", "subscription"]
+maintainers = []
+
+# Shown to everyone who uses this pack, so nobody mistakes a pass for the whole job.
+no_check = [
+    "Two charges at the same moment.",
+    "Rules for storing card data.",
+    "Taxes, discounts and currency conversion.",
+    "That your pretend payment provider behaves like the real one.",
+    "Chargebacks and disputes.",
+]
+left_to_you = [
+    "Prices, refund rules and what the customer is told.",
+]

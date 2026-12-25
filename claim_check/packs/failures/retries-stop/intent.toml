@@ -1,0 +1,35 @@
+id = "failures/retries-stop"
+version = 1
+sentence = "While the dependency is broken by {break_it}, one {action} leads to at least one and no more than {limit} attempts, and {attempts} returns how many."
+why = "Retries without an end turn a short outage into a long one."
+status = "tested"
+reviewers = []
+not_checked = [
+    "The waiting time between attempts.",
+]
+suggest_when = ["error handling", "handle errors", "error", "errors", "failure", "failures", "fails", "retry", "retries", "outage", "timeout", "unavailable", "fallback", "resilient"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+attempts = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Puts everything back to the start, with the dependency working. Called with no input."
+
+[args.action]
+kind = "target"
+meaning = "The code being checked. Called with no input."
+
+[args.break_it]
+kind = "target"
+meaning = "Makes every call to the dependency fail. Called with no input."
+
+[args.attempts]
+kind = "target"
+meaning = "Returns how many times the dependency was called since the last reset. Called with no input."
+
+[args.limit]
+kind = "any"
+meaning = "The highest number of attempts for one action."

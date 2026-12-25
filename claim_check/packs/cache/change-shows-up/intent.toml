@@ -1,0 +1,23 @@
+id = "cache/change-shows-up"
+version = 1
+sentence = "After each call to {write} with a key and a new value, the next {read} of that key returns the new value, and {read} of another key returns the same value as before."
+why = "The best known cache bug: the data changes, and people keep seeing the old copy."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Changes made by another program.",
+    "A read and a write at the same moment.",
+]
+suggest_when = ["cache", "cached", "caching", "stale", "out of date", "invalidate", "invalidation", "refresh"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+read = "junk"
+
+[args.write]
+kind = "target"
+meaning = "Changes the original data. Called with a key and a value."
+
+[args.read]
+kind = "target"
+meaning = "Reads through the cache. Called with a key."

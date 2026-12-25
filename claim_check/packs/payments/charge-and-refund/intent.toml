@@ -1,0 +1,33 @@
+id = "payments/charge-and-refund"
+version = 1
+sentence = "{charge} and {refund} keep {total} equal to a ledger, for charges and refunds tried once or twice, a refused amount, and a charge declined after {decline_next}."
+why = "The part of 'build a payment system' that has one defined result, made of four small intents and one check of them together."
+status = "tested"
+reviewers = []
+includes = ["payments/retry-charges-once", "payments/refund-within-charge", "payments/bad-amount-refused", "payments/declined-changes-nothing"]
+whole = "payments/ledger-matches"
+not_checked = [
+    "Everything listed under no_check in this pack.",
+    "Messages from the payment provider: use payments/signed-messages-only.",
+]
+suggest_when = ["payment", "payments", "pay", "checkout", "charge", "billing", "stripe", "purchase", "order", "invoice", "subscription", "refund", "refunds"]
+
+[args.reset]
+kind = "target"
+meaning = "Starts again with no payments. Called with no input."
+
+[args.charge]
+kind = "target"
+meaning = "Called with an order, an amount and a request key."
+
+[args.refund]
+kind = "target"
+meaning = "Called with an order, an amount and a request key."
+
+[args.total]
+kind = "target"
+meaning = "Called with an order. Returns charged minus refunded, as a whole number. 0 for an unknown order. Read it from the payment provider if you can."
+
+[args.decline_next]
+kind = "target"
+meaning = "Makes the pretend provider decline the next charge. Called with no input."

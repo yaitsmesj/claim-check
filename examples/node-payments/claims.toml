@@ -1,0 +1,13 @@
+request = "Build a payment system with refunds"
+
+no_check = ["Two charges at the same moment", "Messages from the payment provider"]
+left_to_you = ["Who may refund, and until when"]
+
+[[claim]]
+intent = "payments/charge-and-refund"
+about = "Charges and refunds always add up"
+reset = { session = ["node", "adapter.js"], call = "reset" }
+charge = { session = ["node", "adapter.js"], call = "charge" }
+refund = { session = ["node", "adapter.js"], call = "refund" }
+total = { session = ["node", "adapter.js"], call = "total" }
+decline_next = { session = ["node", "adapter.js"], call = "decline_next" }

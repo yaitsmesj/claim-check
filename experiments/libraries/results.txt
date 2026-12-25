@@ -1,0 +1,39 @@
+passed        json (Python)            core/round-trip-equal          300  
+passed        json (Python)            core/only-listed-errors        300  
+passed        json (Python)            core/output-parses             300  
+passed        orjson                   core/round-trip-equal          300  
+passed        orjson                   core/only-listed-errors        300  
+passed        orjson                   core/output-parses             300  
+passed        ujson                    core/round-trip-equal          300  
+passed        ujson                    core/only-listed-errors        300  
+passed        ujson                    core/output-parses             300  
+passed        simplejson               core/round-trip-equal          300  
+passed        simplejson               core/only-listed-errors        300  
+passed        msgpack                  core/round-trip-equal          300  
+passed        PyYAML                   core/round-trip-equal          300  
+passed        PyYAML                   core/only-listed-errors        300  
+passed        plistlib (Python)        core/round-trip-equal          300  
+passed        tomli-w + tomllib        core/round-trip-equal          300  
+passed        tomli-w + tomllib        core/output-parses             300  
+passed        tomlkit                  core/round-trip-equal          300  
+passed        tomlkit                  core/output-parses             300  
+passed        tomlkit                  core/only-listed-errors        300  
+passed        xmltodict                core/output-parses             300  
+passed        csv (Python)             core/round-trip-equal          300  
+failed        configparser (Python)    core/round-trip-equal           12  {'key0': 'ññx\nz.', 'key1': "1'", 'key2': 'a z<{5\\2 .', 'key3': '\n\téc'} came back as {'key0': 'ññx\nz.', 'key1': "1'", 'key2': 'a z<{5\\2 .', 'key3': '\néc'}
+passed        python-dotenv            core/round-trip-equal          300  
+passed        html (Python)            core/round-trip-equal          300  
+passed        urllib quote (Python)    core/round-trip-equal          300  
+passed        shlex (Python)           core/round-trip-equal          300  
+passed        shlex (Python)           core/only-listed-errors        300  
+passed        base64 (Python)          core/round-trip-equal          300  
+passed        cachetools               cache/basic-cache              991  
+passed        cachelib                 cache/basic-cache              991  
+passed        diskcache                cache/basic-cache              991  
+passed        node-cache (npm)         cache/basic-cache              991  
+passed        lru-cache (npm)          cache/basic-cache              991  
+passed        memory-cache (npm)       cache/basic-cache              991  
+passed        tenacity                 failures/dependency-outage       4  
+failed        tenacity                 failures/dependency-outage       4  failures/failure-is-reported: the action ended with an error that is not in the list: RetryError: RetryError[<Future at 0x... state=finished raised ConnectionError>]
+passed        backoff                  failures/dependency-outage       4  
+25 libraries, 38 claims: {'passed': 36, 'failed': 2, 'could not run': 0}

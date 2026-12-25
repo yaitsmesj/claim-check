@@ -1,0 +1,12 @@
+# Terms used by this pack, on top of the ones in core.
+
+key = "The name a value is stored under."
+store = "Calling the set target with a key, a value and a number of seconds."
+stored = "Given to the set target with a key and a number of seconds."
+lifetime = "The number of seconds given when the value was stored."
+seconds = "Seconds on the clock the cache uses. The advance target moves that clock, or waits."
+deleted = "The delete target was called with the key."
+miss = "What get returns when there is no value under the key."
+operations = "Calls to set, get, delete and advance, chosen by a random generator with a fixed seed."
+"plain table" = "A list of keys, values and end times kept by the check, with no code from the cache."
+cache = "The code behind the get, set, delete, advance and reset targets."

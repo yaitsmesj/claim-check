@@ -1,0 +1,50 @@
+id = "cache/matches-plain-table"
+version = 1
+sentence = "For {count} random operations on {set}, {get}, {delete} and {advance}, {get} returns at each step what a plain table returns."
+why = "Each part can pass on its own and still fail together, for example when a value is stored again after it expired."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Orders of operations that were not tried.",
+]
+suggest_when = ["cache", "cached", "caching", "memoize", "memoise", "ttl", "expire", "expires", "expiry", "redis"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+get = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Empties the cache. Called with no input."
+
+[args.set]
+kind = "target"
+meaning = "Called with a key, a value and a lifetime in seconds."
+
+[args.get]
+kind = "target"
+meaning = "Called with a key."
+
+[args.delete]
+kind = "target"
+meaning = "Called with a key."
+
+[args.advance]
+kind = "target"
+meaning = "Called with a number of seconds. Moves a fake clock forward, or waits."
+
+[args.miss]
+kind = "any"
+default = "<none>"
+meaning = "What get returns when there is nothing. Leave it out when get returns nothing (None or null)."
+
+[args.count]
+kind = "any"
+default = 300
+meaning = "How many operations to try."
+
+[args.seed]
+kind = "any"
+default = 1
+meaning = "Another seed gives other operations."

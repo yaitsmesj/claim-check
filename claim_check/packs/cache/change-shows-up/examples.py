@@ -1,0 +1,32 @@
+def store(clear="one"):
+    data, cache = {}, {}
+
+    def write(key, value):
+        data[key] = value
+        if clear == "one":
+            cache.pop(key, None)
+        elif clear == "all":
+            cache.clear()
+        elif clear == "first time":
+            cache.setdefault(key, value)
+        elif clear == "wrong key":
+            cache.pop("key:" + key, None)
+
+    def read(key):
+        if key not in cache:
+            cache["a" if clear == "one key for all" else key] = data[key]
+        return cache.get(key)
+
+    return {"write": write, "read": read}
+
+
+def good():
+    yield "drops the old copy", store()
+    yield "drops everything", store("all")
+
+
+def bugs():
+    yield "never drops the copy", store("none")
+    yield "drops a differently written key", store("wrong key")
+    yield "keeps the first copy", store("first time")
+    yield "one place for all keys", store("one key for all")

@@ -1,0 +1,32 @@
+id = "core/listed-input-refused"
+version = 1
+sentence = "{target} ends with an error in the list {errors} for each input in {refused}, and returns a value for each input in {accepted}."
+why = "Checking only the refusals would pass code that refuses everything, so this needs both lists."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Inputs in neither list.",
+    "That the error message helps the reader.",
+    "That nothing was changed before the refusal.",
+]
+suggest_when = ["validate", "validation", "invalid", "reject", "refuse", "required", "limit", "maximum", "minimum", "form", "must be", "only allow", "restrict"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+target = "junk"
+
+[args.target]
+kind = "target"
+meaning = "The code to call."
+
+[args.refused]
+kind = "list"
+meaning = "Inputs that must end in an error."
+
+[args.accepted]
+kind = "list"
+meaning = "Inputs that must not end in an error."
+
+[args.errors]
+kind = "list"
+meaning = "Names of the errors that count as a refusal, such as \"ValueError\" or \"exit 1\"."

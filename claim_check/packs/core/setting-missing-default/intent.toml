@@ -1,0 +1,32 @@
+id = "core/setting-missing-default"
+version = 1
+sentence = "{read} returns {default} when the setting {name} is missing."
+why = "Most people never set the option, so this is the behaviour most people get."
+status = "tested"
+reviewers = []
+not_checked = [
+    "That this default is a wise choice.",
+]
+suggest_when = ["setting", "settings", "option", "options", "config", "configuration", "configurable", "configure", "environment variable", "env var", "flag", "toggle", "enable", "enabled", "disable", "switch", "preference", "mode", "default"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+read = "junk"
+
+[args.read]
+kind = "target"
+meaning = "Returns what the setting leads to. It must read the setting each time it is called."
+
+[args.name]
+kind = "text"
+meaning = "Name of the setting."
+
+[args.given_as]
+kind = "choice"
+choices = ["environment", "argument"]
+default = "environment"
+meaning = "environment: an environment variable. argument: the target is called with a table of settings."
+
+[args.default]
+kind = "any"
+meaning = "What {read} must return when the setting is missing."

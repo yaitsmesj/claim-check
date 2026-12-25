@@ -1,0 +1,29 @@
+id = "signin/password-not-stored"
+version = 1
+sentence = "After {sign_up}, the password, its base64 and its direct hash appear nowhere in the stored data that {stored} returns."
+why = "When a database leaks, a password stored like this is known at once."
+status = "tested"
+reviewers = []
+not_checked = [
+    "That the method used is slow enough to resist guessing.",
+    "Data that {stored} leaves out.",
+]
+suggest_when = ["password", "passwords", "sign up", "account", "accounts", "authentication", "hash", "bcrypt"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+stored = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Starts again with no accounts. Called with no input."
+
+[args.sign_up]
+kind = "target"
+setup = true
+meaning = "Makes an account. Called with a name and a password. If names must be email addresses, let your adapter add the rest."
+
+[args.stored]
+kind = "target"
+meaning = "Returns the stored data: everything in the database or files, as one text."

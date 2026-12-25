@@ -1,0 +1,24 @@
+id = "uploads/name-stays-inside"
+version = 1
+sentence = "After {upload} of a file with each climbing name, nothing was stored outside the folder that {folder} returns."
+why = "A name such as ../../app.py can replace a file of the program itself."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Places further away than the folder that holds the upload folder.",
+    "Links inside the upload folder.",
+]
+suggest_when = ["upload", "uploads", "file upload", "attachment", "attachments", "avatar", "image", "images", "photo", "document", "documents", "filename", "file name", "path traversal"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+upload = "junk"
+folder = "junk"
+
+[args.upload]
+kind = "target"
+meaning = "Called with a file name and the content as base 64 text. Returns what is needed to get the file back."
+
+[args.folder]
+kind = "target"
+meaning = "Returns the full path of the folder where uploads are kept. It must sit in a folder of its own, made for the test."

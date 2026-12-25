@@ -1,0 +1,28 @@
+id = "payments/retry-charges-once"
+version = 1
+sentence = "When {charge} runs twice with the same order, amount and request key, {total} is equal to the amount, and a charge with another request key adds to it."
+why = "A lost connection makes the customer or the program try again. That must not cost the customer twice."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Two tries at the same moment.",
+    "Retries with a new request key: your program must send the same one.",
+]
+suggest_when = ["payment", "payments", "pay", "checkout", "charge", "billing", "stripe", "purchase", "order", "invoice", "subscription", "retry", "twice", "duplicate"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+total = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Starts again with no payments. Called with no input."
+
+[args.charge]
+kind = "target"
+meaning = "Called with an order, an amount and a request key."
+
+[args.total]
+kind = "target"
+meaning = "Called with an order. Returns charged minus refunded, as a whole number. 0 for an unknown order. Read it from the payment provider if you can."

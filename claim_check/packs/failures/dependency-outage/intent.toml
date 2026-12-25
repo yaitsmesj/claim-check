@@ -1,0 +1,44 @@
+id = "failures/dependency-outage"
+version = 1
+sentence = "While the dependency is broken by {break_it}, {action} ends with an error in {errors} after no more than {limit} {attempts}, {state} is the same as before, and after {mend} one action changes it once."
+why = "A defined meaning for 'add error handling', made of three small intents and one check of them together."
+status = "tested"
+reviewers = []
+includes = ["failures/failure-is-reported", "failures/failure-changes-nothing", "failures/retries-stop"]
+whole = "failures/recovers-with-one-change"
+not_checked = [
+    "Everything listed under no_check in this pack.",
+]
+suggest_when = ["error handling", "handle errors", "error", "errors", "failure", "failures", "fails", "retry", "retries", "outage", "timeout", "unavailable", "fallback", "resilient"]
+
+[args.reset]
+kind = "target"
+meaning = "Puts everything back to the start, with the dependency working. Called with no input."
+
+[args.action]
+kind = "target"
+meaning = "The code being checked. Called with no input."
+
+[args.break_it]
+kind = "target"
+meaning = "Makes every call to the dependency fail. Called with no input."
+
+[args.mend]
+kind = "target"
+meaning = "Makes the dependency work again. Called with no input."
+
+[args.state]
+kind = "target"
+meaning = "Returns everything the action could change. Called with no input."
+
+[args.attempts]
+kind = "target"
+meaning = "Returns how many times the dependency was called since the last reset. Called with no input."
+
+[args.errors]
+kind = "list"
+meaning = "Names of the errors the action may end with, such as \"PaymentError\"."
+
+[args.limit]
+kind = "any"
+meaning = "The highest number of attempts for one action."

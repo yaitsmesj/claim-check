@@ -1,0 +1,187 @@
+# Mistakes people and AIs make, one at a time. `python projects/shop/plant_bugs.py` puts each one in a copy of the
+# shop and runs the claims. "missed = true" marks the ones that no claim notices yet. Those are the best issues to pick.
+
+[[bug]]
+what = "Capital letters in a password are ignored"
+file = "accounts.py"
+find = "hashlib.scrypt(password.encode()"
+put = "hashlib.scrypt(password.lower().encode()"
+
+[[bug]]
+what = "Signing out only answers politely"
+file = "accounts.py"
+find = '''self.db.execute("delete from sessions where token = ?", (token,))'''
+put = "pass"
+
+[[bug]]
+what = "A reset link works again and again"
+file = "accounts.py"
+find = '''self.db.execute("delete from resets where code = ?", (code,))'''
+put = "pass"
+
+[[bug]]
+what = "Anyone who is signed in can read every note"
+file = "accounts.py"
+find = "row[0] != self.who(token)"
+put = "self.who(token) is None"
+
+[[bug]]
+what = "Passwords are stored as a plain sha256"
+file = "accounts.py"
+find = "return hashlib.scrypt(password.encode(), salt=salt, n=COST, r=8, p=1)"
+put = "return hashlib.sha256(password.encode()).digest()"
+
+[[bug]]
+what = "A new page was added and nobody protected it"
+file = "web.py"
+find = 'PUBLIC = {'
+put = 'PUBLIC = {"/admin/export": "Export of products", '
+
+[[bug]]
+what = "Search finds products with any of the words"
+file = "products.py"
+find = "if all("
+put = "if any("
+
+[[bug]]
+what = "Search cares about capital letters"
+file = "products.py"
+find = 'in p["name"].casefold()'
+put = 'in p["name"]'
+
+[[bug]]
+what = "Prices are sorted as text"
+file = "products.py"
+find = 'key=lambda p: p["price"]'
+put = 'key=lambda p: str(p["price"])'
+
+[[bug]]
+what = "Sorting changes the list of the shop"
+file = "products.py"
+find = 'return sorted(products, key=lambda p: p["price"])'
+put = 'products.sort(key=lambda p: p["price"]); return products'
+
+[[bug]]
+what = "Each page skips one product"
+file = "products.py"
+find = '"next": end if'
+put = '"next": end + 1 if'
+
+[[bug]]
+what = "The price cache is not emptied when a price changes"
+file = "products.py"
+find = "self.drop(product)"
+put = "pass"
+
+[[bug]]
+what = "Prices stay in the cache for ever"
+file = "products.py"
+find = "if self.clock() >= end:"
+put = "if value is None:"
+
+[[bug]]
+what = "An empty import file crashes the shop"
+file = "products.py"
+find = "return json.loads(text)"
+put = "return json.loads(text if text[0] != '#' else text[1:])"
+
+[[bug]]
+what = "Trying a payment again charges twice"
+file = "payments.py"
+find = 'if ("charge", key) not in self.done:'
+put = "if True:"
+
+[[bug]]
+what = "Part refunds add up to more than was paid"
+file = "payments.py"
+find = "left = self.paid.get(order, 0) - self.refunded.get(order, 0)"
+put = "left = self.paid.get(order, 0)"
+
+[[bug]]
+what = "A negative amount is accepted"
+file = "payments.py"
+find = "or amount <= 0"
+put = ""
+
+[[bug]]
+what = "A declined payment is hidden"
+file = "payments.py"
+find = '''self.done["charge", key] = self.provider.charge(order, amount)'''
+put = '''
+try:
+                self.done["charge", key] = self.provider.charge(order, amount)
+            except PaymentRefused:
+                return None'''
+
+[[bug]]
+what = "Photos keep the name they came with"
+file = "photos.py"
+find = '''secrets.token_hex(12) + (f".{ending}" if ending in ("jpg", "png", "gif") else "")'''
+put = "name"
+
+[[bug]]
+what = "The size limit is one byte off"
+file = "photos.py"
+find = "> self.limit"
+put = ">= self.limit"
+
+[[bug]]
+what = "A failed mail is only written in the log"
+file = "mail.py"
+find = 'raise MailFailed(f"the confirmation of {order} was not sent")'
+put = 'log.error("not sent")'
+
+[[bug]]
+what = "The whole card number is in the log"
+file = "mail.py"
+find = "card[-4:]"
+put = "card"
+
+[[bug]]
+what = "An unknown currency quietly becomes a dollar"
+file = "settings.py"
+find = '''raise ValueError(f"SHOP_CURRENCY must be one of {', '.join(CURRENCIES)}, not {name!r}")'''
+put = 'return "$"'
+
+[[bug]]
+what = "The order form accepts 0 pieces"
+file = "settings.py"
+find = "1 <= int(text)"
+put = "0 <= int(text)"
+
+# --- not noticed yet ---
+
+[[bug]]
+what = "Reset codes are short enough to guess"
+file = "accounts.py"
+find = "code = secrets.token_urlsafe(24)"
+put = 'code = f"{secrets.randbelow(10**6):06}"'
+missed = true
+
+[[bug]]
+what = "The session cookie can be read by scripts on the page"
+file = "web.py"
+find = "; HttpOnly"
+put = ""
+missed = true
+
+[[bug]]
+what = "Someone who signs up with a name that is taken gets the account"
+file = "accounts.py"
+find = 'raise Refused("this name is taken")'
+put = "pass"
+missed = true
+
+[[bug]]
+what = "The password form has no label for its field"
+file = "web.py"
+find = "<label>Password <input name=\"password\" type=\"password\"></label>"
+put = "<input name=\"password\" type=\"password\">"
+missed = true
+
+[[bug]]
+what = "The cost of guessing passwords is almost nothing"
+file = "accounts.py"
+find = "COST = 2**4"
+put = "COST = 2"
+missed = true

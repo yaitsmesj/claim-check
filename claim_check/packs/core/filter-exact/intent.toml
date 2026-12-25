@@ -1,0 +1,32 @@
+id = "core/filter-exact"
+version = 1
+sentence = "For each query in {queries}, {target} returns each item of {items} for which {keep} returns true, and no other item."
+why = "Filters fail in two ways: showing something that does not match, and hiding something that does."
+status = "tested"
+reviewers = []
+not_checked = [
+    "The order of the results.",
+    "That {keep} says what you mean: read it yourself.",
+    "Speed with many items.",
+]
+suggest_when = ["filter", "filters", "search", "find", "only show", "shows only", "list", "listing", "hide", "hidden", "latest", "matching", "query", "category"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+target = "junk"
+
+[args.target]
+kind = "target"
+meaning = "Called with the items and one query. Returns a list."
+
+[args.items]
+kind = "list"
+meaning = "The items to filter."
+
+[args.queries]
+kind = "list"
+meaning = "The queries to try."
+
+[args.keep]
+kind = "target"
+meaning = "Called with one item and one query. Returns true when the item belongs in the result. Write it separately from the code being checked."

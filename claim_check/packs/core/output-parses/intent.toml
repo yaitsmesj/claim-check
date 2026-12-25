@@ -1,0 +1,28 @@
+id = "core/output-parses"
+version = 1
+sentence = "For each input in {inputs}, the output of {target} is text that the {format} parser of the Python standard library reads without an error."
+why = "Files put together from pieces of text break as soon as a value contains a quote or a line break."
+status = "tested"
+reviewers = []
+not_checked = [
+    "That the content of the output is what you want.",
+    "Rules of a schema.",
+]
+suggest_when = ["json", "toml", "xml", "config", "export", "output", "generate", "report", "format", "api"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+target = "junk"
+
+[args.target]
+kind = "target"
+meaning = "Returns or prints the text."
+
+[args.inputs]
+kind = "inputs"
+meaning = "A list of inputs, or a table such as { generate = \"text\", count = 200, seed = 1 }."
+
+[args.format]
+kind = "choice"
+choices = ["json", "toml", "xml"]
+meaning = "json, toml or xml."

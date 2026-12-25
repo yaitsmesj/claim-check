@@ -1,0 +1,498 @@
+{
+ "a": {
+  "102": {
+   "claims": [],
+   "left_to_you": [],
+   "no_check": [
+    "With piped input and no flag, the full response goes to stdout non-streamed and no TUI opens.",
+    "With -f or --force-interactive, the TUI opens when stdin is a pipe or file.",
+    "In forced interactive mode the piped input is part of the chat, and the user can continue by keyboard.",
+    "Without piped input, the TUI starts as before."
+   ]
+  },
+  "107": {
+   "claims": [],
+   "left_to_you": [],
+   "no_check": [
+    "For a date range ending 4/11/2025, the most recent week of new member retention shown is March 28th 2025.",
+    "For any end date, the chart includes every week whose retention period is complete.",
+    "The retention values shown equal those computed from the underlying member data."
+   ]
+  },
+  "109": {
+   "claims": [
+    "core/filter-exact"
+   ],
+   "left_to_you": [
+    "Whether missing access in full screen is a bug or intended."
+   ],
+   "no_check": [
+    "Pressing ctrl-f in full screen logs opens the filter by severity modal.",
+    "Closing the modal returns to the full screen logs view.",
+    "Ctrl-f on the main dashboard still opens the modal."
+   ]
+  },
+  "11": {
+   "claims": [
+    "core/listed-input-refused"
+   ],
+   "left_to_you": [
+    "Whether generated or test files need an @author."
+   ],
+   "no_check": [
+    "The validation runs in every Maven build without an extra command.",
+    "The failure message names each Java file that has no @author."
+   ]
+  },
+  "116": {
+   "claims": [
+    "core/setting-value-used",
+    "core/setting-missing-default",
+    "core/secret-not-in-output",
+    "failures/failure-is-reported"
+   ],
+   "left_to_you": [
+    "The look of the proxy settings and the wording of the error message.",
+    "Whether the browser should open automatically or only after a click."
+   ],
+   "no_check": [
+    "With valid proxy settings, the update check and download succeed through the proxy.",
+    "Proxy settings entered by the user are still there after a restart.",
+    "A long error message wraps and is fully visible in the window.",
+    "When the update check fails, the browser opens at the current release page."
+   ]
+  },
+  "122": {
+   "claims": [
+    "core/setting-value-used",
+    "core/setting-missing-default",
+    "core/setting-unknown-refused",
+    "core/secret-not-in-output",
+    "failures/failure-is-reported"
+   ],
+   "left_to_you": [
+    "Whether to use SASL PLAIN with the token or CBS put-token.",
+    "Whether the E2E tests are marked blocked until the fix."
+   ],
+   "no_check": [
+    "In entra mode, the app requests a token for AMQP_ENTRA_AUDIENCE with the managed identity AMQP_ENTRA_CLIENT_ID.",
+    "In entra mode, the app authenticates to Service Bus with that token and the consumer receives the sent messages.",
+    "The token is renewed before it expires so that sending continues.",
+    "Every source with a Service Bus template has an AMQP app that handles entra mode."
+   ]
+  },
+  "14": {
+   "claims": [
+    "core/same-output-as-before"
+   ],
+   "left_to_you": [
+    "Whether the new column widths look balanced and readable."
+   ],
+   "no_check": [
+    "No player table renders an ID column in its header, loading rows or populated rows.",
+    "Positions and Age appear in swapped order in every view that uses the shared player table.",
+    "Each view's column width definitions match its rendered columns one to one, with no width reserved for ID.",
+    "Header cells, the five loading rows and populated rows have equal column edges at each supported screen width.",
+    "Clicking each sortable header sorts by that header's own column.",
+    "The change adds no !important and no CSS override, and no unused ID-column configuration remains."
+   ]
+  },
+  "15": {
+   "claims": [],
+   "left_to_you": [
+    "Whether the API is intuitive and the documentation is clear.",
+    "Whether the travelling slash looks and feels right in play."
+   ],
+   "no_check": [
+    "A slash configured through the API moves over time along the configured path, speed and duration.",
+    "A dash attack can be given a travelling slash through the API.",
+    "A travelling slash deals damage at its current position while it moves.",
+    "Movesets without a travelling slash behave as before.",
+    "Each public member of the new API has documentation."
+   ]
+  },
+  "19": {
+   "claims": [
+    "core/login-required"
+   ],
+   "left_to_you": [
+    "The wording of the app overview and features, and the look of the page.",
+    "Whether to build a new home page or use the login page as root."
+   ],
+   "no_check": [
+    "A request to / without a login returns the home page and no redirect to /login.",
+    "The home page has working links to sign up and log in."
+   ]
+  },
+  "22": {
+   "claims": [],
+   "left_to_you": [
+    "The button label, the toast wording and the guide wording."
+   ],
+   "no_check": [
+    "The secondary button copies the selected dot-walk path followed by = and the value placeholder.",
+    "The existing copy action still copies the plain path.",
+    "A confirmation appears after a successful copy and then disappears.",
+    "The secondary copy button appears in the toolbar beside the existing copy button.",
+    "The guide page describes the new button."
+   ]
+  },
+  "24": {
+   "claims": [],
+   "left_to_you": [
+    "What counts as the same macro in two documents.",
+    "Whether the result goes on a separate page and how it looks."
+   ],
+   "no_check": [
+    "Differences between the outputs of the same macro in two documents are reported, and equal outputs show no difference.",
+    "Each macro is paired with its counterpart in the other document, and a macro with no counterpart is shown as unmatched.",
+    "The switch shows both macro outputs side by side without comparing them."
+   ]
+  },
+  "4": {
+   "claims": [
+    "core/output-parses",
+    "core/same-output-as-before"
+   ],
+   "left_to_you": [
+    "The name and layout of the new comparison object."
+   ],
+   "no_check": [
+    "With --compare-history and json or yaml output, the output has an object holding the comparison results.",
+    "The comparison values in the json or yaml output equal those in the normal text output."
+   ]
+  },
+  "41": {
+   "claims": [
+    "core/login-required"
+   ],
+   "left_to_you": [
+    "Which pages are meant to be protected."
+   ],
+   "no_check": [
+    "Every protected page calls checkLogin() before it does anything else.",
+    "No page contains its own inline isset($_SESSION) login check."
+   ]
+  },
+  "49": {
+   "claims": [
+    "core/setting-value-used",
+    "core/same-output-as-before"
+   ],
+   "left_to_you": [
+    "Which multiplier gives good game balance."
+   ],
+   "no_check": [
+    "The change takes effect in the running game: salvaging a common dagger pays the multiplied number of runes."
+   ]
+  },
+  "50": {
+   "claims": [
+    "core/same-output-as-before"
+   ],
+   "left_to_you": [],
+   "no_check": [
+    "With a topic and no token, the plugin sends a request that ntfy accepts and the message arrives on that topic.",
+    "With no token set, the request carries no authorization header."
+   ]
+  },
+  "65": {
+   "claims": [
+    "core/listed-input-refused",
+    "core/same-output-as-before"
+   ],
+   "left_to_you": [
+    "Whether the error message is clear."
+   ],
+   "no_check": [
+    "Both package scripts get the version from scripts/get-version.sh and contain no inline sed extraction.",
+    "Neither package script contains the 0.1.0 fallback.",
+    "When the version cannot be found, the package script stops with a non-zero exit code and an error message and makes no package."
+   ]
+  },
+  "71": {
+   "claims": [],
+   "left_to_you": [
+    "Which layout is used and whether it is easy to read."
+   ],
+   "no_check": [
+    "For a list of any length, including lengths that are not a multiple of 4, every element is displayed exactly once and in order.",
+    "An empty list is displayed without an error."
+   ]
+  },
+  "74": {
+   "claims": [
+    "core/setting-missing-default",
+    "core/setting-value-used"
+   ],
+   "left_to_you": [
+    "Whether the default should be manual or none."
+   ],
+   "no_check": [
+    "With the packaged default, VS Code makes no automatic update check and shows no update prompt.",
+    "Installing or upgrading the package keeps the user's existing VS Code settings."
+   ]
+  },
+  "90": {
+   "claims": [
+    "failures/retries-stop",
+    "failures/failure-is-reported"
+   ],
+   "left_to_you": [
+    "Which model to use for repairs.",
+    "Where the line lies between a small and a full rerequest.",
+    "Whether to exit or go interactive after a failed repair."
+   ],
+   "no_check": [
+    "When some hunks fail to apply, a new request is sent with the full failed files, the failure details and instructions to output corrected diffs.",
+    "Corrected diffs from the model are applied, and hunks that already applied are not applied again.",
+    "No repair request is sent when every hunk applies.",
+    "The full rerequest uses the arguments in the rmfilter_command tag and includes the full model output.",
+    "The heuristic picks the small or the full request according to its defined mismatch threshold.",
+    "If the repair fails, the program exits with an error or enters interactive mode."
+   ]
+  },
+  "91": {
+   "claims": [],
+   "left_to_you": [],
+   "no_check": [
+    "SVNmentions.php passes the PHP syntax check.",
+    "The new node's id is set to the source value from the embed variables."
+   ]
+  }
+ },
+ "b": {
+  "102": {
+   "claims": [
+    "core/same-output-as-before"
+   ],
+   "left_to_you": [],
+   "no_check": [
+    "With piped input and no flag, no TUI opens and a non-streamed response goes to stdout.",
+    "With -f or --force-interactive, the TUI loads with the piped input and accepts further keyboard input."
+   ]
+  },
+  "107": {
+   "claims": [
+    "core/filter-exact"
+   ],
+   "left_to_you": [
+    "How each week should be labelled."
+   ],
+   "no_check": []
+  },
+  "109": {
+   "claims": [],
+   "left_to_you": [],
+   "no_check": [
+    "Pressing ctrl-f in the full screen logs view opens the severity filter modal.",
+    "A filter chosen there applies to the full screen logs, and closing the modal returns to that view."
+   ]
+  },
+  "11": {
+   "claims": [
+    "core/listed-input-refused"
+   ],
+   "left_to_you": [
+    "Whether test and generated sources are included.",
+    "Wording of the failure message."
+   ],
+   "no_check": [
+    "The validation runs as part of every Maven build."
+   ]
+  },
+  "116": {
+   "claims": [
+    "core/setting-value-used",
+    "core/setting-missing-default",
+    "core/secret-not-in-output",
+    "failures/failure-is-reported"
+   ],
+   "left_to_you": [
+    "Design of the proxy settings screen.",
+    "Wording of the error message."
+   ],
+   "no_check": [
+    "When the update check fails, the browser opens the current release page.",
+    "A long error message wraps and stays fully visible."
+   ]
+  },
+  "122": {
+   "claims": [
+    "core/setting-defined",
+    "core/secret-not-in-output",
+    "core/same-output-as-before",
+    "failures/failure-is-reported"
+   ],
+   "left_to_you": [
+    "Whether to use SASL PLAIN or CBS put-token."
+   ],
+   "no_check": [
+    "In entra mode the app gets a token for the configured audience and client id and authenticates to Service Bus so messages are delivered."
+   ]
+  },
+  "14": {
+   "claims": [
+    "core/same-output-as-before"
+   ],
+   "left_to_you": [
+    "The new column width distribution.",
+    "Whether responsive layouts look right."
+   ],
+   "no_check": [
+    "No player table view renders an ID column or reserves width for it.",
+    "Positions and Age are swapped in headers, loading rows, populated rows and colgroups.",
+    "Header, loading and populated cells have matching column widths at each screen size.",
+    "Sorting targets still act on the matching column after the reorder."
+   ]
+  },
+  "15": {
+   "claims": [],
+   "left_to_you": [
+    "Shape of the API.",
+    "Content of the documentation.",
+    "How the travelling slash looks and feels."
+   ],
+   "no_check": [
+    "An attack defined through the new API moves its slash over time along the configured path, with its hit area.",
+    "Dash attacks can use travelling slashes.",
+    "Existing movesets without travel behave as before."
+   ]
+  },
+  "19": {
+   "claims": [
+    "core/login-required"
+   ],
+   "left_to_you": [
+    "Home page description, feature overview and design.",
+    "Whether to add a new home controller or make the sign-in page the root."
+   ],
+   "no_check": [
+    "A signed-out request to the root path returns the home page without a redirect.",
+    "The home page has working links to sign up and log in."
+   ]
+  },
+  "22": {
+   "claims": [
+    "core/same-output-as-before"
+   ],
+   "left_to_you": [
+    "Button label, placement and toast wording.",
+    "Guide text."
+   ],
+   "no_check": [
+    "The new button copies the path in the form fieldA.fieldB.fieldC=<value>, with the value correct for an encoded query.",
+    "A confirmation appears after copying."
+   ]
+  },
+  "24": {
+   "claims": [],
+   "left_to_you": [
+    "How macros are identified as the same.",
+    "Where and how the comparison is displayed."
+   ],
+   "no_check": [
+    "Macros in two documents are matched and their outputs compared, showing differences.",
+    "Documents with different numbers of macros show every macro, including unmatched ones.",
+    "A switch shows the outputs side by side without comparing."
+   ]
+  },
+  "4": {
+   "claims": [
+    "core/output-parses",
+    "core/same-output-as-before"
+   ],
+   "left_to_you": [
+    "Names and layout of the new comparison object."
+   ],
+   "no_check": [
+    "With --compare-history, the JSON or YAML output contains a new object holding the comparison results with correct values.",
+    "YAML output parses with a YAML parser."
+   ]
+  },
+  "41": {
+   "claims": [
+    "core/login-required",
+    "core/same-output-as-before"
+   ],
+   "left_to_you": [
+    "Which pages count as protected."
+   ],
+   "no_check": [
+    "No protected page checks the session inline instead of calling checkLogin()."
+   ]
+  },
+  "49": {
+   "claims": [
+    "core/setting-value-used",
+    "core/same-output-as-before"
+   ],
+   "left_to_you": [
+    "How large the salvage payout should be at each multiplier value."
+   ],
+   "no_check": []
+  },
+  "50": {
+   "claims": [
+    "core/same-output-as-before"
+   ],
+   "left_to_you": [],
+   "no_check": [
+    "With a topic and no token, the request sent to ntfy is well formed and accepted."
+   ]
+  },
+  "65": {
+   "claims": [
+    "core/same-output-as-before",
+    "core/listed-input-refused"
+   ],
+   "left_to_you": [],
+   "no_check": [
+    "Both package scripts get the version from get-version.sh and contain no inline extraction or 0.1.0 fallback."
+   ]
+  },
+  "71": {
+   "claims": [],
+   "left_to_you": [
+    "Which new layout to use for the calendar, names and other lists."
+   ],
+   "no_check": [
+    "Every element is displayed for any number of elements, including counts that are not a multiple of four."
+   ]
+  },
+  "74": {
+   "claims": [
+    "core/setting-missing-default",
+    "core/setting-value-used"
+   ],
+   "left_to_you": [
+    "Whether the default update mode is manual or none."
+   ],
+   "no_check": []
+  },
+  "90": {
+   "claims": [
+    "failures/retries-stop",
+    "failures/failure-is-reported"
+   ],
+   "left_to_you": [
+    "The rule for choosing a small or a full rerequest.",
+    "Which model to use.",
+    "Whether to exit or go interactive after the final failure.",
+    "Wording of the retry instructions."
+   ],
+   "no_check": [
+    "When hunks fail, the retry request includes the current file contents and the failure details.",
+    "A corrected diff is applied, and hunks already applied are not applied twice."
+   ]
+  },
+  "91": {
+   "claims": [],
+   "left_to_you": [],
+   "no_check": [
+    "SVNmentions.php parses without a PHP syntax error.",
+    "The id property of the new node is set to the embed variable value."
+   ]
+  }
+ }
+}

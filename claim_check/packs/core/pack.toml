@@ -1,0 +1,7 @@
+name = "core"
+version = 1
+description = "Small checks that fit almost any project."
+tasks = []
+maintainers = []
+no_check = []
+left_to_you = []

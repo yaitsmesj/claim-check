@@ -1,0 +1,23 @@
+id = "core/input-unchanged"
+version = 1
+sentence = "For each input in {inputs}, the input is equal before and after one call to {target}."
+why = "A function that quietly changes the list it is given breaks code far away from it."
+status = "tested"
+reviewers = []
+not_checked = [
+    "What the call returns.",
+    "Inputs that hold other kinds of objects.",
+]
+suggest_when = ["sort", "normalize", "normalise", "clean up", "transform", "copy", "mutate", "side effect", "side effects"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+target = "changes"
+
+[args.target]
+kind = "target"
+meaning = "The code to call. Python only: other languages get a copy of the input, so they can't change it."
+
+[args.inputs]
+kind = "inputs"
+meaning = "Inputs to try. Lists and tables are the ones that can be changed."

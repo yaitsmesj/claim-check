@@ -1,0 +1,28 @@
+id = "core/only-listed-errors"
+version = 1
+sentence = "For each input in {inputs}, {target} returns a value or ends with an error in the list {allowed}."
+why = "Unusual input often ends in an error nobody planned for, which a user sees as a crash."
+status = "tested"
+reviewers = []
+not_checked = [
+    "That the returned value is the one you want.",
+    "Inputs that were not in the list.",
+]
+suggest_when = ["crash", "crashes", "error", "exception", "fails", "failing", "broken", "parse", "upload", "import", "input", "null", "nil", "empty", "edge case", "500"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+target = "raise"
+
+[args.target]
+kind = "target"
+meaning = "The code to call."
+
+[args.inputs]
+kind = "inputs"
+meaning = "A list of inputs, or a table such as { generate = \"text\", count = 200, seed = 1 }."
+
+[args.allowed]
+kind = "list"
+default = []
+meaning = "Names of errors that are planned for, such as \"ValueError\" or \"exit 1\"."

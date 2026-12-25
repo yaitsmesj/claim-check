@@ -1,0 +1,13 @@
+request = "Add a small cache with a time limit"
+
+no_check = ["Two threads using the cache at the same moment"]
+left_to_you = ["How long each kind of value may be out of date"]
+
+[[claim]]
+intent = "cache/basic-cache"
+about = "The cache stores, expires and deletes values"
+reset = "python:my_adapter:reset"
+set = "python:my_adapter:set"
+get = "python:my_adapter:get"
+delete = "python:my_adapter:delete"
+advance = "python:my_adapter:advance"

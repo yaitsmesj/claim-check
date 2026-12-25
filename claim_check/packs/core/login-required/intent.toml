@@ -1,0 +1,34 @@
+id = "core/login-required"
+version = 1
+sentence = "For each path in {paths}, {site} sends the page to a request with {signed_in} and sends a refusal to a request without them."
+why = "Pages get added later and forgotten. This tries every one, with and without a session."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Paths you did not list.",
+    "That one user can't see another user's data.",
+    "Anything other than GET requests.",
+    "That the refusal page leaks nothing.",
+]
+suggest_when = ["login", "log in", "logged in", "sign in", "signed in", "auth", "authentication", "authenticated", "session", "account", "private", "protected", "admin", "permission", "permissions"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+site = "open"
+
+[args.site]
+kind = "target"
+meaning = "Web address of a running copy, such as http://localhost:3000, or { start = \"python:adapter:start_site\" } for a function that starts a test copy and returns its address."
+
+[args.paths]
+kind = "list"
+meaning = "Paths to try, such as /account."
+
+[args.signed_in]
+kind = "table"
+meaning = "Request headers of a signed-in user, such as { Cookie = \"session=...\" }."
+
+[args.login_page]
+kind = "text"
+default = "/login"
+meaning = "Where a visitor is sent. A redirect to this path counts as a refusal."

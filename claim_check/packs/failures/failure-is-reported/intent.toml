@@ -1,0 +1,31 @@
+id = "failures/failure-is-reported"
+version = 1
+sentence = "While the dependency is broken by {break_it}, {action} ends with an error in the list {errors}, and before that it returns a value."
+why = "An error that is caught and forgotten looks like success."
+status = "tested"
+reviewers = []
+not_checked = [
+    "That the error text helps the reader.",
+]
+suggest_when = ["error handling", "handle errors", "error", "errors", "failure", "failures", "fails", "retry", "retries", "outage", "timeout", "unavailable", "fallback", "resilient"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+action = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Puts everything back to the start, with the dependency working. Called with no input."
+
+[args.action]
+kind = "target"
+meaning = "The code being checked. Called with no input."
+
+[args.break_it]
+kind = "target"
+meaning = "Makes every call to the dependency fail. Called with no input."
+
+[args.errors]
+kind = "list"
+meaning = "Names of the errors the action may end with, such as \"PaymentError\"."

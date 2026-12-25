@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claim-check-web-text"
+version = "0.1.0"
+dependencies = ["claimchecks"]
+
+# This line is all it takes: once installed, `claim-check list` shows the pack.
+[project.entry-points."claim_check.packs"]
+web-text = "claim_check_web_text"
+
+[tool.setuptools]
+packages = ["claim_check_web_text"]
+
+[tool.setuptools.package-data]
+claim_check_web_text = ["*.toml", "*/*.toml", "*/*.py"]

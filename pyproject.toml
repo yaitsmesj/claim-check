@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claimchecks"  # PyPI already has a claimcheck, and treats claim-check as the same name
+version = "0.1.0"
+description = "Break what you asked for into small, defined claims, and check each one with tools that are not AI."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = []
+keywords = ["testing", "verification", "ai-generated-code", "property-based-testing", "code-review"]
+
+[project.urls]
+Homepage = "https://github.com/yaitsmesj/claim-check"
+Changelog = "https://github.com/yaitsmesj/claim-check/blob/main/CHANGELOG.md"
+
+[project.scripts]
+claim-check = "claim_check.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["claim_check*"]
+
+[tool.setuptools.package-data]
+claim_check = ["packs/**/*.toml", "packs/**/*.py", "packs/**/*.txt"]

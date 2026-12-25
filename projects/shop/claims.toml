@@ -1,0 +1,204 @@
+# What was asked, split into claims. Run it with: claim-check run projects/shop/claims.toml
+request = "Build a small web shop: accounts, products with search and pages, a price cache, payments with refunds, product photos and an order confirmation"
+
+# Known gaps. Each of these is a check that someone could write.
+no_check = [
+    "Two people who pay, upload or change a price at the same moment",
+    "Many password guesses in a short time",
+    "How long a session or a reset code lasts",
+    "Requests made by other websites while someone is signed in",
+    "Photos whose content is not a photo",
+    "That every form and button can be used with a keyboard and a screen reader",
+    "How fast the pages are with many visitors",
+]
+
+# Nobody but you can decide these.
+left_to_you = [
+    "How the shop looks and what it says",
+    "Prices, refund rules and which currencies to accept",
+    "Which passwords are allowed",
+]
+
+# --- accounts ---
+
+[[claim]]
+intent = "signin/basic-sign-in"
+about = "People can sign in, sign out and choose a new password"
+reset = "python:adapter:accounts_reset"
+sign_up = "python:adapter:sign_up"
+sign_in = "python:adapter:sign_in"
+who = "python:adapter:who"
+sign_out = "python:adapter:sign_out"
+send_code = "python:adapter:send_code"
+use_code = "python:adapter:use_code"
+
+[[claim]]
+intent = "signin/own-data-only"
+about = "A note on an order can only be read by the person who wrote it"
+reset = "python:adapter:accounts_reset"
+sign_up = "python:adapter:sign_up"
+sign_in = "python:adapter:sign_in"
+save = "python:adapter:save_note"
+read = "python:adapter:read_note"
+
+[[claim]]
+intent = "signin/password-not-stored"
+about = "A leaked database does not give away passwords"
+reset = "python:adapter:accounts_reset"
+sign_up = "python:adapter:sign_up"
+stored = "python:adapter:stored"
+
+[[claim]]
+intent = "core/login-required"
+about = "Private pages ask visitors to sign in"
+site = { start = "python:adapter:start_site" }
+paths = ["/account", "/orders", "/admin/export"]
+signed_in = { Cookie = "session=test-session" }
+
+# --- products ---
+
+[[claim]]
+intent = "core/filter-exact"
+about = "Search finds the products with all the words, and no others"
+target = "python:shop.products:search"
+keep = "python:adapter:name_holds"
+items = [{ name = "Blue mug" }, { name = "Red mug" }, { name = "Blue plate" }, { name = "Mug, large and BLUE" }]
+queries = ["mug", "blue mug", "MUG", "plate red", "lamp"]
+
+[[claim]]
+intent = "core/sorted-by"
+about = "Cheapest first puts products in order of price"
+target = "python:shop.products:cheapest_first"
+key = "price"
+lists = [[{ price = 1000 }, { price = 900 }, { price = 90 }], [{ price = 5, name = "a" }, { price = 5, name = "b" }, { price = 1 }], []]
+
+[[claim]]
+intent = "core/input-unchanged"
+about = "Sorting does not change the list of the shop itself"
+target = "python:shop.products:cheapest_first"
+inputs = [[{ price = 1000 }, { price = 900 }], []]
+
+[[claim]]
+intent = "core/pages-complete"
+about = "Going through the pages shows every product once"
+read_page = "python:adapter:product_page"
+everything = [
+    { name = "Mug 0", price = 0 },
+    { name = "Mug 1", price = 7 },
+    { name = "Mug 2", price = 14 },
+    { name = "Mug 3", price = 21 },
+    { name = "Mug 4", price = 5 },
+    { name = "Mug 5", price = 12 },
+    { name = "Mug 6", price = 19 },
+    { name = "Mug 7", price = 3 },
+    { name = "Mug 8", price = 10 },
+    { name = "Mug 9", price = 17 },
+    { name = "Mug 10", price = 1 },
+]
+
+[[claim]]
+intent = "core/round-trip-equal"
+about = "Exported products come back the same"
+write = "python:shop.products:export_products"
+read = "python:shop.products:import_products"
+inputs = { generate = "json", count = 300, seed = 1 }
+
+[[claim]]
+intent = "core/only-listed-errors"
+about = "A broken import file gives a clear error and no crash"
+target = "python:shop.products:import_products"
+allowed = ["ValueError"]
+inputs = { generate = "text", count = 300, seed = 1, also = ["[[[", "{\"a\":"] }
+
+# --- price cache ---
+
+[[claim]]
+intent = "cache/basic-cache"
+about = "Prices are kept for a while and then forgotten"
+reset = "python:adapter:prices_reset"
+set = "python:adapter:price_put"
+get = "python:adapter:price_cached"
+delete = "python:adapter:price_drop"
+advance = "python:adapter:wait"
+
+[[claim]]
+intent = "cache/change-shows-up"
+about = "A new price is shown at once"
+write = "python:adapter:price_change"
+read = "python:adapter:price_read"
+
+# --- payments ---
+
+[[claim]]
+intent = "payments/charge-and-refund"
+about = "Charges and refunds always add up"
+reset = "python:adapter:payments_reset"
+charge = "python:adapter:charge"
+refund = "python:adapter:refund"
+total = "python:adapter:total"
+decline_next = "python:adapter:decline_next"
+
+# --- photos ---
+
+[[claim]]
+intent = "uploads/content-comes-back"
+about = "A photo comes back exactly as it was sent"
+upload = "python:adapter:photo_save"
+download = "python:adapter:photo_load"
+
+[[claim]]
+intent = "uploads/size-limit"
+about = "A photo of 2000 bytes is fine and one byte more is not"
+upload = "python:adapter:photo_save"
+download = "python:adapter:photo_load"
+limit = 2000
+
+[[claim]]
+intent = "uploads/same-name-kept-apart"
+about = "Two photos called photo.jpg don't replace each other"
+upload = "python:adapter:photo_save"
+download = "python:adapter:photo_load"
+
+[[claim]]
+intent = "uploads/name-stays-inside"
+about = "A strange file name can't write outside the photo folder"
+upload = "python:adapter:photo_save"
+folder = "python:adapter:photo_folder"
+
+# --- order form, mail and settings ---
+
+[[claim]]
+intent = "core/listed-input-refused"
+about = "The order form takes 1 to 99 pieces"
+target = "python:shop.settings:parse_quantity"
+refused = ["0", "100", "-1", "", "1.5", "1e1", "abc", " 5", "٣"]
+accepted = ["1", "42", "99"]
+errors = ["ValueError"]
+
+[[claim]]
+intent = "failures/dependency-outage"
+about = "When the mail service is down, we find out and nothing is sent twice"
+reset = "python:adapter:mail_reset"
+action = "python:adapter:confirm"
+break_it = "python:adapter:mail_down"
+mend = "python:adapter:mail_up"
+state = "python:adapter:mail_sent"
+attempts = "python:adapter:mail_tries"
+errors = ["MailFailed"]
+limit = 3
+
+[[claim]]
+intent = "core/secret-not-in-output"
+about = "Card numbers stay out of the logs"
+target = "python:adapter:log_order"
+inputs = ["SECRET 1234", "4111 SECRET 1111"]
+
+[[claim]]
+intent = "core/setting-defined"
+about = "The currency setting does what its values say"
+read = "python:shop.settings:currency_sign"
+name = "SHOP_CURRENCY"
+values = [["eur", "€"], ["usd", "$"], ["gbp", "£"]]
+default = "€"
+unknown = ["euro", "EUR", ""]
+fallback = "€"

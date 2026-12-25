@@ -1,0 +1,27 @@
+id = "core/run-twice-same-state"
+version = 1
+sentence = "After {reset}, {state} returns an equal value when {action} has run once and when {action} has run twice, and running {action} once changes that value."
+why = "Buttons get clicked twice and jobs get retried. The second run should not charge, send or add again."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Changes that {state} does not return.",
+    "Two runs at the same moment.",
+]
+suggest_when = ["retry", "retries", "job", "twice", "duplicate", "duplicates", "double", "webhook", "payment", "pay", "charge", "refund", "sync", "queue", "notification", "notify", "email", "discount", "coupon", "redeem"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+state = "counter"
+
+[args.action]
+kind = "target"
+meaning = "The action. Called with no input."
+
+[args.state]
+kind = "target"
+meaning = "Returns everything the action could change. Called with no input."
+
+[args.reset]
+kind = "target"
+meaning = "Puts things back to the start. Called with no input."

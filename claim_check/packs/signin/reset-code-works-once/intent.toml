@@ -1,0 +1,38 @@
+id = "signin/reset-code-works-once"
+version = 1
+sentence = "After {use_code} with a reset code from {send_code} and a new password, {sign_in} accepts only the new password, a second {use_code} with that reset code is refused, and the password of another user is the same as before."
+why = "A reset link in an old email is a key to the account if it works twice."
+status = "tested"
+reviewers = []
+not_checked = [
+    "How long a reset code lasts.",
+    "Whether open sessions end when the password changes.",
+    "Whether a code can be guessed.",
+]
+suggest_when = ["password", "forgot password", "reset password", "password reset", "reset link", "account"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+sign_in = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Starts again with no accounts. Called with no input."
+
+[args.sign_up]
+kind = "target"
+setup = true
+meaning = "Makes an account. Called with a name and a password. If names must be email addresses, let your adapter add the rest."
+
+[args.sign_in]
+kind = "target"
+meaning = "Called with a name and a password. Returns the session: a text or a number."
+
+[args.send_code]
+kind = "target"
+meaning = "Called with a name. Returns the reset code that the user would get by email."
+
+[args.use_code]
+kind = "target"
+meaning = "Called with a reset code and a new password."

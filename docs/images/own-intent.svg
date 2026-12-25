@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 853 234" width="853" height="234" role="img" aria-label="The gate refuses the word proper, and accepts the sentence after it says what a slug may contain."><style>text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;white-space:pre}</style><rect width="100%" height="100%" rx="10" fill="#0f172a"/><path d="M0 34H853" stroke="#334155"/><text x="22" y="22" fill="#94a3b8">First with the word &#x27;proper&#x27;, then with a defined meaning</text><text x="22" y="62" fill="#e2e8f0" xml:space="preserve"><tspan fill="#93c5fd">$ claim-check --pack my-pack gate my-pack</tspan></text>
+<text x="22" y="83" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="104" fill="#e2e8f0" xml:space="preserve"><tspan fill="#fb7185">[FAIL]</tspan> my-pack/slug-plain-characters: 0 good examples, 0/0 planted bugs caught</text>
+<text x="22" y="125" fill="#e2e8f0" xml:space="preserve">  my-pack/slug-plain-characters: vague words in the sentence: proper</text>
+<text x="22" y="146" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="167" fill="#e2e8f0" xml:space="preserve"><tspan fill="#93c5fd">$ claim-check --pack my-pack gate my-pack</tspan></text>
+<text x="22" y="188" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="209" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[ ok ]</tspan> my-pack/slug-plain-characters: 2 good examples, 3/3 planted bugs caught</text></svg>

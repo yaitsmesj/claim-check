@@ -1,0 +1,7 @@
+# Terms used by this pack, on top of the ones in core.
+
+dependency = "Something the code needs, such as a database, a file or another service."
+action = "One call to the action target."
+broken = "After the break_it target was called, every call to the dependency fails."
+mended = "After the mend target was called, the dependency answers again."
+attempts = "How many times the dependency was called since the last reset."

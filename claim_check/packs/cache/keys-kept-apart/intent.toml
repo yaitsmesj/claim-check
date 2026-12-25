@@ -1,0 +1,32 @@
+id = "cache/keys-kept-apart"
+version = 1
+sentence = "After {set} has stored a different value under each key in {keys}, {get} returns for each key the value stored under it."
+why = "Keys built by joining texts can collide, and then one user sees the data of another."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Keys that were not in the list.",
+]
+suggest_when = ["cache", "cached", "caching", "memoize", "memoise", "ttl", "expire", "expires", "expiry", "redis"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+get = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Empties the cache. Called with no input."
+
+[args.set]
+kind = "target"
+meaning = "Called with a key, a value and a lifetime in seconds."
+
+[args.get]
+kind = "target"
+meaning = "Called with a key."
+
+[args.keys]
+kind = "list"
+default = ["a", "A", "a ", "a:b", "a/b", "a%2Fb", "", "1", "01", "é", "é", "a\nb"]
+meaning = "Keys that are different but look alike."

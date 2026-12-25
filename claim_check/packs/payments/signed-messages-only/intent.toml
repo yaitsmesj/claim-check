@@ -1,0 +1,27 @@
+id = "payments/signed-messages-only"
+version = 1
+sentence = "{receive} returns a value for each message in {messages} signed by {sign}, and ends with an error when the message is different from the signed one, the signature is missing or the signature is from another message."
+why = "Anyone can send a message that says 'paid'. The signature is what tells a real one apart."
+status = "tested"
+reviewers = []
+not_checked = [
+    "An old message sent again.",
+    "That the handler does the right thing with the message.",
+]
+suggest_when = ["webhook", "webhooks", "stripe", "signature", "callback", "payment"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+receive = "junk"
+
+[args.receive]
+kind = "target"
+meaning = "Your handler. Called with a message and a signature."
+
+[args.sign]
+kind = "target"
+meaning = "Called with a message. Returns the signature the provider would send. Write it from the provider's documentation, not with the code being checked."
+
+[args.messages]
+kind = "list"
+meaning = "At least two different messages."

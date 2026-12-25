@@ -1,0 +1,37 @@
+id = "cache/deleted-value-gone"
+version = 1
+sentence = "After {delete} is called with a key, {get} returns {miss} for that key and returns the value stored under each other key."
+why = "A delete that misses shows data that was taken down, and one that hits too much empties the cache."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Copies held by other servers.",
+]
+suggest_when = ["cache", "cached", "caching", "memoize", "memoise", "ttl", "expire", "expires", "expiry", "redis"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+get = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Empties the cache. Called with no input."
+
+[args.set]
+kind = "target"
+setup = true
+meaning = "Called with a key, a value and a lifetime in seconds."
+
+[args.get]
+kind = "target"
+meaning = "Called with a key."
+
+[args.delete]
+kind = "target"
+meaning = "Called with a key."
+
+[args.miss]
+kind = "any"
+default = "<none>"
+meaning = "What get returns when there is nothing. Leave it out when get returns nothing (None or null)."

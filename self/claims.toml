@@ -1,0 +1,162 @@
+# claim-check checking parts of itself. See docs/self-check.md for what this does and does not prove.
+request = "The parts of claim-check that fit an intent in the library"
+
+no_check = [
+    "That equal, judge and combine in core.py give the right answers: a tool can't vouch for its own judge (tests/ does this)",
+    "That a planted bug in a check of the library is one people really make",
+]
+left_to_you = ["Whether the sentences in the library are the ones people need"]
+
+[[claim]]
+intent = "core/only-listed-errors"
+about = "No claims file, however odd, crashes the reader"
+target = "python:adapter:read_claims"
+allowed = ["ClaimError"]
+inputs = { generate = "text", count = 1000, seed = 1, also = ["claim = 1", "[[claim]]", "claim = [1]", "[claim]\nintent = 1", "[[claim]]\nintent = []", "packs = 1", "no_check = 'x'", "a = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[["] }
+
+[[claim]]
+intent = "core/listed-input-refused"
+about = "A claims file with a mistake is refused"
+target = "python:adapter:read_claims"
+errors = ["ClaimError"]
+refused = [
+    "[[claim]]\nintent = \"core/no-such-errors\"\nabout = \"x\"\ntarget = \"python:json:loads\"\ninputs = [\"1\"]\n",
+    "[[claim]]\nintent = \"core/only-listed-errors\"\ntarget = \"python:json:loads\"\ninputs = [\"1\"]\n",
+    "[[claim]]\nintent = \"core/only-listed-errors\"\nabout = \" \"\ntarget = \"python:json:loads\"\ninputs = [\"1\"]\n",
+    "[[claim]]\nintent = \"core/only-listed-errors\"\nabout = \"x\"\ninputs = [\"1\"]\n",
+    "[[claim]]\nintent = \"core/only-listed-errors\"\nabout = \"x\"\ntarget = \"python:json:loads\"\ninputs = [\"1\"]\nextra = 1\n",
+    "claims = []\n[[claim]]\nintent = \"core/only-listed-errors\"\nabout = \"x\"\ntarget = \"python:json:loads\"\ninputs = [\"1\"]\n",
+    "",
+    "[[",
+    "no_check = [1]",
+    "request = 1\n[[claim]]\nintent = \"core/only-listed-errors\"\nabout = \"x\"\ntarget = \"python:json:loads\"\ninputs = [\"1\"]\n",
+]
+accepted = [
+    "[[claim]]\nintent = \"core/only-listed-errors\"\nabout = \"x\"\ntarget = \"python:json:loads\"\ninputs = [\"1\"]\n",
+    "no_check = [\"x\"]",
+    "left_to_you = [\"x\"]",
+]
+
+[[claim]]
+intent = "core/listed-input-refused"
+about = "No fourth verdict can sneak in"
+target = "python:adapter:result_with"
+errors = ["ValueError"]
+refused = ["ok", "", "PASSED", "skipped"]
+accepted = ["passed", "failed", "could not run"]
+
+[[claim]]
+intent = "core/round-trip-equal"
+about = "Texts in a starting file come through unchanged"
+write = "python:adapter:write_toml"
+read = "python:adapter:read_toml"
+inputs = { generate = "text", count = 1000, seed = 1 }
+
+[[claim]]
+intent = "core/round-trip-equal"
+about = "Tables in a starting file come through unchanged"
+write = "python:adapter:write_toml"
+read = "python:adapter:read_toml"
+inputs = [{ a = 1 }, { a = [true, "x"], b = { c = 0.5 } }, []]
+
+[[claim]]
+intent = "core/output-parses"
+about = "claim-check start writes a TOML file for every pack and intent"
+target = "python:adapter:start"
+format = "toml"
+inputs = [
+    "cache",
+    "failures",
+    "payments",
+    "cache/basic-cache",
+    "cache/deleted-value-gone",
+    "cache/keys-kept-apart",
+    "cache/matches-plain-table",
+    "cache/value-comes-back",
+    "cache/value-expires",
+    "core/filter-exact",
+    "core/listed-input-refused",
+    "core/login-required",
+    "core/only-listed-errors",
+    "core/output-parses",
+    "core/round-trip-equal",
+    "core/run-twice-same-state",
+    "core/same-output-as-before",
+    "core/secret-not-in-output",
+    "core/setting-defined",
+    "core/setting-missing-default",
+    "core/setting-switches-back",
+    "core/setting-unknown-refused",
+    "core/setting-value-used",
+    "failures/dependency-outage",
+    "failures/failure-changes-nothing",
+    "failures/failure-is-reported",
+    "failures/recovers-with-one-change",
+    "failures/retries-stop",
+    "payments/bad-amount-refused",
+    "payments/charge-and-refund",
+    "payments/declined-changes-nothing",
+    "payments/ledger-matches",
+    "payments/refund-within-charge",
+    "payments/retry-charges-once",
+    "payments/signed-messages-only",
+]
+
+[[claim]]
+intent = "core/output-parses"
+about = "The JSON report stays JSON whatever the texts contain"
+target = "python:adapter:report_json"
+format = "json"
+inputs = { generate = "text", count = 500, seed = 1 }
+
+[[claim]]
+intent = "core/filter-exact"
+about = "suggest returns every intent with a matching word and no other"
+target = "python:adapter:suggested"
+keep = "python:adapter:should_suggest"
+items = [
+    "cache/basic-cache",
+    "cache/deleted-value-gone",
+    "cache/keys-kept-apart",
+    "cache/matches-plain-table",
+    "cache/value-comes-back",
+    "cache/value-expires",
+    "core/filter-exact",
+    "core/listed-input-refused",
+    "core/login-required",
+    "core/only-listed-errors",
+    "core/output-parses",
+    "core/round-trip-equal",
+    "core/run-twice-same-state",
+    "core/same-output-as-before",
+    "core/secret-not-in-output",
+    "core/setting-defined",
+    "core/setting-missing-default",
+    "core/setting-switches-back",
+    "core/setting-unknown-refused",
+    "core/setting-value-used",
+    "failures/dependency-outage",
+    "failures/failure-changes-nothing",
+    "failures/failure-is-reported",
+    "failures/recovers-with-one-change",
+    "failures/retries-stop",
+    "payments/bad-amount-refused",
+    "payments/charge-and-refund",
+    "payments/declined-changes-nothing",
+    "payments/ledger-matches",
+    "payments/refund-within-charge",
+    "payments/retry-charges-once",
+    "payments/signed-messages-only",
+]
+queries = [
+    "build a payment system",
+    "Add a cache with TTL",
+    "log in page",
+    "users can sign-in",
+    "clean up the parser",
+    "nothing here",
+    "refunds",
+    "api key in logs",
+    "blog",
+    "error handling",
+]

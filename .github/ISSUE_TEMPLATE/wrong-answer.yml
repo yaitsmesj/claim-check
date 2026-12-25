@@ -1,0 +1,15 @@
+name: A check gave the wrong answer
+description: It passed broken code, or failed good code
+labels: [wrong answer]
+body:
+  - type: input
+    attributes: { label: "Which intent?" }
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: The code, as small as you can make it
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: What did it say, and what should it say?
+    validations: { required: true }

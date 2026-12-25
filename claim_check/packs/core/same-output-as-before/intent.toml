@@ -1,0 +1,28 @@
+id = "core/same-output-as-before"
+version = 1
+sentence = "For each input in {inputs}, {after} has an outcome equal to the outcome of {before}."
+why = "The most common thing nobody writes down: what already worked still does the same."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Inputs that were not in the list.",
+    "That the old behaviour was what you wanted.",
+    "Speed, printed messages and changes to files or databases.",
+]
+suggest_when = ["refactor", "rewrite", "cleanup", "clean up", "replace", "migrate", "migration", "upgrade", "rename", "simplify", "remove", "extract", "reuse", "duplicate", "move", "switch"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+after = "junk"
+
+[args.before]
+kind = "target"
+meaning = "The old code, for example from a checkout of the last release."
+
+[args.after]
+kind = "target"
+meaning = "The new code."
+
+[args.inputs]
+kind = "inputs"
+meaning = "A list of inputs, or a table such as { generate = \"text\", count = 200, seed = 1 }."

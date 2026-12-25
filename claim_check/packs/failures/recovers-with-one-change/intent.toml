@@ -1,0 +1,35 @@
+id = "failures/recovers-with-one-change"
+version = 1
+sentence = "After an {action} while the dependency was broken by {break_it}, and one after {mend}, {state} returns a value equal to the one after one action with no broken dependency."
+why = "After an outage, things are often lost or done twice."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Several users at the same moment.",
+]
+suggest_when = ["error handling", "handle errors", "error", "errors", "failure", "failures", "fails", "retry", "retries", "outage", "timeout", "unavailable", "fallback", "resilient"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+state = "counter"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Puts everything back to the start, with the dependency working. Called with no input."
+
+[args.action]
+kind = "target"
+meaning = "The code being checked. Called with no input."
+
+[args.break_it]
+kind = "target"
+meaning = "Makes every call to the dependency fail. Called with no input."
+
+[args.mend]
+kind = "target"
+meaning = "Makes the dependency work again. Called with no input."
+
+[args.state]
+kind = "target"
+meaning = "Returns everything the action could change. Called with no input."

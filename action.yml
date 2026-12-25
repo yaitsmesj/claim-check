@@ -1,0 +1,29 @@
+name: claim-check
+description: Check what an AI built against small, exact claims, with ordinary code instead of another AI.
+author: claim-check contributors
+branding: { icon: check-square, color: green }
+inputs:
+  file:
+    description: The claims file to run.
+    default: claims.toml
+  strict:
+    description: Set to true to also fail when something has no check.
+    default: "false"
+  timeout:
+    description: Seconds allowed for each claim.
+    default: "60"
+runs:
+  using: composite
+  steps:
+    # Nothing is installed: claim-check has no dependencies. It uses the python of your job (3.11 or newer).
+    - shell: bash
+      env:
+        FILE: ${{ inputs.file }}
+        STRICT: ${{ inputs.strict }}
+        TIMEOUT: ${{ inputs.timeout }}
+        CODE: ${{ github.action_path }}
+      run: |
+        options=()
+        if [ "$STRICT" = "true" ]; then options+=(--strict); fi
+        PYTHONPATH="$CODE${PYTHONPATH:+:$PYTHONPATH}" python -m claim_check run "$FILE" --format markdown \
+          --timeout "$TIMEOUT" "${options[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,33 @@
+id = "core/pages-complete"
+version = 1
+sentence = "Starting without a page token and then using each {next} page token, {read_page} returns every item in {everything} once, in the same order, and then returns no page token."
+why = "Items at the edge of a page get skipped or shown twice, and some lists never end."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Items that are added or removed while someone goes through the pages.",
+    "That a page is as long as it was meant to be.",
+]
+suggest_when = ["page", "pages", "paginate", "pagination", "paging", "next page", "cursor", "infinite scroll", "load more", "list"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+read_page = "junk"
+
+[args.read_page]
+kind = "target"
+meaning = "Called with null for the first page, then with the page token that the page before gave. Returns a table with items and, unless it is the last page, the page token of the next one."
+
+[args.everything]
+kind = "list"
+meaning = "Every item, in the order they must appear. Use more than fit on two pages."
+
+[args.items]
+kind = "text"
+default = "items"
+meaning = "Name of the part of a page that holds the items."
+
+[args.next]
+kind = "text"
+default = "next"
+meaning = "Name of the part of a page that holds the page token of the next page. Missing or null on the last page."

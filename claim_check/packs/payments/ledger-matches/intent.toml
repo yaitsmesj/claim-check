@@ -1,0 +1,41 @@
+id = "payments/ledger-matches"
+version = 1
+sentence = "For {count} random operations on {charge} and {refund}, {total} is equal to a ledger after each step."
+why = "Each part can pass on its own and still go wrong in a long mix of charges, refunds and retries."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Orders of operations that were not tried.",
+]
+suggest_when = ["payment", "payments", "pay", "checkout", "charge", "billing", "stripe", "purchase", "order", "invoice", "subscription"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+total = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Starts again with no payments. Called with no input."
+
+[args.charge]
+kind = "target"
+meaning = "Called with an order, an amount and a request key."
+
+[args.refund]
+kind = "target"
+meaning = "Called with an order, an amount and a request key."
+
+[args.total]
+kind = "target"
+meaning = "Called with an order. Returns charged minus refunded, as a whole number. 0 for an unknown order. Read it from the payment provider if you can."
+
+[args.count]
+kind = "any"
+default = 200
+meaning = "How many operations to try."
+
+[args.seed]
+kind = "any"
+default = 1
+meaning = "Another seed gives other operations."

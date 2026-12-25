@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 853 234" width="853" height="234" role="img" aria-label="The refund function. It compares each refund with the full payment."><style>text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;white-space:pre}</style><rect width="100%" height="100%" rx="10" fill="#0f172a"/><path d="M0 34H853" stroke="#334155"/><text x="22" y="22" fill="#94a3b8">shop.js</text><text x="22" y="62" fill="#e2e8f0" xml:space="preserve">  refund(order, amount, key) {</text>
+<text x="22" y="83" fill="#e2e8f0" xml:space="preserve">    if (this.done.has(key)) return this.done.get(key);</text>
+<text x="22" y="104" fill="#e2e8f0" xml:space="preserve"><tspan fill="#94a3b8">    // Can you see the mistake?</tspan></text>
+<text x="22" y="125" fill="#e2e8f0" xml:space="preserve">    if (amount &gt; (this.paid.get(order) ?? 0)) throw new RangeError(&quot;more than was paid&quot;);</text>
+<text x="22" y="146" fill="#e2e8f0" xml:space="preserve">    const id = this.provider.refund(order, amount);</text>
+<text x="22" y="167" fill="#e2e8f0" xml:space="preserve">    this.done.set(key, id);</text>
+<text x="22" y="188" fill="#e2e8f0" xml:space="preserve">    return id;</text>
+<text x="22" y="209" fill="#e2e8f0" xml:space="preserve">  }</text></svg>

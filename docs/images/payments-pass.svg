@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 853 465" width="853" height="465" role="img" aria-label="The same report after the fix. Everything passed, and the gaps are still listed."><style>text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;white-space:pre}</style><rect width="100%" height="100%" rx="10" fill="#0f172a"/><path d="M0 34H853" stroke="#334155"/><text x="22" y="22" fill="#94a3b8">The same command after the fix</text><text x="22" y="62" fill="#e2e8f0" xml:space="preserve"><tspan fill="#93c5fd">$ claim-check run examples/node-payments/claims.toml</tspan></text>
+<text x="22" y="83" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="104" fill="#e2e8f0" xml:space="preserve">Request: Build a payment system with refunds</text>
+<text x="22" y="125" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="146" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> Charges and refunds always add up</text>
+<text x="22" y="167" fill="#e2e8f0" xml:space="preserve">       <tspan fill="#4ade80">[PASS]</tspan> payments/retry-charges-once (1 cases)</text>
+<text x="22" y="188" fill="#e2e8f0" xml:space="preserve">       <tspan fill="#4ade80">[PASS]</tspan> payments/refund-within-charge (3 cases)</text>
+<text x="22" y="209" fill="#e2e8f0" xml:space="preserve">       <tspan fill="#4ade80">[PASS]</tspan> payments/bad-amount-refused (6 cases)</text>
+<text x="22" y="230" fill="#e2e8f0" xml:space="preserve">       <tspan fill="#4ade80">[PASS]</tspan> payments/declined-changes-nothing (1 cases)</text>
+<text x="22" y="251" fill="#e2e8f0" xml:space="preserve">       <tspan fill="#4ade80">[PASS]</tspan> payments/ledger-matches (200 cases)</text>
+<text x="22" y="272" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="293" fill="#e2e8f0" xml:space="preserve"><tspan fill="#fcd34d">Nobody checked these (no check exists yet):</tspan></text>
+<text x="22" y="314" fill="#e2e8f0" xml:space="preserve">- Two charges at the same moment</text>
+<text x="22" y="335" fill="#e2e8f0" xml:space="preserve">- Messages from the payment provider</text>
+<text x="22" y="356" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="377" fill="#e2e8f0" xml:space="preserve"><tspan fill="#fcd34d">These need a person to decide:</tspan></text>
+<text x="22" y="398" fill="#e2e8f0" xml:space="preserve">- Who may refund, and until when</text>
+<text x="22" y="419" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="440" fill="#e2e8f0" xml:space="preserve">1 passed, 0 failed, 0 could not run, 2 with no check, 1 left to you</text></svg>

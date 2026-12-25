@@ -1,0 +1,32 @@
+id = "payments/declined-changes-nothing"
+version = 1
+sentence = "When a charge is declined after {decline_next}, {charge} ends with an error, {total} is still 0, and the next charge returns a value."
+why = "An order marked as paid after the bank said no is a free order."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Payments that the bank takes back later.",
+    "What the customer is told.",
+]
+suggest_when = ["payment", "payments", "pay", "checkout", "charge", "billing", "stripe", "purchase", "order", "invoice", "subscription", "declined", "failed payment"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+total = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Starts again with no payments. Called with no input."
+
+[args.charge]
+kind = "target"
+meaning = "Called with an order, an amount and a request key."
+
+[args.decline_next]
+kind = "target"
+meaning = "Makes the pretend provider decline the next charge. Called with no input."
+
+[args.total]
+kind = "target"
+meaning = "Called with an order. Returns charged minus refunded, as a whole number. 0 for an unknown order. Read it from the payment provider if you can."

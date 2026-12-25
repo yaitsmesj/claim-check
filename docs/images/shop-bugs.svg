@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 853 759" width="853" height="759" role="img" aria-label="A list of 29 mistakes. 24 were noticed and 5 were missed."><style>text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;white-space:pre}</style><rect width="100%" height="100%" rx="10" fill="#0f172a"/><path d="M0 34H853" stroke="#334155"/><text x="22" y="22" fill="#94a3b8">Now break it, 29 times</text><text x="22" y="62" fill="#e2e8f0" xml:space="preserve"><tspan fill="#93c5fd">$ python projects/shop/plant_bugs.py</tspan></text>
+<text x="22" y="83" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="104" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> Capital letters in a password are ignored</text>
+<text x="22" y="125" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> Signing out only answers politely</text>
+<text x="22" y="146" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> A reset link works again and again</text>
+<text x="22" y="167" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> Anyone who is signed in can read every note</text>
+<text x="22" y="188" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> Passwords are stored as a plain sha256</text>
+<text x="22" y="209" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> A new page was added and nobody protected it</text>
+<text x="22" y="230" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> Search finds products with any of the words</text>
+<text x="22" y="251" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> Search cares about capital letters</text>
+<text x="22" y="272" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> Prices are sorted as text</text>
+<text x="22" y="293" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> Sorting changes the list of the shop</text>
+<text x="22" y="314" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> Each page skips one product</text>
+<text x="22" y="335" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> The price cache is not emptied when a price changes</text>
+<text x="22" y="356" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> Prices stay in the cache for ever</text>
+<text x="22" y="377" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> An empty import file crashes the shop</text>
+<text x="22" y="398" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> Trying a payment again charges twice</text>
+<text x="22" y="419" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> Part refunds add up to more than was paid</text>
+<text x="22" y="440" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> A negative amount is accepted</text>
+<text x="22" y="461" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> A declined payment is hidden</text>
+<text x="22" y="482" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> Photos keep the name they came with</text>
+<text x="22" y="503" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> The size limit is one byte off</text>
+<text x="22" y="524" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> A failed mail is only written in the log</text>
+<text x="22" y="545" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> The whole card number is in the log</text>
+<text x="22" y="566" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> An unknown currency quietly becomes a dollar</text>
+<text x="22" y="587" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[noticed]</tspan> The order form accepts 0 pieces</text>
+<text x="22" y="608" fill="#e2e8f0" xml:space="preserve"><tspan fill="#fb7185">[MISSED ]</tspan> Reset codes are short enough to guess</text>
+<text x="22" y="629" fill="#e2e8f0" xml:space="preserve"><tspan fill="#fb7185">[MISSED ]</tspan> The session cookie can be read by scripts on the page</text>
+<text x="22" y="650" fill="#e2e8f0" xml:space="preserve"><tspan fill="#fb7185">[MISSED ]</tspan> Someone who signs up with a name that is taken gets the account</text>
+<text x="22" y="671" fill="#e2e8f0" xml:space="preserve"><tspan fill="#fb7185">[MISSED ]</tspan> The password form has no label for its field</text>
+<text x="22" y="692" fill="#e2e8f0" xml:space="preserve"><tspan fill="#fb7185">[MISSED ]</tspan> The cost of guessing passwords is almost nothing</text>
+<text x="22" y="713" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="734" fill="#e2e8f0" xml:space="preserve">24 of 29 noticed</text></svg>

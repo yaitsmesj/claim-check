@@ -1,0 +1,27 @@
+id = "uploads/size-limit"
+version = 1
+sentence = "{upload} accepts a file of {limit} bytes, {download} returns the same content, and a file of {limit} bytes and one more is refused."
+why = "Limits are often one off, count the wrong thing, or quietly cut the file."
+status = "tested"
+reviewers = []
+not_checked = [
+    "That a large upload is stopped before it fills the memory.",
+    "The total size of all files.",
+]
+suggest_when = ["upload", "uploads", "file upload", "attachment", "attachments", "avatar", "image", "images", "photo", "document", "documents", "file size", "too large", "maximum size"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+download = "junk"
+
+[args.upload]
+kind = "target"
+meaning = "Called with a file name and the content as base 64 text. Returns what is needed to get the file back."
+
+[args.download]
+kind = "target"
+meaning = "Called with what upload returned. Returns the content as base 64 text."
+
+[args.limit]
+kind = "any"
+meaning = "The largest size in bytes that is allowed. Set a small limit in your test copy."

@@ -1,0 +1,15 @@
+name = "cache"
+version = 1
+description = "Checks for anything that stores a value under a key for a limited time."
+tasks = ["cache", "caching", "memoize", "memoise", "ttl", "redis"]
+maintainers = []
+
+# Shown to everyone who uses this pack, so nobody mistakes a pass for the whole job.
+no_check = [
+    "Two programs using the cache at the same moment.",
+    "What happens when the cache server is down.",
+    "Memory use and what is removed when the cache is full.",
+]
+left_to_you = [
+    "How long each kind of value may be out of date.",
+]

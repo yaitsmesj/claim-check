@@ -1,0 +1,50 @@
+# Push a tag such as v0.2.0 to make a release.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: pip install build && python -m build
+      - name: Test the package that people will install
+        run: |
+          pip install dist/*.whl
+          test "v$(claim-check --version)" = "$GITHUB_REF_NAME"
+          python -m unittest discover -s tests
+          claim-check gate
+      - uses: actions/upload-artifact@v7
+        with: { name: dist, path: dist }
+
+  github:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: dist, path: dist }
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --generate-notes --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # Off until PyPI knows this repository: see docs/maintaining.md.
+  pypi:
+    if: vars.PUBLISH_TO_PYPI == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: dist, path: dist }
+      - uses: pypa/gh-action-pypi-publish@release/v1

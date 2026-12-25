@@ -1,0 +1,32 @@
+id = "payments/refund-within-charge"
+version = 1
+sentence = "{refund} returns a value while refunds of an order add up to no more than its charges, is refused after that, and {total} is never less than 0."
+why = "Several part refunds can add up to more than was paid."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Who is allowed to refund.",
+]
+suggest_when = ["payment", "payments", "pay", "checkout", "charge", "billing", "stripe", "purchase", "order", "invoice", "subscription", "refund", "refunds", "return", "cancel"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+total = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Starts again with no payments. Called with no input."
+
+[args.charge]
+kind = "target"
+setup = true
+meaning = "Called with an order, an amount and a request key."
+
+[args.refund]
+kind = "target"
+meaning = "Called with an order, an amount and a request key."
+
+[args.total]
+kind = "target"
+meaning = "Called with an order. Returns charged minus refunded, as a whole number. 0 for an unknown order. Read it from the payment provider if you can."

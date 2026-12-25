@@ -1,0 +1,28 @@
+id = "core/round-trip-equal"
+version = 1
+sentence = "For each input in {inputs}, giving the output of {write} to {read} returns a value equal to the input."
+why = "Saving and loading loses data in quiet ways: a dropped field, a number that became text, a broken accent."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Inputs that were not in the list.",
+    "That the stored form can be read by any other program.",
+    "That data survives a crash or a second user writing at the same time.",
+]
+suggest_when = ["save", "saved", "saving", "load", "store", "stored", "export", "import", "serialize", "serialise", "encode", "decode", "parse", "persist", "persisted", "backup", "restore", "edit", "upload"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+read = "junk"
+
+[args.write]
+kind = "target"
+meaning = "Turns a value into its stored form."
+
+[args.read]
+kind = "target"
+meaning = "Turns the stored form back into a value."
+
+[args.inputs]
+kind = "inputs"
+meaning = "A list of inputs, or a table such as { generate = \"text\", count = 200, seed = 1 }."

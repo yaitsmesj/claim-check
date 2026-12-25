@@ -1,0 +1,37 @@
+id = "core/setting-unknown-refused"
+version = 1
+sentence = "For each value in {unknown}, {read} ends with an error or returns {fallback} when the setting {name} has that value."
+why = "A typing mistake in a setting should not quietly switch off a protection."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Values that are not in the list.",
+    "That anyone notices the fallback was used.",
+]
+suggest_when = ["setting", "settings", "option", "options", "config", "configuration", "configurable", "configure", "environment variable", "env var", "flag", "toggle", "enable", "enabled", "disable", "switch", "preference", "mode", "default"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+read = "junk"
+
+[args.read]
+kind = "target"
+meaning = "Returns what the setting leads to. It must read the setting each time it is called."
+
+[args.name]
+kind = "text"
+meaning = "Name of the setting."
+
+[args.given_as]
+kind = "choice"
+choices = ["environment", "argument"]
+default = "environment"
+meaning = "environment: an environment variable. argument: the target is called with a table of settings."
+
+[args.unknown]
+kind = "list"
+meaning = "Values that mean nothing, such as typing mistakes."
+
+[args.fallback]
+kind = "any"
+meaning = "The only thing {read} may return for a value in {unknown}, if it does not end in an error."

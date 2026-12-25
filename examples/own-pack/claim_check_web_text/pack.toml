@@ -1,0 +1,7 @@
+name = "web-text"
+version = 1
+description = "Checks for text that ends up in web addresses."
+tasks = ["slug", "url", "permalink"]
+maintainers = []
+no_check = ["Two titles that get the same slug."]
+left_to_you = ["Whether the slug reads well."]

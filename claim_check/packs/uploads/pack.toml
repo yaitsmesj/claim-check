@@ -1,0 +1,16 @@
+name = "uploads"
+version = 1
+description = "Checks for code that takes files from people. Use a test copy with its own empty folder."
+tasks = ["upload", "file upload", "attachment", "avatar", "images"]
+maintainers = []
+
+# Shown to everyone who uses this pack, so nobody mistakes a pass for the whole job.
+no_check = [
+    "Files that hold a virus or a script.",
+    "Files whose content doesn't match their name.",
+    "An upload that stops halfway.",
+    "Who may see a file: use signin/own-data-only.",
+]
+left_to_you = [
+    "Which kinds of file you accept, and how large they may be.",
+]

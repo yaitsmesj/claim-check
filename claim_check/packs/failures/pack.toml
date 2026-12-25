@@ -1,0 +1,15 @@
+name = "failures"
+version = 1
+description = "Checks for what code does when something it depends on stops answering."
+tasks = ["error handling", "errors", "retry", "retries", "fallback", "resilience", "outage"]
+maintainers = []
+
+# Shown to everyone who uses this pack, so nobody mistakes a pass for the whole job.
+no_check = [
+    "Slow answers and time limits.",
+    "Failures halfway through a step.",
+    "That someone is told about the failure.",
+]
+left_to_you = [
+    "Which failures are worth a retry, and what the user reads.",
+]

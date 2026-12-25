@@ -1,0 +1,91 @@
+# claim-check
+
+[![ci](https://github.com/yaitsmesj/claim-check/actions/workflows/ci.yml/badge.svg)](https://github.com/yaitsmesj/claim-check/actions/workflows/ci.yml)
+
+**You asked an AI to build something. How do you know it did?**
+
+claim-check splits what you asked for into small claims with an exact meaning, and checks each one with ordinary code, not
+with another AI. What it can't check, it tells you.
+
+It is a library, so you don't have to write the checks. Logins, payments, caches, uploads, error handling, search, pages,
+settings: [see the map](docs/map.md).
+
+![A request becomes small claims. An adapter connects them to your code. Checks without AI give one report with three parts: passed or failed, no check yet, and left to you.](docs/images/how-it-works.svg)
+
+> **Version 0.1, an early experiment.** 47 intents, and no outside reviewers yet. Come and make it something people can
+> lean on: [ways to help, from ten minutes](CONTRIBUTING.md).
+
+## See it work
+
+This is a small payment service in JavaScript, with a mistake in it that is easy to read past:
+
+![The report. After a refund of 300 from 500, a refund of 201 was accepted. It also lists two things nobody checked and one for a person to decide.](docs/images/payments-fail.svg)
+
+Two walkthroughs with pictures: **[a refund that pays out too much](docs/walkthrough-payments.md)** and
+**[a whole shop, and 29 ways to break it](docs/walkthrough-shop.md)**.
+
+## Use it
+
+```bash
+pip install git+https://github.com/yaitsmesj/claim-check
+```
+
+```bash
+claim-check start cache > claims.toml
+```
+
+Connect it to your code with a small adapter, in any language, and run it:
+
+```bash
+claim-check run claims.toml
+```
+
+The [get started guide](docs/get-started.md) does this step by step in about ten minutes.
+
+| Tool | For |
+|---|---|
+| `claim-check start`, `suggest`, `show`, `list` | Finding checks that fit your request |
+| `claim-check run` | Checking your code |
+| `claim-check compare` | Two people or AIs split the same request: where do they differ? |
+| `claim-check new`, `gate` | Making your own checks, and testing the checks themselves |
+| [GitHub action](docs/get-started.md#6-run-it-on-every-pull-request) | The result on every pull request |
+| [Skill for coding assistants](skills/claim-check/SKILL.md) | Letting your AI choose claims and write the adapter |
+
+> Running a claims file runs your code and the code in the packs it uses. Only run files and packs you trust.
+
+## The four ideas
+
+**Every word has a meaning.** "The setting is respected" is not allowed here. It became four intents: each listed value
+gives its listed result, a missing setting gives the default, an unknown value is refused, and switching back works. A
+program rejects sentences with vague or undefined words.
+
+**Checks have to earn their place.** Each one must catch at least three planted bugs and accept at least two different
+pieces of code without a bug. That is 176 planted bugs today, tried again on every change.
+
+**Checks can't pass by accident.** After a pass, the check runs again on wrong answers made on purpose. If it still passes,
+it isn't connected to your code, and the report says so.
+
+**Gaps are part of the answer.** Looks, wording and product choices are yours, and are listed as yours. Things a program
+could check, but doesn't yet, are listed as unchecked.
+
+## What a pass does not mean
+
+A pass covers the inputs that were tried and the sentence that is printed. It is testing, not proof. It can't tell you
+that the right claims were chosen, that the adapter points at the right code, or that the whole system does what you
+want. [What we measured, including what went badly](docs/evidence.md).
+
+## Help build it
+
+You know something about payments, caches, logins, dates or uploads that others learn the hard way. That knowledge fits in
+one folder: a sentence, a check and a few planted bugs. [Ways to help](CONTRIBUTING.md) ·
+[Issues that are ready](https://github.com/yaitsmesj/claim-check/issues?q=is%3Aopen+label%3Aready) ·
+[Publish your own pack](docs/share-a-pack.md)
+
+## More
+
+[How it works](docs/how-it-works.md) · [Adapters](docs/adapters.md) · [Write an intent](docs/write-an-intent.md) ·
+[Does it check itself?](docs/self-check.md) · [Roadmap](docs/roadmap.md) · [Who decides](GOVERNANCE.md) ·
+[Maintaining](docs/maintaining.md) · Apache-2.0
+
+Related, and not the same project: [metareflection/claimcheck](https://github.com/metareflection/claimcheck) compares
+Dafny proofs with what people meant.

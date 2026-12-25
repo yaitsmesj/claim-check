@@ -1,0 +1,43 @@
+id = "core/setting-defined"
+version = 1
+sentence = "The setting {name} has defined results for {read}: each pair in {values} is used, a missing setting returns {default}, and for each value in {unknown} the result is an error or {fallback}."
+why = "The full meaning of 'the setting is respected', made of four smaller intents."
+status = "tested"
+reviewers = []
+includes = ["core/setting-value-used", "core/setting-missing-default", "core/setting-unknown-refused"]
+whole = "core/setting-switches-back"
+not_checked = [
+    "Values that are in none of the lists.",
+    "Other places in the code that should read the same setting.",
+]
+suggest_when = ["setting", "settings", "option", "options", "config", "configuration", "configurable", "configure", "environment variable", "env var", "flag", "toggle", "enable", "enabled", "disable", "switch", "preference", "mode", "default"]
+
+[args.read]
+kind = "target"
+meaning = "Returns what the setting leads to. It must read the setting each time it is called."
+
+[args.name]
+kind = "text"
+meaning = "Name of the setting."
+
+[args.given_as]
+kind = "choice"
+choices = ["environment", "argument"]
+default = "environment"
+meaning = "environment: an environment variable. argument: the target is called with a table of settings."
+
+[args.values]
+kind = "list"
+meaning = "Pairs of a value and what {read} must then return, such as [[\"1\", true], [\"0\", false]]. At least two different results."
+
+[args.default]
+kind = "any"
+meaning = "What {read} must return when the setting is missing."
+
+[args.unknown]
+kind = "list"
+meaning = "Values that mean nothing, such as typing mistakes."
+
+[args.fallback]
+kind = "any"
+meaning = "The only thing {read} may return for a value in {unknown}, if it does not end in an error."

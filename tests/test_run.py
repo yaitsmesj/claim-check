@@ -1,0 +1,197 @@
+"""Runs whole claims files, the way a user does."""
+import contextlib
+import io
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from claim_check.cli import main
+from claim_check.inputs import BadInputs, make_inputs
+from claim_check.targets import BadTarget, make_target
+
+ROOT = Path(__file__).parent.parent
+CODE = '''
+import os, sys, time
+def upper(s): return s.upper()
+def crash(s): raise KeyError(s)
+def die(s): os._exit(3)
+def slow(s): time.sleep(30)
+def noisy(s): print("hello"); return s
+'''
+
+
+def call(*args):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = main([str(a) for a in args])
+    return code, out.getvalue(), err.getvalue()
+
+
+class Files(unittest.TestCase):
+    def setUp(self):
+        self.folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.folder)
+        (self.folder / "code_under_test.py").write_text(CODE)
+
+    def claims(self, text, name="claims.toml"):
+        (self.folder / name).write_text(text)
+        return self.folder / name
+
+    def one(self, target, extra=""):
+        return self.claims(f'{extra}\n[[claim]]\nintent = "core/only-listed-errors"\nabout = "it"\n'
+                           f'target = {target}\ninputs = ["a", "b"]\n')
+
+    def run_one(self, target, *options, extra=""):
+        code, out, _ = call("run", self.one(target, extra), "--format", "json", *options)
+        return code, json.loads(out)["claims"][0]
+
+
+class Run(Files):
+    def test_verdicts_and_exit_codes(self):
+        for name, code, verdict in [("upper", 0, "passed"), ("noisy", 0, "passed"), ("crash", 1, "failed"),
+                                    ("die", 2, "could not run"), ("missing", 2, "could not run")]:
+            with self.subTest(name):
+                got, row = self.run_one(f'"python:code_under_test:{name}"')
+                self.assertEqual((got, row["verdict"]), (code, verdict))
+        self.assertEqual(self.run_one('"python:code_under_test:upper"')[1]["cases"], 2)
+
+    def test_time_limit(self):
+        code, row = self.run_one('"python:code_under_test:slow"', "--timeout", "1")
+        self.assertEqual((code, row["verdict"]), (2, "could not run"))
+        self.assertIn("no answer after 1", row["detail"])
+
+    def test_report_says_what_was_looked_at(self):
+        row = self.run_one('"python:code_under_test:upper"')[1]
+        self.assertRegex(row["touched"][0], r"code_under_test\.py:3 \([0-9a-f]{12}\)")
+        self.assertRegex(row["pack"], r"core [0-9a-f]{12}")
+        self.assertIn("code_under_test:upper", row["sentence"])
+
+    def test_gaps_are_always_shown(self):
+        gaps = 'no_check = ["speed"]\nleft_to_you = ["colour"]\n'
+        path = self.one('"python:code_under_test:upper"', gaps)
+        for style in ("text", "markdown"):
+            code, out, _ = call("run", path, "--format", style)
+            self.assertEqual(code, 0)
+            self.assertIn("- speed", out)
+            self.assertIn("- colour", out)
+            self.assertIn("1 passed, 0 failed, 0 could not run, 1 with no check, 1 left to you", out)
+        self.assertEqual(call("run", path, "--strict")[0], 2)
+        self.assertEqual(call("run", self.claims('no_check = ["speed"]'))[0], 2)
+
+    def test_bad_file(self):
+        code, out, err = call("run", self.claims("[[claim]]\nintent = 'nope'\n"))
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("nope", err)
+        self.assertEqual(call("run", self.folder / "none.toml")[0], 2)
+
+    def test_commands(self):
+        py = json.dumps(sys.executable)
+        for script, code, verdict in [("print(input())", 0, "passed"), ("raise SystemExit(4)", 1, "failed"),
+                                      ("import os; os.kill(os.getpid(), 9)", 1, "failed")]:
+            got, row = self.run_one(f"{{ command = [{py}, \"-c\", {json.dumps(script)}] }}")
+            self.assertEqual((got, row["verdict"]), (code, verdict), script)
+        self.assertEqual(self.run_one('{ command = ["no-such-program-here"] }')[1]["verdict"], "could not run")
+
+    def test_json_command_and_session(self):
+        double = make_target({"command": [sys.executable, "-c", "import json; print(json.dumps(2 * json.loads(input())))"],
+                              "json": True})
+        self.assertEqual(double.call(4).value, 8)
+        counter = ("import json,sys\nn=0\nfor l in sys.stdin:\n d=json.loads(l); n+=1\n"
+                   " print(json.dumps({'error':'E','message':'m'} if d['call']=='bad' else {'value':[n,d['args']]}),flush=True)")
+        good, bad = (make_target({"session": [sys.executable, "-c", counter], "call": c}) for c in ("ok", "bad"))
+        self.assertEqual(good.call("x").value, [1, ["x"]])
+        self.assertEqual(bad.call().errors, ("E",))
+        self.assertEqual(good.call().value, [3, []])
+
+    def test_environment_is_put_back(self):
+        import os
+        target = make_target(lambda: os.environ.get("SC_TEST"))
+        self.assertEqual(target.call(env={"SC_TEST": "1"}).value, "1")
+        self.assertNotIn("SC_TEST", os.environ)
+        os.environ["SC_TEST"] = "old"
+        self.addCleanup(os.environ.pop, "SC_TEST")
+        self.assertIsNone(target.call(env={"SC_TEST": None}).value)
+        self.assertEqual(os.environ["SC_TEST"], "old")
+
+    def test_bad_targets_and_inputs(self):
+        for spec in ("nothing", "python:json", "python:json:__name__", {"command": []}, {"command": ["a"], "x": 1},
+                     {"session": ["a"]}, 5):
+            self.assertRaises(BadTarget, make_target, spec)
+        for spec in ("x", {}, {"generate": "x"}, {"generate": "text", "count": 0}, {"generate": "text", "count": True},
+                     {"generate": "text", "seed": "a"}, {"generate": "text", "x": 1}, {"generate": "text", "also": 1}):
+            self.assertRaises(BadInputs, make_inputs, spec)
+
+    def test_inputs_repeat(self):
+        for kind in ("text", "integers", "json", "json-objects", "text-records"):
+            spec = {"generate": kind, "count": 60, "seed": 3, "also": ["mine"]}
+            self.assertEqual(repr(make_inputs(spec)), repr(make_inputs(spec)))
+            self.assertEqual(len(make_inputs(spec)), 61)
+            self.assertNotEqual(repr(make_inputs(spec)), repr(make_inputs({**spec, "seed": 4})))
+
+
+class Connection(Files):
+    def test_a_check_that_is_not_connected_does_not_pass(self):
+        """The code fits every answer the check looks for only because the check never gets that far."""
+        made = self.folder / "mine"
+        call("new", made)
+        call("new", made, "always-fine")
+        (made / "always-fine" / "check.py").write_text("def check(ctx, target, inputs):\n    ctx.case()\n")
+        path = self.claims('packs = ["mine"]\n[[claim]]\nintent = "mine/always-fine"\nabout = "it"\n'
+                           'target = "python:code_under_test:upper"\ninputs = ["a"]\n')
+        code, out, _ = call("run", path)
+        self.assertEqual(code, 2)
+        self.assertIn("not connected", out)
+
+    def test_empty_lists_do_not_pass(self):
+        path = self.claims('[[claim]]\nintent = "core/only-listed-errors"\nabout = "it"\n'
+                           'target = "python:code_under_test:upper"\ninputs = []\n')
+        self.assertEqual(call("run", path)[0], 2)
+
+
+class Commands(Files):
+    def test_examples(self):
+        self.assertEqual(call("run", ROOT / "examples/python-cache/claims.toml")[0], 0)
+        if shutil.which("node"):
+            code, out, _ = call("run", ROOT / "examples/node-payments/claims.toml")
+            self.assertEqual(code, 1)
+            self.assertIn("a refund of 201 was accepted", out)
+
+    def test_self(self):
+        self.assertEqual(call("run", ROOT / "self/claims.toml")[0], 0)
+
+    def test_start_list_show_suggest(self):
+        self.assertIn('intent = "cache/basic-cache"', call("start", "cache")[1])
+        self.assertNotIn('intent = "cache/value-expires"', call("start", "cache")[1])
+        self.assertEqual(call("start", "nothing")[0], 2)
+        self.assertIn("payments/charge-and-refund", call("list")[1])
+        self.assertIn("equal: Same type", call("show", "core/round-trip-equal")[1])
+        self.assertEqual(call("show", "nothing")[0], 2)
+        self.assertIn("payments/charge-and-refund", call("suggest", "build a payment system")[1])
+
+    def test_new_pack_is_refused_until_it_is_finished(self):
+        self.assertEqual(call("new", self.folder / "mine")[0], 0)
+        self.assertEqual(call("new", self.folder / "mine", "my-check")[0], 0)
+        self.assertEqual(call("new", self.folder / "mine", "my-check")[0], 2)
+        code, out, _ = call("--pack", self.folder / "mine", "gate", "mine")
+        self.assertEqual(code, 1)
+        self.assertIn("no definition: todo", out)
+
+    def test_compare(self):
+        part = '[[claim]]\nintent = "core/{}"\nabout = "x"\n'
+        whole = self.claims(part.format("setting-defined"), "a.toml")
+        parts = self.claims("".join(part.format(f"setting-{p}") for p in (
+            "value-used", "missing-default", "unknown-refused", "switches-back")), "b.toml")
+        fewer = self.claims(part.format("setting-value-used"), "c.toml")
+        self.assertEqual(call("compare", whole, parts)[0], 0)
+        code, out, _ = call("compare", whole, fewer)
+        self.assertEqual(code, 1)
+        self.assertIn("DECIDE  core/setting-missing-default", out)
+        self.assertIn("Agreement: 25%", out)
+        self.assertEqual(call("compare", whole)[0], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

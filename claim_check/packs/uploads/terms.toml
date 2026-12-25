@@ -1,0 +1,13 @@
+# Terms used by this pack, on top of the ones in core.
+
+file = "A name and a content."
+files = "Names with a content."
+content = "The bytes of a file. They are passed as base 64 text, so every language can take part."
+bytes = "Numbers from 0 to 255."
+name = "The file name that the user's computer sends."
+refused = "The call ended with an error, or returned nothing (null) or false."
+folder = "The place on the disk where uploads are kept."
+outside = "In the folder that holds the upload folder, but not in the upload folder itself."
+stored = "Written to the disk."
+accepts = "Is not refused."
+"climbing name" = "A name with ../ or a full path in it, written in several ways."

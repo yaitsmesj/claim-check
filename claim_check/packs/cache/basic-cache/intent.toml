@@ -1,0 +1,37 @@
+id = "cache/basic-cache"
+version = 1
+sentence = "The cache behind {set}, {get}, {delete} and {advance} returns each stored value, returns {miss} when the lifetime is over or the key is deleted, and has no value under the key of another."
+why = "The full meaning of 'add a cache', made of four small intents and one check of them together."
+status = "tested"
+reviewers = []
+includes = ["cache/value-comes-back", "cache/value-expires", "cache/keys-kept-apart", "cache/deleted-value-gone"]
+whole = "cache/matches-plain-table"
+not_checked = [
+    "Everything listed under no_check in this pack.",
+]
+suggest_when = ["cache", "cached", "caching", "memoize", "memoise", "ttl", "expire", "expires", "expiry", "redis"]
+
+[args.reset]
+kind = "target"
+meaning = "Empties the cache. Called with no input."
+
+[args.set]
+kind = "target"
+meaning = "Called with a key, a value and a lifetime in seconds."
+
+[args.get]
+kind = "target"
+meaning = "Called with a key."
+
+[args.delete]
+kind = "target"
+meaning = "Called with a key."
+
+[args.advance]
+kind = "target"
+meaning = "Called with a number of seconds. Moves a fake clock forward, or waits."
+
+[args.miss]
+kind = "any"
+default = "<none>"
+meaning = "What get returns when there is nothing. Leave it out when get returns nothing (None or null)."

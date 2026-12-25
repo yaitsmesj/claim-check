@@ -1,0 +1,32 @@
+id = "cache/value-comes-back"
+version = 1
+sentence = "For each input in {inputs}, after {set} has stored it under a key, {get} returns a value equal to the input."
+why = "A cache that changes what it stores gives different answers the second time."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Values that were not in the list.",
+]
+suggest_when = ["cache", "cached", "caching", "memoize", "memoise", "ttl", "expire", "expires", "expiry", "redis"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+get = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Empties the cache. Called with no input."
+
+[args.set]
+kind = "target"
+meaning = "Called with a key, a value and a lifetime in seconds."
+
+[args.get]
+kind = "target"
+meaning = "Called with a key."
+
+[args.inputs]
+kind = "inputs"
+default = { generate = "json", count = 100, seed = 1 }
+meaning = "Values to store."

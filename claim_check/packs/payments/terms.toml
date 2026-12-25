@@ -1,0 +1,18 @@
+# Terms used by this pack, on top of the ones in core.
+
+amount = "A whole number of the smallest unit of the currency, such as cents."
+total = "What the total target returns for an order: everything charged minus everything refunded."
+totals = "What the total target returns for each order."
+order = "A text that names one purchase."
+"request key" = "A text that stays the same when one charge or refund is tried again."
+charge = "One call to the charge target."
+charges = "Calls to the charge target."
+refund = "One call to the refund target."
+refunds = "Calls to the refund target."
+refused = "The call ended with an error."
+declined = "The payment provider says no to the next charge."
+message = "The text the payment provider sends to your server."
+signature = "The text that proves who sent a message."
+signed = "With the signature that belongs to exactly this message."
+operations = "Charges and refunds, some of them tried again, chosen by a random generator with a fixed seed."
+ledger = "A list of amounts kept by the check, with no code from the payment system."

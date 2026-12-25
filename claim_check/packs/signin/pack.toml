@@ -1,0 +1,17 @@
+name = "signin"
+version = 1
+description = "Checks for accounts, passwords and sessions. Use a test copy, never real accounts."
+tasks = ["login", "sign in", "sign up", "accounts", "password", "authentication", "sessions"]
+maintainers = []
+
+# Shown to everyone who uses this pack, so nobody mistakes a pass for the whole job.
+no_check = [
+    "Many guesses in a short time.",
+    "How long a session or a reset code lasts.",
+    "Whether an answer reveals that an account exists.",
+    "Cookie settings and requests made by other websites.",
+    "Signing in through another company.",
+]
+left_to_you = [
+    "Which passwords are allowed, and how long people stay signed in.",
+]

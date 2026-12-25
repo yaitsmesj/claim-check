@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 853 948" width="853" height="948" role="img" aria-label="All 21 claims about the shop passed. 7 things have no check and 3 are left to a person."><style>text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;white-space:pre}</style><rect width="100%" height="100%" rx="10" fill="#0f172a"/><path d="M0 34H853" stroke="#334155"/><text x="22" y="22" fill="#94a3b8">21 claims about one small shop</text><text x="22" y="62" fill="#e2e8f0" xml:space="preserve"><tspan fill="#93c5fd">$ claim-check run projects/shop/claims.toml</tspan></text>
+<text x="22" y="83" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="104" fill="#e2e8f0" xml:space="preserve">Request: Build a small web shop: accounts, products with search and pages, a price cache,</text>
+<text x="22" y="125" fill="#e2e8f0" xml:space="preserve">payments with refunds, product photos and an order confirmation</text>
+<text x="22" y="146" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="167" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> People can sign in, sign out and choose a new password</text>
+<text x="22" y="188" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> A note on an order can only be read by the person who wrote it</text>
+<text x="22" y="209" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> A leaked database does not give away passwords</text>
+<text x="22" y="230" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> Private pages ask visitors to sign in</text>
+<text x="22" y="251" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> Search finds the products with all the words, and no others</text>
+<text x="22" y="272" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> Cheapest first puts products in order of price</text>
+<text x="22" y="293" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> Sorting does not change the list of the shop itself</text>
+<text x="22" y="314" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> Going through the pages shows every product once</text>
+<text x="22" y="335" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> Exported products come back the same</text>
+<text x="22" y="356" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> A broken import file gives a clear error and no crash</text>
+<text x="22" y="377" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> Prices are kept for a while and then forgotten</text>
+<text x="22" y="398" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> A new price is shown at once</text>
+<text x="22" y="419" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> Charges and refunds always add up</text>
+<text x="22" y="440" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> A photo comes back exactly as it was sent</text>
+<text x="22" y="461" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> A photo of 2000 bytes is fine and one byte more is not</text>
+<text x="22" y="482" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> Two photos called photo.jpg don&#x27;t replace each other</text>
+<text x="22" y="503" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> A strange file name can&#x27;t write outside the photo folder</text>
+<text x="22" y="524" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> The order form takes 1 to 99 pieces</text>
+<text x="22" y="545" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> When the mail service is down, we find out and nothing is sent twice</text>
+<text x="22" y="566" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> Card numbers stay out of the logs</text>
+<text x="22" y="587" fill="#e2e8f0" xml:space="preserve"><tspan fill="#4ade80">[PASS]</tspan> The currency setting does what its values say</text>
+<text x="22" y="608" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="629" fill="#e2e8f0" xml:space="preserve"><tspan fill="#fcd34d">Nobody checked these (no check exists yet):</tspan></text>
+<text x="22" y="650" fill="#e2e8f0" xml:space="preserve">- Two people who pay, upload or change a price at the same moment</text>
+<text x="22" y="671" fill="#e2e8f0" xml:space="preserve">- Many password guesses in a short time</text>
+<text x="22" y="692" fill="#e2e8f0" xml:space="preserve">- How long a session or a reset code lasts</text>
+<text x="22" y="713" fill="#e2e8f0" xml:space="preserve">- Requests made by other websites while someone is signed in</text>
+<text x="22" y="734" fill="#e2e8f0" xml:space="preserve">- Photos whose content is not a photo</text>
+<text x="22" y="755" fill="#e2e8f0" xml:space="preserve">- That every form and button can be used with a keyboard and a screen reader</text>
+<text x="22" y="776" fill="#e2e8f0" xml:space="preserve">- How fast the pages are with many visitors</text>
+<text x="22" y="797" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="818" fill="#e2e8f0" xml:space="preserve"><tspan fill="#fcd34d">These need a person to decide:</tspan></text>
+<text x="22" y="839" fill="#e2e8f0" xml:space="preserve">- How the shop looks and what it says</text>
+<text x="22" y="860" fill="#e2e8f0" xml:space="preserve">- Prices, refund rules and which currencies to accept</text>
+<text x="22" y="881" fill="#e2e8f0" xml:space="preserve">- Which passwords are allowed</text>
+<text x="22" y="902" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="923" fill="#e2e8f0" xml:space="preserve">21 passed, 0 failed, 0 could not run, 7 with no check, 3 left to you</text></svg>

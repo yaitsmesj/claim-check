@@ -1,0 +1,42 @@
+id = "cache/value-expires"
+version = 1
+sentence = "After {set} has stored a value with a lifetime of {seconds} seconds, {get} returns it one second before the lifetime is over and returns {miss} one second after."
+why = "Seconds mixed up with milliseconds, or a lifetime nobody reads, shows old data for hours."
+status = "tested"
+reviewers = []
+not_checked = [
+    "The exact moment the lifetime is over.",
+]
+suggest_when = ["cache", "cached", "caching", "memoize", "memoise", "ttl", "expire", "expires", "expiry", "redis"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+get = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Empties the cache. Called with no input."
+
+[args.set]
+kind = "target"
+meaning = "Called with a key, a value and a lifetime in seconds."
+
+[args.get]
+kind = "target"
+meaning = "Called with a key."
+
+[args.advance]
+kind = "target"
+setup = true
+meaning = "Called with a number of seconds. Moves a fake clock forward, or waits."
+
+[args.miss]
+kind = "any"
+default = "<none>"
+meaning = "What get returns when there is nothing. Leave it out when get returns nothing (None or null)."
+
+[args.seconds]
+kind = "any"
+default = 10
+meaning = "A whole number of at least 2."

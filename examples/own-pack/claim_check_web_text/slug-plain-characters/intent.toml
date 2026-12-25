@@ -1,0 +1,19 @@
+id = "web-text/slug-plain-characters"
+version = 1
+sentence = "For each input in {inputs}, {target} returns a slug of one or more plain characters."
+why = "A space, a quote or an empty slug gives a link that breaks."
+status = "tested"
+reviewers = []
+not_checked = ["That two titles get different slugs.", "That the slug says what the title says."]
+suggest_when = ["slug", "url", "permalink"]
+
+[sabotage]
+target = "junk"
+
+[args.target]
+kind = "target"
+meaning = "Called with a title. Returns the slug."
+
+[args.inputs]
+kind = "inputs"
+meaning = "Titles to try."

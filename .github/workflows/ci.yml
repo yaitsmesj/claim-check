@@ -1,0 +1,56 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.11" }
+          - { os: ubuntu-latest, python: "3.14" }
+          - { os: macos-latest, python: "3.13" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "${{ matrix.python }}" }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: pip install . ./examples/own-pack
+      - name: Plain tests
+        run: python -m unittest discover -s tests
+      - name: Every check catches its planted bugs
+        run: claim-check gate
+      - name: claim-check checks itself
+        run: claim-check run self/claims.toml
+
+  shop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - name: The shop, checked through our own action
+        uses: ./
+        with: { file: projects/shop/claims.toml }
+      - name: Mistakes planted in the shop are noticed
+        run: python projects/shop/plant_bugs.py --write
+      - name: Made files are up to date
+        run: |
+          python tools/make_map.py
+          git diff --exit-code
+
+  # The one check that main requires, so the list of jobs can change without changing the rules.
+  all-green:
+    if: always()
+    needs: [test, shop]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.test.result }} ${{ needs.shop.result }}" = "success success"

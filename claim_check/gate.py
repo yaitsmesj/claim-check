@@ -1,0 +1,37 @@
+"""The entry rules for the library: an intent must be well defined, and its check must catch planted bugs."""
+from __future__ import annotations
+
+from claim_check.catalog import Catalog, Intent, lint, load_examples, load_plain_words
+from claim_check.core import FAILED, PASSED
+from claim_check.runner import run_intent
+
+MIN_GOOD, MIN_BUGS = 2, 3
+
+
+def gate(intent: Intent, catalog: Catalog) -> tuple[list[str], dict]:
+    """Returns the problems found and the counts of good examples and planted bugs."""
+    problems = lint(intent, catalog, catalog.terms_for(intent.id), load_plain_words())
+    counts = {"good": 0, "bugs": 0, "caught": 0}
+    if problems:
+        return problems, counts
+    examples = load_examples(intent)
+    # Examples are run one at a time, because some of them start a server and stop it afterwards.
+    for name, args in examples.good():
+        counts["good"] += 1
+        first, second = (run_intent(intent, args, catalog)[0] for _ in range(2))
+        if first.verdict != PASSED:
+            problems.append(f"good example {name!r}: {first.verdict}: {first.detail}")
+        if (first.verdict, first.detail, first.cases) != (second.verdict, second.detail, second.cases):
+            problems.append(f"good example {name!r}: two runs gave different answers")
+    for name, args in examples.bugs():
+        counts["bugs"] += 1
+        result = run_intent(intent, args, catalog)[0]
+        if result.verdict == FAILED:
+            counts["caught"] += 1
+        else:
+            problems.append(f"planted bug {name!r} was not caught: {result.verdict}: {result.detail}")
+    if counts["good"] < MIN_GOOD:
+        problems.append(f"needs at least {MIN_GOOD} good examples")
+    if counts["bugs"] < MIN_BUGS:
+        problems.append(f"needs at least {MIN_BUGS} planted bugs")
+    return problems, counts

@@ -1,0 +1,33 @@
+id = "payments/bad-amount-refused"
+version = 1
+sentence = "{charge} is refused for each amount in {amounts}, and {total} is still 0 after each one."
+why = "A minus sign in a form should not pay money out."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Amounts that were not in the list.",
+    "An upper limit.",
+]
+suggest_when = ["payment", "payments", "pay", "checkout", "charge", "billing", "stripe", "purchase", "order", "invoice", "subscription"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+charge = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Starts again with no payments. Called with no input."
+
+[args.charge]
+kind = "target"
+meaning = "Called with an order, an amount and a request key."
+
+[args.total]
+kind = "target"
+meaning = "Called with an order. Returns charged minus refunded, as a whole number. 0 for an unknown order. Read it from the payment provider if you can."
+
+[args.amounts]
+kind = "list"
+default = [0, -1, -500, 1.5, "10", true]
+meaning = "Amounts that must be refused."

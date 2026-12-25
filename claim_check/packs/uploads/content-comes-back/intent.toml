@@ -1,0 +1,23 @@
+id = "uploads/content-comes-back"
+version = 1
+sentence = "For each content tried, {download} returns the same bytes that {upload} was given, also after every other file was stored."
+why = "Files that are treated as text come back damaged, and nobody notices until someone opens one."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Files larger than a few hundred bytes.",
+    "That the file name comes back.",
+]
+suggest_when = ["upload", "uploads", "file upload", "attachment", "attachments", "avatar", "image", "images", "photo", "document", "documents"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+download = "junk"
+
+[args.upload]
+kind = "target"
+meaning = "Called with a file name and the content as base 64 text. Returns what is needed to get the file back."
+
+[args.download]
+kind = "target"
+meaning = "Called with what upload returned. Returns the content as base 64 text."
