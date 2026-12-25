@@ -53,7 +53,13 @@ def _run(a) -> int:
     if a.format == "json":
         print(json.dumps(result, indent=2))
     else:
-        print((report.as_markdown if a.format == "markdown" else report.as_text)(result), end="")
+        text = (report.as_markdown if a.format == "markdown" else report.as_text)(result)
+        try:
+            print(text, end="")
+        except UnicodeEncodeError:
+            # Escape only unprintable characters without changing the caller's stream.
+            encoding = sys.stdout.encoding
+            print(text.encode(encoding, "backslashreplace").decode(encoding), end="")
     return report.exit_code(result, a.strict)
 
 
