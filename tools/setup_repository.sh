@@ -18,6 +18,8 @@ while IFS='|' read -r name colour text; do
   gh label create "$name" --repo "$repo" --color "$colour" --description "$text" --force
 done <<'LABELS'
 ready|0e8a16|Agreed and clear enough to start. Only maintainers add this
+from-benchmark|bfd4f2|Found by an outside benchmark. The daily AI work may start it
+from-research|bfdadc|Found by research. The daily AI work may start it
 new intent|1d76db|A small claim we can't check yet
 new pack|5319e7|Several intents about one subject
 break a check|d93f0b|Find a mistake that a check misses
