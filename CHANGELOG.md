@@ -15,6 +15,9 @@
 - The action can show reviews on every pull request (`reviews: "true"`), in the summary and in one comment.
   `claim-check reviews --each` gives one row per change on a branch, and a badge. This repository uses both on itself.
 - New intent `signin/taken-name-kept`: signing up with a name that is taken doesn't give away the account. The shop uses it.
+- New intent `core/listed-results`: for each input you list, the code returns the result you wrote next to it. It asks
+  where those results come from. Until now nothing here looked at a plain wrong answer
+  ([issue 19](https://github.com/yaitsmesj/claim-check/issues/19)).
 - `claim-check start <pack> --adapter python` (or `node`) writes the claims file and an adapter to fill in. An unfinished
   adapter can't pass. It takes several packs and intents at once.
 - A [guide for AI agents](docs/for-agents.md): fit, install, exit codes and JSON. The first score on bugs of real projects:
