@@ -345,7 +345,7 @@ def score(changes: list[Change], found: list[Found], rules: tuple[tuple[Rule, ..
         if len(seen) < rule.families:
             got = f"seen by {len(seen)}: {', '.join(sorted(seen))}" if seen else "seen by nobody"
             s.gaps.append(f"{c.path} is {rule.level} risk and wants {plural(rule.families, 'reviewer', 'independent reviewers')}; {got}.")
-        if stale:
+        if stale and len(seen) < rule.families:  # only where it leaves the file short of reviewers
             stale_gaps.append(f"{c.path} changed after the review by {', '.join(sorted(stale))}.")
     s.gaps += stale_gaps
     if not counted and wanted:

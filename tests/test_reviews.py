@@ -193,6 +193,12 @@ class Scoring(unittest.TestCase):
         self.assertEqual(gaps, ["src/auth.py is high risk and wants 2 independent reviewers; seen by 1: anthropic.",
                                 "src/auth.py changed after the review by openai."])
 
+    def test_older_review_of_a_file_that_needs_none(self):
+        changes = [Change("src/auth.py"), Change("docs/how.md")]
+        gaps = self.gaps(found("model=claude-opus-5; saw=all; verdict=approve; commit=bbbbbbb"),
+                         found("model=gpt-6; saw=all; verdict=approve; commit=bbbbbbb"), history=Fake(), changes=changes)
+        self.assertEqual(gaps, [])
+
     def test_commit_from_elsewhere_not_counted(self):
         d = score(self.changes, [found("model=gpt-6; saw=all; verdict=approve; commit=ccccccc"),
                                  found("model=gemini-3; saw=all; verdict=approve; commit=aaaaaaa")],
