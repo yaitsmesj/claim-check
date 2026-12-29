@@ -14,8 +14,10 @@ def _toml(value) -> str:
         return "{ " + ", ".join(f"{k} = {_toml(v)}" for k, v in value.items()) + " }"
     if isinstance(value, list):
         return "[" + ", ".join(_toml(v) for v in value) + "]"
-    # JSON and TOML write texts the same way, except for surrogate pairs and the DEL character.
-    return json.dumps(value, ensure_ascii=False).replace("\x7f", "\\u007f")
+    # JSON and TOML write texts the same way, except for surrogate pairs and the DEL character. Other characters outside
+    # ASCII are written as numbers, because Windows can save redirected output in an encoding that TOML doesn't allow.
+    return re.sub(r"[^\x00-\x7e\ud800-\udfff]", lambda m: f"\\u{ord(m[0]):04x}" if ord(m[0]) < 0x10000
+                  else f"\\U{ord(m[0]):08x}", json.dumps(value, ensure_ascii=False))
 
 
 ADAPTER_FILE = {"python": "my_adapter.py", "node": "my_adapter.mjs"}
@@ -29,14 +31,34 @@ NODE_CANNOT = {
 
 
 def _target(name: str, language: str) -> str:
-    if name == "site":
-        return '{ start = "python:my_adapter:site" }'
+    if name == "site" or name.endswith("_site"):
+        return f'{{ start = "python:my_adapter:{name}" }}'
     if language == "node":
         return f'{{ session = ["node", "{ADAPTER_FILE[language]}"], call = "{name}" }}'
     return f'"python:my_adapter:{name}"'
 
 
-def _claim(intent: Intent, language: str) -> list[str]:
+def _functions(intents: list[Intent]) -> dict[tuple[str, str], str]:
+    """Which function of the adapter each target of each intent calls.
+
+    The intents of a pack are made to share them. Intents of different packs, or of core, share one only for the same job.
+    """
+    users = {}
+    for intent in intents:
+        pack, own = intent.id.split("/")
+        for name, info in intent.args.items():
+            if info["kind"] == "target":
+                users.setdefault(name, {}).setdefault(own if pack == "core" else pack, []).append((intent.id, info["meaning"]))
+    functions = {}
+    for name, groups in users.items():
+        same = name != "target" and len({meaning for found in groups.values() for _, meaning in found}) == 1
+        for group, found in groups.items():
+            for intent_id, _ in found:
+                functions[intent_id, name] = name if same or len(groups) == 1 else f"{group.replace('-', '_')}_{name}"
+    return functions
+
+
+def _claim(intent: Intent, language: str, functions: dict[tuple[str, str], str]) -> list[str]:
     lines = ["[[claim]]", f"intent = {_toml(intent.id)}", 'about = "TODO: say in your own words what this is about"']
     for name, info in intent.args.items():
         note = info["meaning"].replace("\n", " ")
@@ -46,7 +68,7 @@ def _claim(intent: Intent, language: str) -> list[str]:
             else:
                 lines.append(f"# {name} = {_toml(info['default'])}  # optional, and this is what it is without it. {note}")
         elif info["kind"] == "target":
-            lines.append(f"{name} = {_target(name, language)}  # {note}")
+            lines.append(f"{name} = {_target(functions[intent.id, name], language)}  # {note}")
         else:
             empty = {"list": "[]", "table": "{}", "text": '""', "choice": _toml(info.get("choices", [""])[0]),
                      "inputs": '{ generate = "text", count = 200, seed = 1 }', "any": '"TODO"'}[info["kind"]]
@@ -79,6 +101,7 @@ def _one(what: str, catalog: Catalog) -> tuple[list[Intent], Pack | None]:
 def template(what: list[str], catalog: Catalog, language: str = "python", packs: list[str] = []) -> str:
     """A claims file to fill in. `packs` are the folders of extra packs that it needs."""
     intents, whole = _chosen(what, catalog)
+    functions = _functions(intents)
     for intent in intents:
         if language == "node" and intent.id in NODE_CANNOT:
             raise ClaimError(f"{intent.id} can't use a node adapter: {NODE_CANNOT[intent.id]}")
@@ -89,7 +112,7 @@ def template(what: list[str], catalog: Catalog, language: str = "python", packs:
         items = [i for pack in whole for i in getattr(pack, key)]
         lines += [f"# {about}", f"{key} = [", *(f"    {_toml(i)}," for i in items), "]", ""]
     for intent in intents:
-        lines += _claim(intent, language)
+        lines += _claim(intent, language, functions)
     return "\n".join(lines)
 
 
@@ -101,6 +124,7 @@ Replace only the outside world, such as the clock, the payment provider or the m
 import os
 import sys
 
+# If the code is in a folder such as src: sys.path.insert(0, "src")
 # from your_project import the_real_code
 
 
@@ -147,13 +171,12 @@ for await (const line of createInterface({ input: process.stdin })) {
 
 def adapter(what: list[str], catalog: Catalog, language: str) -> str:
     """The adapter that goes with template(): one unfinished function for each thing the claims call."""
+    intents = _chosen(what, catalog)[0]
+    meanings = {(i.id, name): info["meaning"].replace("\n", " ") for i in intents for name, info in i.args.items()}
     calls = {}
-    for intent in _chosen(what, catalog)[0]:
-        for name, info in intent.args.items():
-            if info["kind"] == "target":
-                note = info["meaning"].replace("\n", " ")
-                if note not in calls.setdefault(name, note):
-                    calls[name] += f" In {intent.id}: {note}"
+    for key, function in _functions(intents).items():
+        if meanings[key] not in calls.setdefault(function, meanings[key]):
+            calls[function] += f" In {key[0]}: {meanings[key]}"
     if language == "node":
         return _NODE_ADAPTER.replace("ACTIONS", "\n".join(
             f"  // {note}\n  {name}: (...args) => todo({_toml(name)})," for name, note in calls.items()))

@@ -25,6 +25,7 @@ const actions = {
 
 for await (const line of readline.createInterface({ input: process.stdin })) {
   const { call, args } = JSON.parse(line);
+  if (!actions[call]) throw new Error(`no action called ${call}`);  // a mistake here must not look like a refusal
   try {
     console.log(JSON.stringify({ value: actions[call](...args) ?? null }));
   } catch (e) {
