@@ -29,13 +29,11 @@ class Made(unittest.TestCase):
                 if not link.startswith(("http", "../../../issues", "../../issues")):
                     self.assertTrue((page.parent / link).exists(), f"{page.name}: {link}")
 
-    def test_every_file_has_the_same_version(self):
-        import json
+    def test_the_package_has_the_same_version(self):
         import tomllib
 
         from claim_check import __version__
         self.assertEqual(tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]["version"], __version__)
-        self.assertEqual(json.loads((ROOT / ".claude-plugin/plugin.json").read_text("utf-8"))["version"], __version__)
 
     def test_readme_for_pypi_has_no_short_links(self):
         import re

@@ -96,7 +96,7 @@ jobs:
 ## 7. Let your AI use it too
 
 [skills/claim-check/SKILL.md](../skills/claim-check/SKILL.md) tells a coding assistant how to choose claims, write the
-adapter and report gaps honestly. In Claude Code, this adds it as a plugin:
+adapter and report gaps honestly. In Claude Code 2.1.275 or newer, this adds it as a plugin:
 
 ```text
 /plugin install claim-check --marketplace yaitsmesj/claim-check

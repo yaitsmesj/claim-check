@@ -16,7 +16,7 @@ jobs:
         with: { node-version: 22 }
       - name: Full addresses in the README, because PyPI shows it on its own
         run: python tools/readme_for_pypi.py "$GITHUB_REF_NAME" > README.pypi && mv README.pypi README.md
-      - run: pip install build && python -m build
+      - run: pip install build && python -m build && git checkout README.md
       - name: Test the package that people will install
         run: |
           pip install dist/*.whl
