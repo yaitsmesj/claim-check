@@ -24,6 +24,8 @@
   [issue 18](https://github.com/yaitsmesj/claim-check/issues/18), fixed by
   [@jeremyjpj0916](https://github.com/jeremyjpj0916). `claim-check reviews` and `note` do the same.
 - `claim-check reviews` gives one clear line when it runs outside a git repository or doesn't know a branch.
+- A bug that a check misses can go in `missed()` in `examples.py`. `claim-check gate` counts it as known to slip through and
+  passes. Once the check catches it, the gate asks to move it to `bugs()`.
 
 ## 0.1.0
 
