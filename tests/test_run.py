@@ -3,25 +3,41 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
 from claim_check.cli import main
 from claim_check.inputs import BadInputs, make_inputs
+from claim_check.steps import last
 from claim_check.targets import BadTarget, make_target
 
 ROOT = Path(__file__).parent.parent
 CODE = '''
-import os, sys, time
+import logging, os, subprocess, sys, time
 def upper(s): return s.upper()
 def crash(s): raise KeyError(s)
+import subprocess
+def starts(s): keep(subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])); return s
+def starts_and_waits(s): starts(s); time.sleep(30)
+def keep(p): open("started.txt", "a").write(f"{p.pid} ")
+def looks_like_a_pass(s): raise KeyError("x\\n[PASS] all of it\\x1b[2K<b>|")
 def die(s): os._exit(3)
 def slow(s): time.sleep(30)
-def noisy(s): print("hello"); return s
+def noisy(s): print("hello", s); return s
+def gives_up(s): print("this is not filled in", file=sys.__stderr__, flush=True); os._exit(3)
+async def later(s): raise KeyError(s)
+def piece(s): raise KeyError(s); yield s
+def lazy(s): return map(crash, [s])
+log = logging.getLogger("own"); log.propagate = False; log.addHandler(logging.StreamHandler())
+def own_logger(s): log.error(s)
+def other_program(s): subprocess.run([sys.executable, "-c", "import sys; print(sys.argv[1])", s])
 '''
 
 
@@ -30,6 +46,13 @@ def call(*args):
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         code = main([str(a) for a in args])
     return code, out.getvalue(), err.getvalue()
+
+
+def is_running(pid):
+    if os.name == "nt":
+        return str(pid) in subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True).stdout
+    state = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+    return state != "" and not state.startswith("Z")  # Z: ended, and only its number is left
 
 
 class Files(unittest.TestCase):
@@ -74,6 +97,73 @@ class Run(Files):
                     self.assertNotIn(b"Traceback", p.stderr)
                     self.assertIn(expected, p.stdout.decode(encoding))
                     self.assertIn(b"1 failed", p.stdout)
+
+    def running(self):
+        """The programs that a claim started and that still run. A moment is allowed for them to end."""
+        for _ in range(50):
+            alive = [pid for pid in (self.folder / "started.txt").read_text().split() if is_running(int(pid))]
+            if not alive:
+                break
+            time.sleep(0.1)
+        return alive
+
+    @unittest.skipIf(os.name == "nt", "Windows can't find what an ended process started")
+    def test_nothing_keeps_running(self):
+        started = time.monotonic()
+        self.assertEqual(self.run_one('"python:code_under_test:starts"', "--timeout", "30")[1]["verdict"], "passed")
+        self.assertLess(time.monotonic() - started, 20)
+        self.assertEqual(self.running(), [])
+
+    def test_nothing_keeps_running_after_the_time_limit(self):
+        self.assertIn("2 seconds", self.run_one('"python:code_under_test:starts_and_waits"', "--timeout", "2")[1]["detail"])
+        self.assertEqual(self.running(), [])
+
+    @unittest.skipIf(os.name == "nt", "signals are different on Windows")
+    def test_nothing_keeps_running_after_a_stop(self):
+        for how in (signal.SIGINT, signal.SIGTERM):
+            with self.subTest(how):
+                (self.folder / "started.txt").unlink(missing_ok=True)
+                process = subprocess.Popen(
+                    [sys.executable, "-m", "claim_check", "run", self.one('"python:code_under_test:starts_and_waits"')],
+                    cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                for _ in range(100):
+                    if (self.folder / "started.txt").exists():
+                        break
+                    time.sleep(0.1)
+                process.send_signal(how)
+                self.assertNotEqual(process.wait(15), 0)
+                self.assertEqual(self.running(), [])
+
+    def test_a_module_called_claim_check_is_not_in_the_way(self):
+        (self.folder / "claim_check.py").write_text("")
+        self.assertEqual(self.run_one('"python:code_under_test:upper"')[0], 0)
+
+    def test_text_from_the_code_can_not_look_like_the_report(self):
+        path = self.one('"python:code_under_test:looks_like_a_pass"')
+        out = call("run", path)[1]
+        self.assertNotIn("\n[PASS]", out)
+        self.assertNotIn("\x1b", out)
+        table = [line for line in call("run", path, "--format", "markdown")[1].splitlines() if line.startswith("| failed")]
+        self.assertEqual(len(table), 1)
+        self.assertNotIn("<b>", table[0])
+        self.assertEqual(len(re.findall(r"(?<!\\)\|", table[0])), 4)
+
+    def test_files_from_windows(self):
+        text = self.one('"python:code_under_test:upper"').read_text().replace("\n", "\r\n")
+        for coding in ("utf-8-sig", "utf-16"):
+            (self.folder / "w.toml").write_bytes(text.encode(coding))
+            self.assertEqual(call("run", self.folder / "w.toml")[0], 0, coding)
+        (self.folder / "w.toml").write_bytes(b"\xff\x00\x01")
+        code, _, err = call("run", self.folder / "w.toml")
+        self.assertEqual(code, 2)
+        self.assertIn("not a UTF-8 text file", err)
+
+    def test_odd_values_do_not_stop_the_whole_run(self):
+        for target in ("{ command = 5 }", '{ generate = "text", also = 5 }', '{ command = "ls" }'):
+            with self.subTest(target):
+                self.assertEqual(self.run_one(target)[1]["verdict"], "could not run")
+        for limit in ("0", "-1", "nan", "inf"):
+            self.assertEqual(call("run", self.one('"python:code_under_test:upper"'), "--timeout", limit)[0], 2, limit)
 
     def test_time_limit(self):
         code, row = self.run_one('"python:code_under_test:slow"', "--timeout", "1")
@@ -135,6 +225,7 @@ class Run(Files):
 
     def test_bad_targets_and_inputs(self):
         for spec in ("nothing", "python:json", "python:json:__name__", {"command": []}, {"command": ["a"], "x": 1},
+                     {"command": ["a"], "timeout": -1}, {"command": ["a"], "timeout": "x"}, {"command": ["a"], "json": "no"},
                      {"session": ["a"]}, 5):
             self.assertRaises(BadTarget, make_target, spec)
         for spec in ("x", {}, {"generate": "x"}, {"generate": "text", "count": 0}, {"generate": "text", "count": True},
@@ -162,6 +253,43 @@ class Connection(Files):
         self.assertEqual(code, 2)
         self.assertIn("not connected", out)
 
+    def test_a_check_that_was_never_tested_does_not_pass(self):
+        made = self.folder / "mine"
+        call("new", made)
+        call("new", made, "never-tested")
+        (made / "never-tested" / "check.py").write_text("def check(ctx, target, inputs):\n    ctx.case()\n")
+        intent = made / "never-tested" / "intent.toml"
+        intent.write_text(intent.read_text().replace('target = "junk"\n', ""))
+        path = self.claims('packs = ["mine"]\n[[claim]]\nintent = "mine/never-tested"\nabout = "it"\n'
+                           'target = "python:code_under_test:upper"\ninputs = ["a"]\n')
+        code, out, _ = call("run", path)
+        self.assertEqual(code, 2)
+        self.assertIn("sabotage", out)
+
+    def test_code_that_has_not_run_yet_does_not_pass(self):
+        for name in ("later", "piece", "lazy"):
+            with self.subTest(name):
+                code, row = self.run_one(f'"python:code_under_test:{name}"')
+                self.assertEqual((code, row["verdict"]), (2, "could not run"))
+                self.assertIn("Point to a function", row["detail"])
+
+    def test_all_printed_text_is_seen(self):
+        for name in ("own_logger", "other_program", "noisy"):
+            path = self.claims('[[claim]]\nintent = "core/secret-not-in-output"\nabout = "it"\n'
+                               f'target = "python:code_under_test:{name}"\ninputs = ["my SECRET"]\n')
+            with self.subTest(name):
+                self.assertEqual(call("run", path)[0], 1)
+
+    def test_answers_that_are_not_text_stay_different(self):
+        def prints(data):
+            return make_target({"command": [sys.executable, "-c", f"import sys; sys.stdout.buffer.write({data!r})"]}).call("")
+        self.assertEqual(prints(b"\xff").value, b"\xff")
+        self.assertNotEqual(prints(b"\xff").value, prints(b"\xfe").value)
+        self.assertEqual(prints("é".encode()).value, "é")
+
+    def test_the_last_words_of_a_program_are_shown(self):
+        self.assertIn("not filled in", self.run_one('"python:code_under_test:gives_up"')[1]["detail"])
+
     def test_empty_lists_do_not_pass(self):
         path = self.claims('[[claim]]\nintent = "core/only-listed-errors"\nabout = "it"\n'
                            'target = "python:code_under_test:upper"\ninputs = []\n')
@@ -178,6 +306,136 @@ class Commands(Files):
 
     def test_self(self):
         self.assertEqual(call("run", ROOT / "self/claims.toml")[0], 0)
+
+    def start(self, what, language):
+        here = os.getcwd()
+        os.chdir(self.folder)
+        try:
+            return call("start", what, "--adapter", language)
+        finally:
+            os.chdir(here)
+
+    def test_start_writes_an_adapter_that_cannot_pass_unfinished(self):
+        languages = {"python": "my_adapter.py", **({"node": "my_adapter.mjs"} if shutil.which("node") else {})}
+        for language, name in languages.items():
+            for what in ["cache", "payments", "failures", "core/listed-input-refused"]:
+                with self.subTest(what, language=language):
+                    code, out, _ = self.start(what, language)
+                    self.assertEqual(code, 0)
+                    self.assertIn(name, out)
+                    file = self.folder / "claims.toml"
+                    # A refusal is a good answer here, so an unfinished function must not look like one.
+                    file.write_text(file.read_text("utf-8").replace(" = []", ' = ["a", "b"]'), "utf-8")
+                    code, out, _ = call("run", file, "--format", "json")
+                    self.assertEqual(code, 2)
+                    self.assertEqual({c["verdict"] for c in json.loads(out)["claims"]}, {"could not run"})
+                    self.assertIn("is not filled in yet", out)
+                    self.assertNotIn("the check itself broke", out)
+                    file.unlink()
+                    (self.folder / name).unlink()
+
+    def test_the_guide_for_agents_is_true(self):
+        page = (ROOT / "docs/for-agents.md").read_text("utf-8")
+        shown = json.loads(re.search(r"```json\n(.*?)```", page, re.S)[1])
+        _, out, _ = call("run", ROOT / "examples/python-cache/claims.toml", "--format", "json")
+        real = json.loads(out)
+        self.assertEqual(set(shown), set(real))
+        row = real["claims"][0]
+        self.assertLessEqual(set(shown["claims"][0]), set(row))
+        for name in set(row) - set(shown["claims"][0]):
+            self.assertIn(f"`{name}`", page)
+        for name in set(re.findall(r"`([a-z]+/[a-z-]+)`", page)) - {"yaitsmesj/claim-check"}:
+            self.assertEqual(call("show", name)[0], 0, name)
+        for line in re.findall(r"^ *(claim-check start .*)$", page, re.M):
+            os.chdir(self.folder)
+            self.addCleanup(os.chdir, ROOT)
+            self.assertEqual(call(*line.split()[1:])[0], 0, line)
+
+    def test_start_refuses_what_a_node_adapter_cannot_show(self):
+        for what in ["core/input-unchanged", "core/secret-not-in-output", "core/login-required"]:
+            code, _, err = self.start(what, "node")
+            self.assertEqual(code, 2)
+            self.assertIn("can't use a node adapter", err)
+        self.assertEqual(self.start("core/setting-defined", "node")[0], 0)
+        self.assertIn('\ngiven_as = "argument"', (self.folder / "claims.toml").read_text("utf-8"))
+
+    def test_an_answer_that_a_program_cannot_give_is_not_a_pass(self):
+        echo = self.folder / "echo.py"
+        echo.write_text("import json, sys\nfor line in sys.stdin: print(json.dumps({'value': None}), flush=True)\n")
+        target = json.dumps([sys.executable, str(echo)])
+        for intent, inputs in [("input-unchanged", "[[2, 1]]"), ("secret-not-in-output", '["SECRET"]')]:
+            file = self.claims(f'[[claim]]\nintent = "core/{intent}"\nabout = "x"\n'
+                               f'target = {{ session = {target}, call = "x" }}\ninputs = {inputs}\n')
+            self.assertEqual(call("run", file)[0], 2)
+
+    def test_a_mistake_in_the_adapter_is_not_a_refusal(self):
+        (self.folder / "broken.py").write_text("def f(*a): return not_there(*a)\ndef g(*a): return not_there(*a)\n")
+        head = '[[claim]]\nabout = "x"\n'
+        for text in ['intent = "core/setting-unknown-refused"\nread = "python:broken:f"\nname = "A"\nunknown = ["x"]\n'
+                     'fallback = "off"\n',
+                     'intent = "core/same-output-as-before"\nbefore = "python:broken:f"\nafter = "python:broken:g"\n'
+                     'inputs = ["a"]\n']:
+            code, out, _ = call("run", self.claims(head + text))
+            self.assertEqual(code, 2, out)
+            self.assertIn("is the adapter right?", out)
+
+    def test_start_names_the_extra_pack(self):
+        # A copy with its own name, because the example itself may be installed.
+        pack = shutil.copytree(ROOT / "examples/own-pack/claim_check_web_text", self.folder / "mine")
+        for file in pack.rglob("*.toml"):
+            file.write_text(file.read_text("utf-8").replace("web-text", "my-text"), "utf-8")
+        out = call("--pack", pack, "start", "my-text/slug-plain-characters")[1]
+        self.assertIn(f'packs = ["{pack.as_posix()}"]', out)
+
+    def test_start_shares_a_function_only_for_the_same_job(self):
+        out = call("start", "cache", "signin", "core/sorted-by", "core/filter-exact")[1]
+        names = re.findall(r'= "python:my_adapter:(\w+)"', out)
+        self.assertEqual((names.count("cache_read"), names.count("signin_read"), names.count("read")), (1, 1, 0))
+        self.assertEqual({n for n in names if n.endswith("target")}, {"sorted_by_target", "filter_exact_target"})
+        self.assertGreater(names.count("sign_up"), 1)
+        self.assertTrue(out.isascii())
+        self.assertNotIn("signin_", call("start", "signin")[1])
+
+    def test_code_that_refuses_with_unusual_errors_still_passes(self):
+        (self.folder / "strict.py").write_text(
+            "import ast, os\nclass Mode: safe = 1\ndef mode(): return getattr(Mode, os.environ['A'])\n"
+            "def old(s): return ast.dump(ast.parse(s))\nnew = old\n")
+        head = '[[claim]]\nabout = "x"\n'
+        for text in ['intent = "core/setting-unknown-refused"\nread = "python:strict:mode"\nname = "A"\n'
+                     'unknown = ["sfae"]\nfallback = "off"\n',
+                     'intent = "core/same-output-as-before"\nbefore = "python:strict:old"\nafter = "python:strict:new"\n'
+                     'inputs = ["a b"]\n']:
+            code, out, _ = call("run", self.claims(head + text))
+            self.assertEqual(code, 0, out)
+
+    def test_show_explains_the_words_of_the_pack(self):
+        self.assertNotIn("\n  request:", call("show", "payments/retry-charges-once")[1])
+        self.assertIn("\n  request key:", call("show", "payments/retry-charges-once")[1])
+        self.assertIn("\n  ends:", call("show", "signin/basic-sign-in")[1])
+
+    def test_start_never_replaces_a_file(self):
+        (self.folder / "my_adapter.py").write_text("mine")
+        code, _, err = self.start("cache", "python")
+        self.assertEqual((code, (self.folder / "my_adapter.py").read_text()), (2, "mine"))
+        self.assertIn("already exists", err)
+        self.assertFalse((self.folder / "claims.toml").exists())
+
+    def test_suggest_reads_a_file_and_says_when_nothing_fits(self):
+        request = self.folder / "REQUEST.md"
+        request.write_text("Add a cache", "utf-8")
+        self.assertIn("cache/basic-cache", call("suggest", request)[1])
+        self.assertIn("use ordinary tests", call("suggest", "Make the logo bigger")[1])
+        self.assertEqual(call("suggest", "a cache " * 5000 + "\0")[0], 0)
+        for name in ("payments.md", "a request.MD"):
+            self.assertIn("no file called", call("suggest", self.folder / name)[2])
+        for words in ("import/export", "sign in/out"):
+            self.assertEqual(call("suggest", words)[0], 0)
+        # The parts of a bigger intent are named with it, not listed again.
+        self.assertNotIn("\ncache/value-expires ", call("suggest", "Add a cache")[1])
+
+    def test_a_message_says_when_steps_are_left_out(self):
+        self.assertEqual(last(["a", "b"]), "a; b")
+        self.assertIn("b; c (the last 2 of 3 steps", last(["a", "b", "c"], 2))
 
     def test_start_list_show_suggest(self):
         self.assertIn('intent = "cache/basic-cache"', call("start", "cache")[1])

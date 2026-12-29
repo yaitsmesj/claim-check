@@ -1,0 +1,14 @@
+{
+  "name": "claim-check",
+  "description": "The claim-check skill, from its own repository.",
+  "owner": {
+    "name": "claim-check contributors"
+  },
+  "plugins": [
+    {
+      "name": "claim-check",
+      "source": "./",
+      "description": "How sure can you be about AI-built work? Checks finished code against what the user asked for with ready-made checks, not an AI, and shows which AI models reviewed a change."
+    }
+  ]
+}

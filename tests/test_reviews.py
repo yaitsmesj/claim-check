@@ -8,6 +8,7 @@ import string
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -96,6 +97,11 @@ class Reading(unittest.TestCase):
                 parse_note(text)
             except NoteError:
                 pass
+
+    def test_a_long_line_is_read_quickly(self):
+        started = time.monotonic()
+        find_notes("Review-Note: a" + " " * 200_000 + "b", "x")
+        self.assertLess(time.monotonic() - started, 5)
 
     def test_notes_in_a_message(self):
         message = ("Fix the refund\n\nSome text. Review-Note: in the middle is not a note.\n\n"
@@ -262,8 +268,11 @@ class Scoring(unittest.TestCase):
             {"body": 3}, "junk",
         ]
         got = reviews.notes_from_comments(comments, problems)
-        self.assertEqual([f.counted for f in got], [True, True, False, False])
+        self.assertEqual([f.counted for f in got], [True, False, False, False])
+        self.assertIn("--bots", got[1].why_not)
         self.assertIn("maintainer", got[2].why_not)
+        got = reviews.notes_from_comments(comments, [], ["Review-Bot[bot]", "stranger"])
+        self.assertEqual([f.counted for f in got], [True, True, False, False])
         self.assertIn("commit=", got[3].why_not)
         self.assertEqual(len(problems), 2)
         self.assertEqual(reviews.notes_from_comments({"a": 1}, problems), [])
@@ -380,6 +389,26 @@ class FromGit(unittest.TestCase):
         self.assertEqual((d["reviewers"], d["gaps"]), (["google", "openai"], []))
         comments.write_text("{")
         self.assertEqual(self.run_reviews("--comments", comments)[0], 2)
+
+    def test_settings_do_not_hide_a_changed_file(self):
+        self.git("config", "diff.relative", "true")
+        self.commit({"src/a.py": "x\n", "docs/a.md": "x\n"}, "Add a")
+        done = reviews.from_git("base", cwd=self.root / "docs")[0]
+        self.assertEqual([c.path for c in done], ["docs/a.md", "src/a.py"])
+
+    def test_a_change_can_not_hide_its_own_submodule(self):
+        one, two = self.git("rev-parse", "HEAD"), self.commit({"a.txt": "x"}, "second")
+        entry = '[submodule "lib"]\n\tpath = lib\n\turl = ./lib\n'
+        (self.root / ".gitmodules").write_text(entry)
+        self.git("add", ".gitmodules")
+        self.git("update-index", "--add", "--cacheinfo", f"160000,{one},lib")
+        self.git("commit", "-q", "-m", "submodule")
+        self.git("branch", "-f", "base")
+        (self.root / ".gitmodules").write_text(entry + "\tignore = all\n")
+        self.git("add", ".gitmodules")
+        self.git("update-index", "--cacheinfo", f"160000,{two},lib")
+        self.git("commit", "-q", "-m", "newer submodule")
+        self.assertEqual([c.path for c in reviews.from_git("base", cwd=self.root)[0]], [".gitmodules", "lib"])
 
     def test_no_trailers(self):
         self.commit({"a.py": "x\n"}, "Add a\n\nReview-Note: model=gpt-6; saw=all; verdict=approve")

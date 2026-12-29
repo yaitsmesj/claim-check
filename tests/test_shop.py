@@ -30,13 +30,16 @@ class Made(unittest.TestCase):
                     self.assertTrue((page.parent / link).exists(), f"{page.name}: {link}")
 
     def test_one_version_everywhere(self):
+        import json
         import re
         import tomllib
 
         from claim_check import __version__
         self.assertEqual(tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]["version"], __version__)
-        for page in [ROOT / "README.md", *ROOT.glob("docs/*.md")]:
-            for tag in re.findall(r"uses: yaitsmesj/claim-check@(\S+)", page.read_text("utf-8")):
+        plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text("utf-8"))
+        self.assertEqual(plugin.get("version", __version__), __version__)
+        for page in [ROOT / "README.md", ROOT / "skills/claim-check/SKILL.md", *ROOT.glob("docs/*.md")]:
+            for tag in re.findall(r"(?:uses: yaitsmesj/claim-check@|claim-check/archive/refs/tags/)(v[\d.]*\d)", page.read_text("utf-8")):
                 self.assertEqual(tag, f"v{__version__}", page.name)
 
     def test_release_notes(self):
@@ -48,6 +51,15 @@ class Made(unittest.TestCase):
         with self.assertRaises(SystemExit):
             notes(text, "v3.0")
         self.assertTrue(notes((ROOT / "CHANGELOG.md").read_text("utf-8"), f"v{__version__}"))
+
+    def test_readme_for_pypi_has_no_short_links(self):
+        import re
+
+        from readme_for_pypi import full
+        text = full((ROOT / "README.md").read_text("utf-8"), "v9")
+        self.assertEqual(re.findall(r"\]\((?!https?://|#)[^)]*\)", text), [])
+        self.assertIn("](https://raw.githubusercontent.com/yaitsmesj/claim-check/v9/docs/images/payments-fail.svg)", text)
+        self.assertIn("](https://github.com/yaitsmesj/claim-check/blob/v9/docs/map.md)", text)
 
 
 class StartedSite(unittest.TestCase):

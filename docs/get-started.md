@@ -5,12 +5,17 @@ About ten minutes, most of it reading. You need Python 3.11 or newer. Your own c
 ## 1. Install
 
 ```bash
-pip install git+https://github.com/yaitsmesj/claim-check
+pip install https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.0.zip
 ```
 
-There are no other packages to install. With uv, use the address
-`https://github.com/yaitsmesj/claim-check/archive/refs/heads/main.zip`, because uv can't read this kind of git repository
-(sha256) yet.
+There are no other packages to install. In a project that uses uv:
+
+```bash
+uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.0.zip"
+```
+
+`git+https://` also works with pip, but not with uv, which can't read this kind of git repository (sha256) yet. This
+address keeps one version: [more on that](for-agents.md#install).
 
 ## 2. See it find a mistake
 
@@ -33,10 +38,11 @@ claim-check run examples/node-payments/claims.toml
 Say you asked for a cache. In your own project:
 
 ```bash
-claim-check start cache > claims.toml
+claim-check start cache --adapter python
 ```
 
-The file has places marked `TODO`. Two more ways to find what fits: `claim-check suggest "add a cache for prices"`, or
+This writes `claims.toml` and `my_adapter.py`. Both have places to fill in. With `--adapter node` you get a JavaScript
+adapter. Two more ways to find what fits: `claim-check suggest "add a cache for prices"`, or
 look at [the map](map.md).
 
 ## 4. Connect your code
@@ -44,7 +50,7 @@ look at [the map](map.md).
 The claims file talks about `set`, `get` and so on. A small file called an adapter says which of your functions those are:
 
 ```python
-# my_adapter.py, next to claims.toml
+# my_adapter.py, filled in (two of its functions)
 from my_project.cache import Cache
 
 now = 0
@@ -65,7 +71,8 @@ An AI can write this file for you. **Do read it**: if the adapter calls the wron
 claim-check run claims.toml
 ```
 
-1. **Passed or failed.** A failure shows an example, so you can try it yourself.
+1. **Passed or failed.** A failure shows an example, so you can try it yourself. After many random steps it shows only the
+   last ones, and says so.
 2. **Nobody checked these.** Known gaps. Test them another way, or [ask for a check](../../../issues/new/choose).
 3. **These need a person to decide.** That is you.
 
@@ -86,6 +93,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with: { persist-credentials: false }
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
       # install your project here
@@ -96,10 +104,14 @@ jobs:
 ## 7. Let your AI use it too
 
 [skills/claim-check/SKILL.md](../skills/claim-check/SKILL.md) tells a coding assistant how to choose claims, write the
-adapter and report gaps honestly. Copy that folder to where your assistant keeps its skills. For Claude Code:
+adapter and report gaps honestly. In Claude Code 2.1.275 or newer, this adds it as a plugin:
 
-```bash
-mkdir -p ~/.claude/skills && cp -r skills/claim-check ~/.claude/skills/
+```text
+/plugin install claim-check --marketplace yaitsmesj/claim-check
 ```
+
+For other assistants, copy the folder `skills/claim-check` to where the assistant keeps its skills. For a whole team, put it in
+the project: `.agents/skills/` works for several assistants, `.claude/skills/` for Claude Code. The skill still needs the
+command from step 1.
 
 **Next:** [walk through a payment mistake](walkthrough-payments.md), or [a whole shop](walkthrough-shop.md).

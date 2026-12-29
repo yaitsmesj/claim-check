@@ -1,5 +1,8 @@
 # Roadmap
 
+The question behind everything here: how sure can you be about work that an AI built? Claim checks and multi-model
+review are the first two tools for it.
+
 Order, not dates. Tell us if the order is wrong.
 
 **0.1, done: is the shape right?** Six packs, exact sentences, planted bugs, any language through adapters, and one
@@ -13,8 +16,8 @@ small shop to try everything on.
 - Packs written by people outside the project
 - Ready-made adapters, so connecting common tools takes one line
 
-**Review notes: who looked, and what they saw.** In 0.2: [review notes](review-notes.md),
-a comment on every pull request and a badge. Next: signed notes, and numbers from real data on how much a second model family helps.
+**Review notes: who looked, and what they saw.** In 0.2: [review notes](review-notes.md), a comment on every pull request
+and a badge. Next: signed notes, and numbers from real data on how much a second model family helps.
 The goal is one report for a change an AI made: which claims hold, who reviewed what, and what nobody checked.
 
 **0.3: is it easy?**
