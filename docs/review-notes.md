@@ -112,6 +112,39 @@ families = 1
 whole words of the path. In `paths`, `*` stays inside one folder, `**/` is any number of folders, a trailing `/`
 means everything in that folder. Matching ignores capital letters.
 
+## On every pull request
+
+```yaml
+on: pull_request
+jobs:
+  reviews:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pull-requests: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - uses: yaitsmesj/claim-check@main  # pin a release or commit in real use
+        with: { file: "", reviews: "true" }
+```
+
+The result goes in the summary of the run, and in one comment on the pull request that is changed on each push. In a
+pull request from a fork, notes in commit messages are shown and not counted, and there is no comment, because the
+token can't write. `review-strict: "true"` fails the job on a gap. `review-rules: reviews.toml` uses your own rules.
+Give `file` a claims file to run your claims in the same step.
+
+## Across many changes, and a badge
+
+```bash
+claim-check reviews --each --base v0.1.0 --head main
+```
+
+gives one row for each commit on `main`, so one for each squashed pull request: who reviewed it and how many gaps it has.
+`--last 30` keeps the newest 30. With `--format badge` it is a [shields.io endpoint](https://shields.io/badges/endpoint-badge),
+such as *AI reviews: 12 of 30 changes by 2+*. This repository puts its own on a branch called `badges` after each merge
+([the workflow](../.github/workflows/reviews-badge.yml)).
+
 ## What this does not tell you
 
 - That a review happened, or was any good. A note is a claim.

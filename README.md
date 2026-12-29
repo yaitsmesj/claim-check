@@ -1,6 +1,7 @@
 # claim-check
 
 [![ci](https://github.com/yaitsmesj/claim-check/actions/workflows/ci.yml/badge.svg)](https://github.com/yaitsmesj/claim-check/actions/workflows/ci.yml)
+[![AI reviews](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fyaitsmesj%2Fclaim-check%2Fbadges%2Freviews.json)](docs/review-notes.md)
 
 **You asked an AI to build something. How do you know it did?**
 

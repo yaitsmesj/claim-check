@@ -252,6 +252,10 @@ class Scoring(unittest.TestCase):
         self.assertIn("commit=", got[3].why_not)
         self.assertEqual(len(problems), 2)
         self.assertEqual(reviews.notes_from_comments({"a": 1}, problems), [])
+        report = {"body": reviews.MARKER + "\nReview-Note: model=gpt-6; saw=all; verdict=approve; commit=abcdef0",
+                  "user": {"login": "github-actions[bot]", "type": "Bot"}}
+        self.assertEqual(reviews.notes_from_comments([report], problems), [])
+        self.assertEqual(len(reviews.notes_from_comments([[comments[0]], [comments[1]]], problems)), 2)
 
     def test_rules(self):
         with tempfile.TemporaryDirectory() as d:
@@ -367,6 +371,19 @@ class FromGit(unittest.TestCase):
         d = json.loads(self.run_reviews("--no-trailers")[1])
         self.assertEqual(d["independence"], 0)
         self.assertIn("not counted", d["notes"][0]["why_not"])
+
+    def test_each_change(self):
+        self.commit({"src/login.py": "x\n"}, "Add login (#1)\n\nReview-Note: model=claude-opus-5; saw=all; verdict=approve\n"
+                                              "Review-Note: model=gpt-6; saw=all; verdict=approve")
+        self.commit({"src/cart.py": "x\n"}, "Add cart (#2)")
+        code, out, _ = self.run_reviews("--each")
+        d = json.loads(out)
+        self.assertEqual([r["subject"] for r in d["changes"]], ["Add cart (#2)", "Add login (#1)"])
+        self.assertEqual((d["with_notes"], d["two_or_more"], d["without_gaps"]), (1, 1, 1))
+        self.assertEqual(json.loads(self.run_reviews("--each", "--format=badge")[1])["message"], "1 of 2 changes by 2+")
+        self.assertEqual(len(json.loads(self.run_reviews("--each", "--last", "1")[1])["changes"]), 1)
+        self.assertEqual(self.run_reviews("--each", "--strict")[0], 1)
+        self.assertEqual(self.run_reviews("--each", "--no-trailers")[0], 2)
 
     def test_bad_refs(self):
         self.assertEqual(self.run_reviews("--head=--output=x")[0], 2)

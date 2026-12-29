@@ -1,0 +1,33 @@
+# After each merge: which AI model families reviewed the last 30 changes on main. The result goes to the branch
+# "badges", which only this workflow writes, and the badge in the README reads it. See docs/review-notes.md.
+name: reviews-badge
+on:
+  push:
+    branches: [main]
+permissions: {}
+concurrency:
+  group: reviews-badge
+  cancel-in-progress: true
+jobs:
+  badge:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - name: Score the last 30 changes
+        run: |
+          root=$(git rev-list --max-parents=0 HEAD | tail -n 1)
+          python -m claim_check reviews --each --base "$root" --last 30 --format badge > "$RUNNER_TEMP/reviews.json"
+          python -m claim_check reviews --each --base "$root" --last 30 --format markdown >> "$GITHUB_STEP_SUMMARY"
+      - name: Put the badge on the branch badges
+        run: |
+          git switch --quiet --orphan badges
+          cp "$RUNNER_TEMP/reviews.json" reviews.json
+          git add reviews.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Review badge for $GITHUB_SHA"
+          git push --quiet --force origin badges

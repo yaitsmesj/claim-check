@@ -48,6 +48,9 @@ def main(argv: list[str] | None = None) -> int:
     rv.add_argument("--rules", type=Path, help="risk rules in a TOML file (see docs/review-notes.md)")
     rv.add_argument("--format", choices=["text", "markdown", "json", "badge"], default="text")
     rv.add_argument("--strict", action="store_true", help="exit with 1 when there is a gap")
+    rv.add_argument("--each", action="store_true",
+                    help="one row for each commit, following the first parent: on main, one per pull request")
+    rv.add_argument("--last", type=int, default=0, help="with --each, only the newest N commits")
     rv.add_argument("--no-trailers", action="store_true",
                     help="don't count notes in commit messages, such as in a pull request from a fork")
     nt = sub.add_parser("note", help="write one review note, for a commit message or a comment")
@@ -155,6 +158,14 @@ def _gate(a) -> int:
 
 def _reviews(a) -> int:
     rules = reviews.load_rules(a.rules)
+    if a.each:
+        if a.notes or a.comments or a.no_trailers:
+            raise reviews.NoteError("--each reads only commit messages: leave out --notes, --comments and --no-trailers")
+        d = reviews.each(a.base, a.head, rules=rules, last=max(a.last, 0))
+        out = {"text": reviews.each_as_text, "markdown": reviews.each_as_markdown, "badge": reviews.each_as_badge,
+               "json": lambda d: json.dumps(d, indent=2) + "\n"}[a.format](d)
+        print(out, end="")
+        return 1 if a.strict and d["without_gaps"] < len(d["changes"]) else 0
     changes, found, problems, history = reviews.from_git(a.base, a.head, trailers=not a.no_trailers)
     for path in a.notes:
         notes, bad = reviews.find_notes(path.read_text(encoding="utf-8"), f"file {path.name}")

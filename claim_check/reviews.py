@@ -28,6 +28,7 @@ MAKERS = {
 }
 KNOWN_FAMILIES = set(MAKERS.values()) | {"human"}
 TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}
+MARKER = "<!-- claim-check reviews -->"
 
 
 class NoteError(ValueError):
@@ -154,6 +155,8 @@ def notes_from_comments(comments: list, problems: list[str]) -> list[Found]:
             continue
         user = c.get("user") if isinstance(c.get("user"), dict) else {}
         login = str(user.get("login") or "someone")
+        if MARKER in c["body"]:
+            continue  # our own report, which lists notes but is not one
         notes, bad = find_notes(c["body"], f"comment by {login}")
         problems += bad
         trusted = c.get("author_association") in TRUSTED or user.get("type") == "Bot"
@@ -383,14 +386,16 @@ def as_text(d: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def as_markdown(d: dict) -> str:
-    def cell(text) -> str:
-        # Paths and notes come from whoever wrote them: no HTML, links, pictures, @-mentions or broken tables.
-        text = re.sub(r"[\r\n\t\x00-\x1f]", " ", str(text)).replace("&", "&amp;").replace("<", "&lt;")
-        text = re.sub(r"([\\`*_{}\[\]()#!|~>])", r"\\\1", text).replace("@", "@&#8203;")
-        return re.sub(r"(?i)(://|www\.)", lambda m: m.group(1)[0] + "&#8203;" + m.group(1)[1:], text)  # no bare links
+def _cell(text) -> str:
+    """Paths and notes come from whoever wrote them: no HTML, links, pictures, @-mentions or broken tables."""
+    text = re.sub(r"[\x00-\x1f]", " ", str(text)).replace("&", "&amp;").replace("<", "&lt;")
+    text = re.sub(r"([\\`*_{}\[\]()#!|~>])", r"\\\1", text).replace("@", "@&#8203;")
+    return re.sub(r"(?i)(://|www\.)", lambda m: m.group(1)[0] + "&#8203;" + m.group(1)[1:], text)
 
-    lines = ["<!-- claim-check reviews -->", f"**Reviews: {headline(d)}**", ""]
+
+def as_markdown(d: dict) -> str:
+    cell = _cell
+    lines = [MARKER, f"**Reviews: {headline(d)}**", ""]
     if d["gaps"]:
         lines += [*(f"- {cell(g)}" for g in d["gaps"]), ""]
     if d["files"]:
@@ -478,3 +483,57 @@ def from_git(base: str, head: str = "HEAD", cwd: Path | None = None,
         found += notes
         problems += bad
     return changes, found, problems, GitHistory(base, head, cwd, {c.path for c in changes})
+
+
+def each(base: str, head: str = "HEAD", cwd: Path | None = None, rules=None, last: int = 0) -> dict:
+    """Score each commit from base to head on its own, following the first parent. On a main branch where every pull
+    request is squashed into one commit, this is one row per pull request. last=N keeps only the newest N."""
+    for ref in (base, head):
+        if ref.startswith("-"):
+            raise NoteError(f"not a git ref: {ref!r}")
+    log = _git(["log", "--first-parent", "--format=%H%x00%P%x00%s", f"{base}..{head}", "--"], cwd)
+    rows = []
+    for line in [l for l in log.split("\n") if l][: last or None]:
+        sha, parents, subject = line.split("\0", 2)
+        if not parents:
+            continue
+        changes, found, problems, history = from_git(parents.split()[0], sha, cwd)
+        d = score(changes, found, rules, history, problems).to_dict()
+        rows.append({"commit": sha, "subject": subject, "reviewers": d["reviewers"], "gaps": d["gaps"],
+                     "files": d["coverage"]["of_files"]})
+    return {"changes": rows, "with_notes": sum(1 for r in rows if r["reviewers"]),
+            "two_or_more": sum(1 for r in rows if len(r["reviewers"]) >= 2),
+            "without_gaps": sum(1 for r in rows if not r["gaps"])}
+
+
+def each_headline(d: dict) -> str:
+    n = len(d["changes"])
+    return (f"{plural(n, 'change', 'changes')}: {d['with_notes']} with review notes, {d['two_or_more']} reviewed by 2 "
+            f"or more, {d['without_gaps']} without gaps")
+
+
+def each_as_text(d: dict) -> str:
+    lines = [each_headline(d), ""]
+    for r in d["changes"]:
+        lines.append(f"  {r['commit'][:10]} {'ok ' if not r['gaps'] else 'GAP'} {', '.join(r['reviewers']) or 'no notes'}: "
+                     f"{r['subject']}")
+    return "\n".join(lines) + "\n"
+
+
+def each_as_markdown(d: dict) -> str:
+    cell = _cell
+    lines = [f"**{each_headline(d)}**", "", "| Commit | Reviewers | Gaps | Change |", "|---|---|---|---|"]
+    for r in d["changes"]:
+        lines.append(f"| {r['commit'][:10]} | {cell(', '.join(r['reviewers']) or 'none')} | {len(r['gaps'])} | "
+                     f"{cell(r['subject'])} |")
+    return "\n".join(lines) + "\n"
+
+
+def each_as_badge(d: dict) -> str:
+    n = len(d["changes"])
+    if not d["with_notes"]:
+        message, color = "no notes yet", "lightgrey"
+    else:
+        message = f"{d['two_or_more']} of {plural(n, 'change', 'changes')} by 2+"
+        color = "brightgreen" if d["two_or_more"] == n else "yellow" if d["two_or_more"] else "orange"
+    return json.dumps({"schemaVersion": 1, "label": "AI reviews", "message": message, "color": color}) + "\n"
