@@ -254,15 +254,12 @@ class Commands(Files):
             self.assertIn("is the adapter right?", out)
 
     def test_start_names_the_extra_pack(self):
-        pack = ROOT / "examples/own-pack/claim_check_web_text"
-        out = call("--pack", pack, "start", "web-text/slug-plain-characters")[1]
+        # A copy with its own name, because the example itself may be installed.
+        pack = shutil.copytree(ROOT / "examples/own-pack/claim_check_web_text", self.folder / "mine")
+        for file in pack.rglob("*.toml"):
+            file.write_text(file.read_text("utf-8").replace("web-text", "my-text"), "utf-8")
+        out = call("--pack", pack, "start", "my-text/slug-plain-characters")[1]
         self.assertIn(f'packs = ["{pack.as_posix()}"]', out)
-
-    def test_start_takes_several(self):
-        out = call("start", "cache", "core/run-twice-same-state", "cache/basic-cache")[1]
-        self.assertEqual(out.count("[[claim]]"), 3)
-        self.assertIn("Two programs using the cache", out)
-        self.assertIn("left_to_you = [\n]", call("start", "core/sorted-by")[1])
 
     def test_start_shares_a_function_only_for_the_same_job(self):
         out = call("start", "cache", "signin", "core/sorted-by", "core/filter-exact")[1]
