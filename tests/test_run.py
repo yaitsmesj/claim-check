@@ -264,6 +264,32 @@ class Commands(Files):
         self.assertIn("Two programs using the cache", out)
         self.assertIn("left_to_you = [\n]", call("start", "core/sorted-by")[1])
 
+    def test_start_shares_a_function_only_for_the_same_job(self):
+        out = call("start", "cache", "signin", "core/sorted-by", "core/filter-exact")[1]
+        names = re.findall(r'= "python:my_adapter:(\w+)"', out)
+        self.assertEqual((names.count("cache_read"), names.count("signin_read"), names.count("read")), (1, 1, 0))
+        self.assertEqual({n for n in names if n.endswith("target")}, {"sorted_by_target", "filter_exact_target"})
+        self.assertGreater(names.count("sign_up"), 1)
+        self.assertTrue(out.isascii())
+        self.assertNotIn("signin_", call("start", "signin")[1])
+
+    def test_code_that_refuses_with_unusual_errors_still_passes(self):
+        (self.folder / "strict.py").write_text(
+            "import ast, os\nclass Mode: safe = 1\ndef mode(): return getattr(Mode, os.environ['A'])\n"
+            "def old(s): return ast.dump(ast.parse(s))\nnew = old\n")
+        head = '[[claim]]\nabout = "x"\n'
+        for text in ['intent = "core/setting-unknown-refused"\nread = "python:strict:mode"\nname = "A"\n'
+                     'unknown = ["sfae"]\nfallback = "off"\n',
+                     'intent = "core/same-output-as-before"\nbefore = "python:strict:old"\nafter = "python:strict:new"\n'
+                     'inputs = ["a b"]\n']:
+            code, out, _ = call("run", self.claims(head + text))
+            self.assertEqual(code, 0, out)
+
+    def test_show_explains_the_words_of_the_pack(self):
+        self.assertNotIn("\n  request:", call("show", "payments/retry-charges-once")[1])
+        self.assertIn("\n  request key:", call("show", "payments/retry-charges-once")[1])
+        self.assertIn("\n  ends:", call("show", "signin/basic-sign-in")[1])
+
     def test_start_never_replaces_a_file(self):
         (self.folder / "my_adapter.py").write_text("mine")
         code, _, err = self.start("cache", "python")
@@ -277,8 +303,10 @@ class Commands(Files):
         self.assertIn("cache/basic-cache", call("suggest", request)[1])
         self.assertIn("use ordinary tests", call("suggest", "Make the logo bigger")[1])
         self.assertEqual(call("suggest", "a cache " * 5000 + "\0")[0], 0)
-        self.assertIn("no file called", call("suggest", self.folder / "payments.md")[2])
-        self.assertEqual(call("suggest", "sign in/out")[0], 0)
+        for name in ("payments.md", "a request.MD"):
+            self.assertIn("no file called", call("suggest", self.folder / name)[2])
+        for words in ("import/export", "sign in/out"):
+            self.assertEqual(call("suggest", words)[0], 0)
         # The parts of a bigger intent are named with it, not listed again.
         self.assertNotIn("\ncache/value-expires ", call("suggest", "Add a cache")[1])
 

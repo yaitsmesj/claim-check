@@ -127,12 +127,12 @@ def _show(a) -> int:
         raise ClaimError(f"no intent called {a.intent!r}")
     i, terms = catalog[a.intent], catalog.terms_for(a.intent)
     print(f"{i.id} v{i.version} [{i.status}]\n\n{i.sentence}\n\n{i.why}\n\nWhat the words mean:")
-    text, used = i.sentence.lower(), {}
-    for term in sorted(terms, key=len, reverse=True):  # a "request key" is not a "request"
-        text, count = re.subn(rf"\b{re.escape(term)}\b", " ", text)
-        used[term] = count
-    for term, meaning in terms.items():
-        if used[term]:
+    text = rest = i.sentence.lower()
+    own = [t for t in terms if t not in catalog.packs["core"].terms]
+    for term in own:
+        rest = re.sub(rf"\b{re.escape(term)}\b", " ", rest)
+    for term, meaning in terms.items():  # the pack goes first: in "request key" of payments, "request" is not the core term
+        if re.search(rf"\b{re.escape(term)}\b", text if term in own else rest):
             print(f"  {term}: {meaning}")
     print("\nArguments:")
     for name, info in i.args.items():
@@ -170,7 +170,7 @@ def _request(text: str) -> str:
     except (OSError, ValueError):  # too long, or with characters that no file name has
         is_file = False
     if not is_file:
-        if re.fullmatch(r"\S*(/|\\)\S*|\S+\.(md|txt|rst|toml|json|ya?ml)", text):
+        if re.fullmatch(r"(\S+|\S*[/\\][^\n]*)\.(md|markdown|txt|rst|toml|json|ya?ml)", text, re.I):
             raise ClaimError(f"no file called {text!r}")
         return text
     print(f"Reading the request from {text}\n")

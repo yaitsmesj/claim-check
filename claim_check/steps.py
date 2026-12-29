@@ -22,12 +22,12 @@ def last(steps: list[str], count: int = 5) -> str:
 
 
 # What a mistake in an adapter looks like, such as a wrong name. Code that refuses something rarely ends like this.
-MISTAKES = {"NameError", "AttributeError", "ImportError", "ReferenceError", "SyntaxError"}
+MISTAKES = {"NameError", "ReferenceError"}
 
 
 def stop_if_broken(ctx, results) -> None:
     """When every call ended the way a mistake in the adapter does, that is no answer, and not a refusal."""
-    if results and all(MISTAKES.intersection(r.errors) for r in results):
+    if results and all(MISTAKES.intersection(r.errors) or r.message.endswith("is not a function") for r in results):
         ctx.cannot_run(f"every call ended with {results[0].describe()}; is the adapter right?")
 
 
