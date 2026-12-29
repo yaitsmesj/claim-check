@@ -41,7 +41,7 @@ class Made(unittest.TestCase):
         from readme_for_pypi import full
         text = full((ROOT / "README.md").read_text("utf-8"), "v9")
         self.assertEqual(re.findall(r"\]\((?!https?://|#)[^)]*\)", text), [])
-        self.assertIn("](https://raw.githubusercontent.com/yaitsmesj/claim-check/v9/docs/images/how-it-works.svg)", text)
+        self.assertIn("](https://raw.githubusercontent.com/yaitsmesj/claim-check/v9/docs/images/payments-fail.svg)", text)
         self.assertIn("](https://github.com/yaitsmesj/claim-check/blob/v9/docs/map.md)", text)
 
 
