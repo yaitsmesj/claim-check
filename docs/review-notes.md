@@ -142,7 +142,8 @@ claim-check reviews --each --base v0.1.0 --head main
 
 gives one row for each commit on `main`, so one for each squashed pull request: who reviewed it and how many gaps it has.
 `--last 30` keeps the newest 30. With `--format badge` it is a [shields.io endpoint](https://shields.io/badges/endpoint-badge),
-such as *AI reviews: 12 of 30 changes by 2+*. This repository puts its own on a branch called `badges` after each merge
+such as *AI reviews: 12 of 30 changes by 2+*. On `main`, every note in a squashed commit counts, also notes that came
+from a fork, so read the squash message before you merge. This repository puts its own on a branch called `badges` after each merge
 ([the workflow](../.github/workflows/reviews-badge.yml)).
 
 ## What this does not tell you
