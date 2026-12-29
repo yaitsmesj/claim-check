@@ -16,12 +16,18 @@ from claim_check.targets import BadTarget, make_target
 
 ROOT = Path(__file__).parent.parent
 CODE = '''
-import os, sys, time
+import logging, os, subprocess, sys, time
 def upper(s): return s.upper()
 def crash(s): raise KeyError(s)
 def die(s): os._exit(3)
 def slow(s): time.sleep(30)
-def noisy(s): print("hello"); return s
+def noisy(s): print("hello", s); return s
+async def later(s): raise KeyError(s)
+def piece(s): raise KeyError(s); yield s
+def lazy(s): return map(crash, [s])
+log = logging.getLogger("own"); log.propagate = False; log.addHandler(logging.StreamHandler())
+def own_logger(s): log.error(s)
+def other_program(s): subprocess.run([sys.executable, "-c", "import sys; print(sys.argv[1])", s])
 '''
 
 
@@ -135,6 +141,7 @@ class Run(Files):
 
     def test_bad_targets_and_inputs(self):
         for spec in ("nothing", "python:json", "python:json:__name__", {"command": []}, {"command": ["a"], "x": 1},
+                     {"command": ["a"], "timeout": -1}, {"command": ["a"], "timeout": "x"}, {"command": ["a"], "json": "no"},
                      {"session": ["a"]}, 5):
             self.assertRaises(BadTarget, make_target, spec)
         for spec in ("x", {}, {"generate": "x"}, {"generate": "text", "count": 0}, {"generate": "text", "count": True},
@@ -161,6 +168,40 @@ class Connection(Files):
         code, out, _ = call("run", path)
         self.assertEqual(code, 2)
         self.assertIn("not connected", out)
+
+    def test_a_check_that_was_never_tested_does_not_pass(self):
+        made = self.folder / "mine"
+        call("new", made)
+        call("new", made, "never-tested")
+        (made / "never-tested" / "check.py").write_text("def check(ctx, target, inputs):\n    ctx.case()\n")
+        intent = made / "never-tested" / "intent.toml"
+        intent.write_text(intent.read_text().replace('target = "junk"\n', ""))
+        path = self.claims('packs = ["mine"]\n[[claim]]\nintent = "mine/never-tested"\nabout = "it"\n'
+                           'target = "python:code_under_test:upper"\ninputs = ["a"]\n')
+        code, out, _ = call("run", path)
+        self.assertEqual(code, 2)
+        self.assertIn("sabotage", out)
+
+    def test_code_that_has_not_run_yet_does_not_pass(self):
+        for name in ("later", "piece", "lazy"):
+            with self.subTest(name):
+                code, row = self.run_one(f'"python:code_under_test:{name}"')
+                self.assertEqual((code, row["verdict"]), (2, "could not run"))
+                self.assertIn("Point to a function", row["detail"])
+
+    def test_all_printed_text_is_seen(self):
+        for name in ("own_logger", "other_program", "noisy"):
+            path = self.claims('[[claim]]\nintent = "core/secret-not-in-output"\nabout = "it"\n'
+                               f'target = "python:code_under_test:{name}"\ninputs = ["my SECRET"]\n')
+            with self.subTest(name):
+                self.assertEqual(call("run", path)[0], 1)
+
+    def test_answers_that_are_not_text_stay_different(self):
+        def prints(data):
+            return make_target({"command": [sys.executable, "-c", f"import sys; sys.stdout.buffer.write({data!r})"]}).call("")
+        self.assertEqual(prints(b"\xff").value, b"\xff")
+        self.assertNotEqual(prints(b"\xff").value, prints(b"\xfe").value)
+        self.assertEqual(prints("é".encode()).value, "é")
 
     def test_empty_lists_do_not_pass(self):
         path = self.claims('[[claim]]\nintent = "core/only-listed-errors"\nabout = "it"\n'

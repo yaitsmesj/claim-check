@@ -51,6 +51,9 @@ def run_one(intent: Intent, args: dict, sabotage: bool = True) -> Result:
     result = judge(check, ready)
     result.touched = [t.touched for n, t in ready.items() if intent.args[n]["kind"] == "target" and t.touched]
     if sabotage and result.verdict == PASSED:
+        if not intent.sabotage:
+            return Result(COULD_NOT_RUN, "this intent has no [sabotage], so a pass could mean nothing. Run: claim-check gate",
+                          result.cases, result.touched)
         for name, how in intent.sabotage.items():
             broken = judge(check, {**ready, name: Sabotaged(how=how, real=ready[name])})
             if broken.verdict == PASSED:
