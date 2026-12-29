@@ -36,3 +36,5 @@ evidence page. Nothing in the check is changed after the scores are seen, unless
 
 ## What changed after this was written
 
+- Before anything was drawn for use: some published answers are a whole chat message, or end in the middle of a line. They are cleaned like
+  evalplus does it (keep the function and what it needs), and the draw is made after that.
