@@ -58,8 +58,8 @@ not the bug or the fix. It chose claims and wrote an adapter. We then ran them o
 | The fixed code was still flagged for something | **15** |
 | Noticed the bug, and nothing flagged after the fix | 9 |
 
-So most bugs were missed, and half of the fixed versions still raised an alarm. Some of those alarms are the claim asking for more
-than the project promises. We have not sorted all 15. An earlier try on 10 bugs that we picked caught 7, with 4 fixed versions
+So most bugs were missed, and half of the fixed versions still raised an alarm. We have not sorted out how many of those 15
+are false alarms and how many are other real problems. An earlier try on 10 bugs that we picked caught 7, with 4 fixed versions
 flagged. Picked bugs flatter, so use the 30.
 
 *Limits: one AI, one try for each bug, only Python, December 2026.*

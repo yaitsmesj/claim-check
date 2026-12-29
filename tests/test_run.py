@@ -208,7 +208,6 @@ class Commands(Files):
                     file.unlink()
                     (self.folder / name).unlink()
 
-<<<<<<< HEAD
     def test_the_guide_for_agents_is_true(self):
         page = (ROOT / "docs/for-agents.md").read_text("utf-8")
         shown = json.loads(re.search(r"```json\n(.*?)```", page, re.S)[1])
@@ -225,7 +224,7 @@ class Commands(Files):
             os.chdir(self.folder)
             self.addCleanup(os.chdir, ROOT)
             self.assertEqual(call(*line.split()[1:])[0], 0, line)
-=======
+
     def test_start_refuses_what_a_node_adapter_cannot_show(self):
         for what in ["core/input-unchanged", "core/secret-not-in-output", "core/login-required"]:
             code, _, err = self.start(what, "node")
@@ -258,7 +257,6 @@ class Commands(Files):
         pack = ROOT / "examples/own-pack/claim_check_web_text"
         out = call("--pack", pack, "start", "web-text/slug-plain-characters")[1]
         self.assertIn(f'packs = ["{pack.as_posix()}"]', out)
->>>>>>> claude/start-adapter
 
     def test_start_never_replaces_a_file(self):
         (self.folder / "my_adapter.py").write_text("mine")
