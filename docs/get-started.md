@@ -86,6 +86,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with: { persist-credentials: false }
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
       # install your project here
