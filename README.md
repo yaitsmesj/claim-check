@@ -16,8 +16,9 @@ claim-check is a set of tools for that question. It shows what holds, who looked
 
 Use one or both. More tools for the same question can join: [roadmap](docs/roadmap.md).
 
-**How good is it?** On 30 random bugs from real projects, claim checks noticed 12, and still flagged 15 of the 30 fixed versions.
-Use it next to your own tests. [Everything we measured](docs/evidence.md).
+**How good is it?** On 30 random bugs from real projects, claim checks noticed 12, and gave 4 to 6 of the 30 fixed versions a
+false alarm. On 38 AI answers that look done but are wrong, they noticed 6, and ordinary tests 26. So use it next to your own
+tests, not instead of them. [Everything we measured](docs/evidence.md).
 
 **Are you an AI agent?** [The guide for agents](docs/for-agents.md) says when each part fits, when it doesn't, and how to set it
 up.
@@ -40,7 +41,7 @@ Two walkthroughs with pictures: **[a refund that pays out too much](docs/walkthr
 
 ## Multi-model review
 
-One AI often reviews what another AI wrote. Two reviews by the same model can share a blind spot, and a file that no reviewer
+One AI often reviews what another AI wrote. Reviews can share a blind spot, and a file that no reviewer
 opened looks just like one that passed. A one-line *review note* in the commit message records who reviewed what:
 
 ```text

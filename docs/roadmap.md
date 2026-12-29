@@ -17,7 +17,7 @@ small shop to try everything on.
 - Ready-made adapters, so connecting common tools takes one line
 
 **Review notes: who looked, and what they saw.** In 0.2: [review notes](review-notes.md), a comment on every pull request
-and a badge. Next: signed notes, and numbers from real data on how much a second model family helps.
+and a badge. Next: signed notes, and more data on what a second reviewer adds.
 The goal is one report for a change an AI made: which claims hold, who reviewed what, and what nobody checked.
 
 **0.3: is it easy?**
