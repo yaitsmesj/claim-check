@@ -11,11 +11,10 @@ REPO = "yaitsmesj/claim-check"
 
 def full(text: str, ref: str) -> str:
     def address(match):
-        picture = match[1].startswith("!")
-        base = f"https://raw.githubusercontent.com/{REPO}/{ref}" if picture else f"https://github.com/{REPO}/blob/{ref}"
-        return f"{match[1]}({base}/{match[2]})"
+        kind = "raw.githubusercontent.com/{}/{}" if match[1].endswith((".svg", ".png")) else "github.com/{}/blob/{}"
+        return f"](https://{kind.format(REPO, ref)}/{match[1]})"
 
-    return re.sub(r"(!?\[[^\]]*\])\((?!https?://|#)([^)]+)\)", address, text)
+    return re.sub(r"\]\((?!https?://|#)([^)]+)\)", address, text)
 
 
 if __name__ == "__main__":
