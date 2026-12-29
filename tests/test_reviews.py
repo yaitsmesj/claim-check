@@ -25,6 +25,20 @@ def found(text, source="commit abc"):
     return Found(parse_note(text), source)
 
 
+class Fake(reviews.History):
+    """Two commits: aaaaaaa1 then bbbbbbb2. src/auth.py changed after the first. abcdef01 and abcdef02 share a start."""
+    order = ["aaaaaaa1", "abcdef01", "abcdef02", "bbbbbbb2"]
+
+    def resolve(self, commit):
+        return [c for c in self.order if c.startswith(commit)]
+
+    def position(self, commit):
+        return self.order.index(commit)
+
+    def changed_after(self, commit):
+        return {"src/auth.py"} if commit == "aaaaaaa1" else set()
+
+
 class Reading(unittest.TestCase):
     def test_examples_from_the_docs(self):
         self.assertEqual(parse_note("Review-Note: family=anthropic; model=claude-opus-5; saw=all; verdict=approve"),
@@ -138,8 +152,8 @@ class Patterns(unittest.TestCase):
 class Scoring(unittest.TestCase):
     changes = [Change("src/auth.py", 40), Change("src/cart.py", 10), Change("docs/how.md", 5)]
 
-    def gaps(self, *notes, changed_after=None, changes=None):
-        return score(changes or self.changes, list(notes), changed_after=changed_after).to_dict()["gaps"]
+    def gaps(self, *notes, history=None, changes=None):
+        return score(changes or self.changes, list(notes), history=history).to_dict()["gaps"]
 
     def test_no_notes(self):
         d = score(self.changes, []).to_dict()
@@ -149,7 +163,7 @@ class Scoring(unittest.TestCase):
 
     def test_high_risk_wants_two_families(self):
         self.assertEqual(self.gaps(found("model=claude-opus-5; saw=all; verdict=approve")),
-                         ["src/auth.py is high risk and wants 2 families; seen by 1: anthropic."])
+                         ["src/auth.py is high risk and wants 2 independent reviewers; seen by 1: anthropic."])
         self.assertEqual(self.gaps(found("model=claude-opus-5; saw=all; verdict=approve"),
                                    found("model=gpt-6; saw=src/; verdict=approve")), [])
 
@@ -164,7 +178,7 @@ class Scoring(unittest.TestCase):
     def test_partial_review(self):
         gaps = self.gaps(found("model=gemini-3; saw=src/auth.py; verdict=approve"),
                          found("model=gpt-6; saw=src/auth.py; verdict=approve"))
-        self.assertEqual(gaps, ["src/cart.py is normal risk and wants 1 family; seen by nobody."])
+        self.assertEqual(gaps, ["src/cart.py is normal risk and wants 1 reviewer; seen by nobody."])
 
     def test_asked_for_changes(self):
         ask = found("model=gpt-6; saw=all; verdict=changes", "commit 1")
@@ -174,17 +188,50 @@ class Scoring(unittest.TestCase):
         self.assertEqual(self.gaps(found("model=claude-opus-5; saw=all; verdict=approve"), ask, later), [])
 
     def test_older_review(self):
-        after = {"aaaaaaa": {"src/auth.py"}, "bbbbbbb": set()}.get
         gaps = self.gaps(found("model=claude-opus-5; saw=all; verdict=approve; commit=bbbbbbb"),
-                         found("model=gpt-6; saw=all; verdict=approve; commit=aaaaaaa"), changed_after=after)
-        self.assertEqual(gaps, ["src/auth.py is high risk and wants 2 families; seen by 1: anthropic.",
+                         found("model=gpt-6; saw=all; verdict=approve; commit=aaaaaaa"), history=Fake())
+        self.assertEqual(gaps, ["src/auth.py is high risk and wants 2 independent reviewers; seen by 1: anthropic.",
                                 "src/auth.py changed after the review by openai."])
 
     def test_commit_from_elsewhere_not_counted(self):
-        d = score(self.changes, [found("model=gpt-6; saw=all; verdict=approve; commit=ccccccc")],
-                  changed_after=lambda c: None).to_dict()
-        self.assertEqual(d["independence"], 0)
+        d = score(self.changes, [found("model=gpt-6; saw=all; verdict=approve; commit=ccccccc"),
+                                 found("model=gemini-3; saw=all; verdict=approve; commit=aaaaaaa")],
+                  history=Fake()).to_dict()
+        self.assertEqual(d["independence"], 1)
         self.assertIn("not part of this change", d["notes"][0]["why_not"])
+        d = score(self.changes, [found("model=gpt-6; saw=all; verdict=approve; commit=abcdef0")], history=Fake()).to_dict()
+        self.assertIn("too short", d["notes"][0]["why_not"])
+
+    def test_newest_note_decides(self):
+        # A comment about the older commit is read last, but the approve in the newer commit is newer.
+        ask = found("model=gpt-6; saw=all; verdict=changes; commit=aaaaaaa", "comment by owner")
+        later = found("model=gpt-6; saw=all; verdict=approve; commit=bbbbbbb", "commit bbbbbbb")
+        self.assertEqual(self.gaps(later, ask, found("model=claude-opus-5; saw=all; verdict=approve"), history=Fake()), [])
+        newer_ask = found("model=gpt-6; saw=all; verdict=changes; commit=bbbbbbb", "comment by owner")
+        older_ok = found("model=gpt-6; saw=all; verdict=approve; commit=aaaaaaa", "commit aaaaaaa")
+        self.assertIn("openai asked for changes (comment by owner) and has not approved since.",
+                      self.gaps(newer_ask, older_ok, history=Fake()))
+
+    def test_docs_only_change_needs_nothing(self):
+        self.assertEqual(score([Change("docs/a.md"), Change("README.md")], []).to_dict()["gaps"], [])
+
+    def test_default_risk(self):
+        level = {c["path"]: c["level"] for c in score([Change(p) for p in [
+            "src/auth/handlers.py", "src/authService.ts", "lib/sign_in.py", "tokenizer.py", "author.py", "AUTHORS.md",
+            "docs/auth.md", "requirements.txt", "requirements-dev.txt", ".github/workflows/ci.yml", "uv.lock",
+            "payments/api.py", "src/cart.py", "db/migrations/001.sql"]], []).files}
+        self.assertEqual({p for p, l in level.items() if l == "high"},
+                         {"src/auth/handlers.py", "src/authService.ts", "lib/sign_in.py", "requirements.txt",
+                          "requirements-dev.txt", ".github/workflows/ci.yml", "uv.lock", "payments/api.py",
+                          "db/migrations/001.sql"})
+        self.assertEqual({p for p, l in level.items() if l == "low"}, {"AUTHORS.md", "docs/auth.md"})
+
+    def test_spelling(self):
+        d = score(self.changes, [found("family=human; reviewer=Ann; saw=all; verdict=approve"),
+                                 found("family=human; reviewer=ann; saw=all; verdict=approve"),
+                                 found("family=open-ai; saw=all; verdict=approve")]).to_dict()
+        self.assertEqual(d["reviewers"], ["ann (person)", "open-ai"])
+        self.assertIn("family open-ai is not one we know", d["problems"][0])
 
     def test_comments(self):
         problems = []
@@ -211,7 +258,7 @@ class Scoring(unittest.TestCase):
                             '[otherwise]\nlevel = "normal"\nfamilies = 0\n')
             rules = reviews.load_rules(path)
             gaps = score(self.changes, [found("model=gpt-6; saw=all; verdict=approve")], rules).to_dict()["gaps"]
-            self.assertEqual(gaps, ["src/cart.py is high risk and wants 3 families; seen by 1: openai."])
+            self.assertEqual(gaps, ["src/cart.py is high risk and wants 3 independent reviewers; seen by 1: openai."])
             for text, wanted in {"[[risk]]\nfamilies = 1\n": "paths", "[[risk]]\npaths = ['a']\nfamilies = true\n":
                                  "whole number", "x = 1": "unknown parts", "[[risk]]\npaths = ['a']\nwho = 1": "nothing else",
                                  "risk = 1": "\\[\\[risk\\]\\]", "[[": "r.toml"}.items():
@@ -227,8 +274,18 @@ class Scoring(unittest.TestCase):
         self.assertNotIn("@ann", md)
         self.assertTrue(md.startswith("<!-- claim-check reviews -->"))
         self.assertTrue(reviews.as_text(d).isascii())
-        self.assertEqual(json.loads(reviews.as_badge(d))["message"], "2 families, 100% seen")
+        self.assertEqual(json.loads(reviews.as_badge(d))["message"], "2 reviewers, 100% seen")
         self.assertEqual(json.loads(reviews.as_badge(score([], []).to_dict()))["message"], "no notes")
+        hidden = [Found(parse_note("model=gpt-6; saw=all; verdict=approve"), "x", False, "no")]
+        self.assertEqual(json.loads(reviews.as_badge(score([], hidden).to_dict()))["message"], "no counted notes")
+
+    def test_no_links_or_pictures(self):
+        md = reviews.as_markdown(score([Change("a\rb.py")], [Found(parse_note(
+            "family=human; reviewer=![x](https://e.example/p.png); saw=all; verdict=approve"), "[ok](https://e.example)",
+            False, "x")]).to_dict())
+        self.assertNotIn("![x](", md)
+        self.assertNotIn("[ok](", md)
+        self.assertNotIn("\r", md)
 
 
 def call(*args):
@@ -281,8 +338,9 @@ class FromGit(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(d["reviewers"], ["anthropic", "openai"])
         self.assertEqual([f["path"] for f in d["files"]], ["docs/x.md", "src/auth.py"])
-        self.assertEqual(d["gaps"], ["src/auth.py is high risk and wants 2 families; seen by 1: openai.",
+        self.assertEqual(d["gaps"], ["src/auth.py is high risk and wants 2 independent reviewers; seen by 1: openai.",
                                      "src/auth.py changed after the review by anthropic."])
+        self.assertEqual(len(d["notes"][0]["commit"]), len(self.git("rev-parse", "HEAD")))
         self.assertEqual(len(d["problems"]), 1)
         self.assertEqual(self.run_reviews("--strict")[0], 1)
 
@@ -297,6 +355,12 @@ class FromGit(unittest.TestCase):
         self.assertEqual((d["reviewers"], d["gaps"]), (["google", "openai"], []))
         comments.write_text("{")
         self.assertEqual(self.run_reviews("--comments", comments)[0], 2)
+
+    def test_no_trailers(self):
+        self.commit({"a.py": "x\n"}, "Add a\n\nReview-Note: model=gpt-6; saw=all; verdict=approve")
+        d = json.loads(self.run_reviews("--no-trailers")[1])
+        self.assertEqual(d["independence"], 0)
+        self.assertIn("not counted", d["notes"][0]["why_not"])
 
     def test_bad_refs(self):
         self.assertEqual(self.run_reviews("--head=--output=x")[0], 2)

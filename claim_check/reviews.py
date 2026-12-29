@@ -26,6 +26,7 @@ MAKERS = {
     "codestral": "mistral", "devstral": "mistral", "qwen": "alibaba", "deepseek": "deepseek", "grok": "xai",
     "command": "cohere", "kimi": "moonshot", "glm": "zhipu", "nova": "amazon", "phi": "microsoft",
 }
+KNOWN_FAMILIES = set(MAKERS.values()) | {"human"}
 TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}
 
 
@@ -79,7 +80,7 @@ def parse_note(text: str) -> Note:
         if not value:
             raise NoteError(f"{key} has no value")
         values[key] = value
-    model, reviewer = values.pop("model", ""), values.pop("reviewer", "")
+    model, reviewer = values.pop("model", ""), values.pop("reviewer", "").lower()
     family = values.pop("family", "").lower() or maker(model)
     if not family:
         raise NoteError("family is missing, and the model doesn't say which family it is")
@@ -142,6 +143,8 @@ def find_notes(text: str, source: str, commit: str = "") -> tuple[list[Found], l
 def notes_from_comments(comments: list, problems: list[str]) -> list[Found]:
     """Notes in GitHub comments, as `gh api repos/OWNER/REPO/issues/N/comments` gives them."""
     found = []
+    if isinstance(comments, list) and comments and all(isinstance(page, list) for page in comments):
+        comments = [c for page in comments for c in page]  # gh api --paginate --slurp gives one list per page
     if not isinstance(comments, list):
         problems.append("comments: not a list of GitHub comments")
         return found
@@ -167,16 +170,27 @@ def notes_from_comments(comments: list, problems: list[str]) -> list[Found]:
 class Rule:
     level: str
     families: int
-    paths: tuple[str, ...]
+    paths: tuple[str, ...] = ()
+    words: tuple[str, ...] = ()
+
+    def fits(self, path: str) -> bool:
+        return matches(path, self.paths) or bool(self.words and set(self.words) & words_of(path))
+
+
+def words_of(path: str) -> set[str]:
+    """The words in a path: src/authService/sign_in.py has src, auth, service, sign, in and py."""
+    return set(re.split(r"[^a-z0-9]+", re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", path).lower())) - {""}
 
 
 DEFAULT_RULES = (
-    Rule("high", 2, ("**/*auth*", "**/*login*", "**/*signin*", "**/*session*", "**/*password*", "**/*token*",
-                     "**/*secret*", "**/*crypt*", "**/*payment*", "**/*billing*", "**/*checkout*", "**/*permission*",
-                     "**/migrations/**", ".github/workflows/**", "action.yml")),
-    Rule("low", 0, ("**/*.md", "**/*.txt", "docs/**", "**/LICENSE", "**/CHANGELOG*")),
+    Rule("low", 0, ("docs/**", "**/*.md", "**/LICENSE", "**/NOTICE")),
+    Rule("high", 2, (".github/**", "**/action.yml", "**/action.yaml", "**/Dockerfile", "**/requirements*.txt",
+                     "**/*.lock", "**/package-lock.json", "**/pnpm-lock.yaml", "**/go.sum", "**/migrations/**"),
+         ("auth", "oauth", "login", "logout", "signin", "signup", "sign", "token", "tokens", "jwt", "session", "sessions", "password", "passwords",
+          "secret", "secrets", "credential", "credentials", "crypto", "encrypt", "decrypt", "payment", "payments",
+          "billing", "checkout", "refund", "refunds", "permission", "permissions", "acl", "sudo", "admin")),
 )
-DEFAULT_LEVEL = Rule("normal", 1, ())
+DEFAULT_LEVEL = Rule("normal", 1)
 
 
 def load_rules(path: Path | None) -> tuple[tuple[Rule, ...], Rule]:
@@ -192,16 +206,20 @@ def load_rules(path: Path | None) -> tuple[tuple[Rule, ...], Rule]:
         raise NoteError(f"{path}: unknown parts {', '.join(sorted(unknown))}")
 
     def rule(d, where: str, need_paths: bool) -> Rule:
-        if not isinstance(d, dict) or set(d) - {"level", "families", "paths"}:
-            raise NoteError(f"{path}: {where} has level, families and paths, nothing else")
-        level, families, paths = d.get("level", "normal"), d.get("families", 1), d.get("paths", [])
+        if not isinstance(d, dict) or set(d) - {"level", "families", "paths", "words"}:
+            raise NoteError(f"{path}: {where} has level, families, paths and words, nothing else")
+        level, families = d.get("level", "normal"), d.get("families", 1)
+        paths, words = d.get("paths", []), d.get("words", [])
         if not isinstance(level, str) or not NAME.fullmatch(level):
             raise NoteError(f"{path}: {where} level must be a short name")
         if not isinstance(families, int) or isinstance(families, bool) or not 0 <= families <= 20:
             raise NoteError(f"{path}: {where} families must be a whole number from 0 to 20")
-        if not isinstance(paths, list) or not all(isinstance(p, str) and p for p in paths) or (need_paths and not paths):
-            raise NoteError(f"{path}: {where} paths must be a list of patterns")
-        return Rule(level, families, tuple(paths))
+        for name, items in (("paths", paths), ("words", words)):
+            if not isinstance(items, list) or not all(isinstance(p, str) and p for p in items):
+                raise NoteError(f"{path}: {where} {name} must be a list of texts")
+        if need_paths and not paths and not words:
+            raise NoteError(f"{path}: {where} needs paths or words")
+        return Rule(level, families, tuple(paths), tuple(w.lower() for w in words))
 
     risks = data.get("risk", [])
     if not isinstance(risks, list):
@@ -261,16 +279,43 @@ class Score:
         }
 
 
+class History:
+    """What git knows about a change. A plain History knows nothing: every note is about the last commit."""
+
+    def resolve(self, commit: str) -> list[str]:
+        return [commit]
+
+    def position(self, commit: str) -> int:
+        return 0
+
+    def changed_after(self, commit: str) -> set[str]:
+        return set()
+
+
+def plural(n: int, one: str, many: str) -> str:
+    return f"{n} {one if n == 1 else many}"
+
+
 def score(changes: list[Change], found: list[Found], rules: tuple[tuple[Rule, ...], Rule] | None = None,
-          changed_after=None, problems: list[str] | None = None) -> Score:
-    """Compare notes with the changed files. changed_after(commit) gives the files that changed after that commit,
-    or None when the commit is unknown. Without it, every note is taken to be about the last commit."""
+          history: History | None = None, problems: list[str] | None = None) -> Score:
+    """Compare notes with the changed files."""
     risks, otherwise = rules or (DEFAULT_RULES, DEFAULT_LEVEL)
+    history = history or History()
     s = Score(problems=list(problems or []))
     for f in found:
-        if f.counted and f.note.commit and changed_after and changed_after(f.note.commit) is None:
-            f.counted, f.why_not = False, f"commit {f.note.commit} is not part of this change"
-    counted = [f for f in found if f.counted]
+        if f.counted and f.note.commit:
+            hits = history.resolve(f.note.commit)
+            if len(hits) != 1:
+                f.counted = False
+                f.why_not = (f"commit {f.note.commit} is not part of this change" if not hits else
+                             f"commit {f.note.commit} is too short: more than one commit starts with it")
+            else:
+                f.note = replace(f.note, commit=hits[0])
+    for family in sorted({f.note.family for f in found} - KNOWN_FAMILIES):
+        s.problems.append(f"family {family} is not one we know. It still counts; check the spelling.")
+    # Oldest first, so the last note of a reviewer is the newest. A note without a commit is about the last commit.
+    counted = sorted((f for f in found if f.counted),
+                     key=lambda f: history.position(f.note.commit) if f.note.commit else float("inf"))
     s.reviewers = sorted({f.note.who for f in counted})
     last: dict[str, Found] = {}
     for f in counted:
@@ -278,27 +323,27 @@ def score(changes: list[Change], found: list[Found], rules: tuple[tuple[Rule, ..
     for who, f in last.items():
         if f.note.verdict == "changes":
             s.gaps.append(f"{who} asked for changes ({f.source}) and has not approved since.")
-    stale_gaps = []
+    stale_gaps, wanted = [], 0
     for c in sorted(changes, key=lambda c: c.path):
-        rule = next((r for r in risks if matches(c.path, r.paths)), otherwise)
+        rule = next((r for r in risks if r.fits(c.path)), otherwise)
+        wanted = max(wanted, rule.families)
         seen, stale = set(), set()
         for f in counted:
             if not (f.note.saw == ("all",) or matches(c.path, f.note.saw)):
                 continue
-            after = changed_after(f.note.commit) if changed_after and f.note.commit else set()
+            after = history.changed_after(f.note.commit) if f.note.commit else set()
             (stale if c.path in after else seen).add(f.note.who)
         stale -= seen
         s.files.append({"path": c.path, "lines": c.lines, "level": rule.level, "wants": rule.families,
                         "seen_by": sorted(seen), "older_review_by": sorted(stale), "gap": len(seen) < rule.families})
         if len(seen) < rule.families:
             got = f"seen by {len(seen)}: {', '.join(sorted(seen))}" if seen else "seen by nobody"
-            want = f"{rule.families} {'family' if rule.families == 1 else 'families'}"
-            s.gaps.append(f"{c.path} is {rule.level} risk and wants {want}; {got}.")
+            s.gaps.append(f"{c.path} is {rule.level} risk and wants {plural(rule.families, 'reviewer', 'independent reviewers')}; {got}.")
         if stale:
             stale_gaps.append(f"{c.path} changed after the review by {', '.join(sorted(stale))}.")
     s.gaps += stale_gaps
-    if not found:
-        s.gaps.insert(0, "No review notes.")
+    if not counted and wanted:
+        s.gaps.insert(0, "No review notes." if not found else "No review notes that count.")
     s.notes = [{"who": f.note.who, "family": f.note.family, "model": f.note.model, "saw": list(f.note.saw),
                 "verdict": f.note.verdict, "commit": f.note.commit, "source": f.source, "counted": f.counted,
                 "why_not": f.why_not} for f in found]
@@ -307,9 +352,9 @@ def score(changes: list[Change], found: list[Found], rules: tuple[tuple[Rule, ..
 
 def headline(d: dict) -> str:
     n, cov = d["independence"], d["coverage"]
-    who = f"{n} {'reviewer' if n == 1 else 'independent reviewers'}" if n else "no reviewers"
-    seen = f"{cov['files']} of {cov['of_files']} changed files seen"
-    gaps = f"{len(d['gaps'])} {'gap' if len(d['gaps']) == 1 else 'gaps'}" if d["gaps"] else "no gaps"
+    who = plural(n, "reviewer", "independent reviewers") if n else "no reviewers"
+    seen = f"{cov['files']} of {plural(cov['of_files'], 'changed file', 'changed files')} seen"
+    gaps = plural(len(d["gaps"]), "gap", "gaps") if d["gaps"] else "no gaps"
     return f"{who}, {seen}, {gaps}"
 
 
@@ -337,9 +382,9 @@ def as_text(d: dict) -> str:
 
 def as_markdown(d: dict) -> str:
     def cell(text) -> str:
-        # Paths and notes come from whoever wrote them: no HTML, no @-mentions, no broken tables.
-        return (str(text).replace("|", "\\|").replace("\n", " ").replace("<", "&lt;").replace("@", "&#64;")
-                .replace("`", "'"))
+        # Paths and notes come from whoever wrote them: no HTML, links, pictures, @-mentions or broken tables.
+        text = re.sub(r"[\r\n\t\x00-\x1f]", " ", str(text)).replace("&", "&amp;").replace("<", "&lt;")
+        return re.sub(r"([\\`*_{}\[\]()#!|~>])", r"\\\1", text).replace("@", "@&#8203;")
 
     lines = ["<!-- claim-check reviews -->", f"**Reviews: {headline(d)}**", ""]
     if d["gaps"]:
@@ -348,7 +393,7 @@ def as_markdown(d: dict) -> str:
         lines += ["| File | Risk | Wants | Seen by |", "|---|---|---|---|"]
         for f in d["files"]:
             mark = "**gap** " if f["gap"] else ""
-            lines.append(f"| {mark}`{cell(f['path'])}` | {f['level']} | {f['wants']} | {cell(', '.join(f['seen_by']) or 'nobody')} |")
+            lines.append(f"| {mark}{cell(f['path'])} | {f['level']} | {f['wants']} | {cell(', '.join(f['seen_by']) or 'nobody')} |")
         lines.append("")
     if d["notes"]:
         lines += ["<details><summary>Review notes</summary>", "", "| Who | Model | Said | Saw | From | Counted |",
@@ -367,11 +412,11 @@ def as_markdown(d: dict) -> str:
 def as_badge(d: dict) -> str:
     """A shields.io endpoint badge."""
     if not d["independence"]:
-        message, color = "no notes", "lightgrey"
+        message, color = "no counted notes" if d["notes"] else "no notes", "lightgrey"
     else:
         cov = d["coverage"]
         pct = round(100 * cov["files"] / cov["of_files"]) if cov["of_files"] else 100
-        message = f"{d['independence']} {'family' if d['independence'] == 1 else 'families'}, {pct}% seen"
+        message = f"{plural(d['independence'], 'reviewer', 'reviewers')}, {pct}% seen"
         color = "brightgreen" if not d["gaps"] else "yellow"
     return json.dumps({"schemaVersion": 1, "label": "AI reviews", "message": message, "color": color}) + "\n"
 
@@ -386,8 +431,29 @@ def _git(args: list[str], cwd: Path | None) -> str:
     return done.stdout.decode("utf-8", "replace")
 
 
-def from_git(base: str, head: str = "HEAD", cwd: Path | None = None) -> tuple[list[Change], list[Found], list[str], object]:
-    """The files changed from base to head, the notes in the commit messages, and a changed_after function."""
+class GitHistory(History):
+    def __init__(self, base: str, head: str, cwd: Path | None, changed: set[str]):
+        self.head, self.cwd, self.changed = head, cwd, changed
+        self.order = _git(["rev-list", "--reverse", f"{base}..{head}", "--"], cwd).split()
+        self.cache: dict[str, set[str]] = {}
+
+    def resolve(self, commit: str) -> list[str]:
+        return [c for c in self.order if c.startswith(commit)]
+
+    def position(self, commit: str) -> int:
+        return self.order.index(commit)
+
+    def changed_after(self, commit: str) -> set[str]:
+        if commit not in self.cache:
+            names = _git(["diff", "--name-only", "--no-renames", "-z", commit, self.head, "--"], self.cwd)
+            self.cache[commit] = set(filter(None, names.split("\0"))) & self.changed
+        return self.cache[commit]
+
+
+def from_git(base: str, head: str = "HEAD", cwd: Path | None = None,
+             trailers: bool = True) -> tuple[list[Change], list[Found], list[str], GitHistory]:
+    """The files changed from base to head, the notes in the commit messages, and what git knows about the commits.
+    With trailers=False, notes in commit messages are listed but not counted: use it when strangers wrote the commits."""
     for ref in (base, head):
         if ref.startswith("-"):
             raise NoteError(f"not a git ref: {ref!r}")
@@ -402,20 +468,9 @@ def from_git(base: str, head: str = "HEAD", cwd: Path | None = None) -> tuple[li
     for record in filter(str.strip, log.split("\x1e")):
         sha, _, message = record.strip("\n").partition("\0")
         notes, bad = find_notes(message, f"commit {sha[:10]}", sha.lower())
+        if not trailers:
+            for f in notes:
+                f.counted, f.why_not = False, "notes in the commits of this change are not counted here"
         found += notes
         problems += bad
-    changed = {c.path for c in changes}
-    cache: dict[str, set[str] | None] = {}
-    in_range = set(_git(["rev-list", f"{base}..{head}", "--"], cwd).split())
-
-    def changed_after(commit: str):
-        if commit not in cache:
-            full = next((c for c in in_range if c.startswith(commit)), None)
-            if full is None:
-                cache[commit] = None
-            else:
-                names = _git(["diff", "--name-only", "--no-renames", "-z", full, head, "--"], cwd)
-                cache[commit] = set(filter(None, names.split("\0"))) & changed
-        return cache[commit]
-
-    return changes, found, problems, changed_after
+    return changes, found, problems, GitHistory(base, head, cwd, {c.path for c in changes})

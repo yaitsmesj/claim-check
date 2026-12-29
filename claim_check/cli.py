@@ -48,6 +48,8 @@ def main(argv: list[str] | None = None) -> int:
     rv.add_argument("--rules", type=Path, help="risk rules in a TOML file (see docs/review-notes.md)")
     rv.add_argument("--format", choices=["text", "markdown", "json", "badge"], default="text")
     rv.add_argument("--strict", action="store_true", help="exit with 1 when there is a gap")
+    rv.add_argument("--no-trailers", action="store_true",
+                    help="don't count notes in commit messages, such as in a pull request from a fork")
     nt = sub.add_parser("note", help="write one review note, for a commit message or a comment")
     nt.add_argument("--family", default="", help="who made the model, such as anthropic; human for a person")
     nt.add_argument("--model", default="")
@@ -153,7 +155,7 @@ def _gate(a) -> int:
 
 def _reviews(a) -> int:
     rules = reviews.load_rules(a.rules)
-    changes, found, problems, changed_after = reviews.from_git(a.base, a.head)
+    changes, found, problems, history = reviews.from_git(a.base, a.head, trailers=not a.no_trailers)
     for path in a.notes:
         notes, bad = reviews.find_notes(path.read_text(encoding="utf-8"), f"file {path.name}")
         found += notes
@@ -164,7 +166,7 @@ def _reviews(a) -> int:
         except json.JSONDecodeError as e:
             raise reviews.NoteError(f"{a.comments}: not JSON: {e}") from None
         found += reviews.notes_from_comments(comments, problems)
-    result = reviews.score(changes, found, rules, changed_after, problems).to_dict()
+    result = reviews.score(changes, found, rules, history, problems).to_dict()
     out = {"text": reviews.as_text, "markdown": reviews.as_markdown, "badge": reviews.as_badge,
            "json": lambda d: json.dumps(d, indent=2) + "\n"}[a.format](result)
     print(out, end="")
@@ -172,8 +174,8 @@ def _reviews(a) -> int:
 
 
 def _note(a) -> int:
-    saw = tuple(p.strip() for p in a.saw.split(","))
+    saw = tuple(p.strip().removeprefix("./") for p in a.saw.split(","))
     family = a.family.lower() or reviews.maker(a.model)
-    note = reviews.Note(family, saw, a.verdict, a.model, a.reviewer, a.commit.lower())
+    note = reviews.Note(family, saw, a.verdict, a.model, a.reviewer.lower(), a.commit.lower())
     print(reviews.format_note(note))
     return 0

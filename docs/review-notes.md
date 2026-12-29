@@ -22,15 +22,17 @@ One line. It starts with `Review-Note:` (any capital letters), then `field=value
 |---|---|---|
 | `family` | yes, unless `model` is a name we know | Who made the model, in small letters: `anthropic`, `openai`, `google`, `meta`, ... For a person: `human`. |
 | `model` | no | The model's name. If we know who makes it, it must match `family`: `family=openai; model=claude-x` is refused. |
-| `reviewer` | for `human` | The person, or the bot that ran the review. Each person counts as their own reviewer. |
-| `saw` | yes | `all`, or the files with `,` between them. Patterns work: `src/`, `**/*.py`. |
+| `reviewer` | for `human` | The person, or the bot that ran the review, in small letters. Each person counts as their own reviewer. |
+| `saw` | yes | `all`, or the files with `,` between them. Patterns work: `src/`, `**/*.py`. A file can't be called `all`. |
 | `verdict` | yes | `approve`, `changes` (asks for changes) or `comment`. |
-| `commit` | in comments | The commit the review looked at, 7 to 64 letters `0-9a-f`. In a commit message it is that commit. |
+| `commit` | in comments | The commit the review looked at, 7 to 64 letters `0-9a-f`. In a commit message, without `commit=`, it is that commit. |
 
 Rules:
 
 - A field may appear once. A value can't be empty and can't hold `;`.
-- Any other field (`run=123`, `tool=my-bot`) is kept and shown, so the format can grow.
+- Any other field (`run=123`, `tool=my-bot`) is kept and shown, so the format can grow. Unknown fields never change
+  the score. `v=` and `sig=` are kept for later versions of this format.
+- A family we don't know still counts, and the report asks you to check its spelling: `open-ai` and `openai` would be two.
 - A line that can't be read is listed as a problem. It never stops the report.
 - `claim-check note` writes a correct line: `claim-check note --model gpt-6 --saw all --verdict approve`.
 
@@ -38,29 +40,43 @@ Rules:
 
 **In a commit message, as a trailer.** These survive a squash merge, because GitHub puts the messages of all commits in
 the squashed one. A note in a commit covers the change up to that commit. Files that change after it are listed as
-*changed after the review*.
+*changed after the review*. After a squash merge, every note in it belongs to the one squashed commit, so on `main` it
+looks as fresh as the merge.
+
+Whoever writes a commit writes its notes. In a pull request from a fork, that is a stranger, so use `--no-trailers`
+there: the notes are shown and not counted. The action does this for you.
 
 **In a pull request comment.** Write the same line, with `commit=`. Only comments by maintainers (owner, member,
-collaborator) and bots count. Others are listed as *not counted*, so a stranger can't add reviews. Comments are lost
-when the pull request is merged, so prefer trailers for anything you want to keep.
+collaborator) and bots count. Others are listed as *not counted*. Comments are lost when the pull request is merged, so
+prefer trailers for anything you want to keep. Get every comment, not only the first 30:
 
-**In a file**, with `--notes notes.txt`. Every line that starts with `Review-Note:` counts.
+```bash
+gh api --paginate --slurp repos/OWNER/REPO/issues/N/comments > comments.json
+claim-check reviews --comments comments.json
+```
+
+**In a file**, with `--notes notes.txt`. Every line that starts with `Review-Note:` counts. Without `commit=`, a note
+in a file is about the last commit.
+
+When one reviewer left several notes, the newest decides: the one about the latest commit.
 
 ## The score: gaps, not one number
 
 `claim-check reviews --base origin/main` looks at three things:
 
-- **Independence:** how many different reviewers looked. Families count, not versions: `claude-opus-5` and
-  `claude-sonnet-5` are one. Each person is one.
+- **Independence:** how many independent reviewers looked. Families count, not versions: `claude-opus-5` and
+  `claude-sonnet-5` are one reviewer. Each person is one.
 - **Coverage:** which changed files each reviewer saw, and which changed after the review.
-- **Risk:** files about sign-in, sessions, secrets, payments, permissions, migrations and workflows want 2 families.
-  Docs want none. Everything else wants 1.
+- **Risk:** files about sign-in, sessions, tokens, secrets, payments, permissions and admin, and workflows, lock files,
+  requirements, Dockerfiles and migrations, want 2. Docs and `.md` files want none. Everything else wants 1. A word counts
+  only as a whole word of the path: `src/auth/api.py` and `authService.ts` are high risk, `author.py` and
+  `tokenizer.py` are not.
 
 ```
 2 independent reviewers, 3 of 3 changed files seen, 1 gap
 
 Gaps:
-- src/auth.py is high risk and wants 2 families; seen by 1: anthropic.
+- src/auth.py is high risk and wants 2 independent reviewers; seen by 1: anthropic.
 ```
 
 It also lists a reviewer whose last note asked for changes.
@@ -76,7 +92,8 @@ Output: `--format text`, `markdown` (for a pull request comment), `json`, or `ba
 [[risk]]
 level = "high"
 families = 3
-paths = ["src/payments/**", "**/*auth*"]
+paths = ["src/payments/**"]
+words = ["auth", "login"]
 
 [[risk]]
 level = "low"
@@ -88,7 +105,8 @@ level = "normal"
 families = 1
 ```
 
-`claim-check reviews --rules reviews.toml`. `*` stays inside one folder, `**/` is any number of folders, a trailing `/`
+`claim-check reviews --rules reviews.toml`. `families` is how many independent reviewers a file wants. `words` matches
+whole words of the path. In `paths`, `*` stays inside one folder, `**/` is any number of folders, a trailing `/`
 means everything in that folder. Matching ignores capital letters.
 
 ## What this does not tell you
