@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 
-from claim_check.catalog import Catalog, Intent, load_pack
+from claim_check.catalog import Catalog, Intent, Pack, load_pack
 from claim_check.claims import ClaimError
 
 
@@ -18,14 +18,23 @@ def _toml(value) -> str:
     return json.dumps(value, ensure_ascii=False).replace("\x7f", "\\u007f")
 
 
-def _claim(intent: Intent) -> list[str]:
+ADAPTER_FILE = {"python": "my_adapter.py", "node": "my_adapter.mjs"}
+
+
+def _target(name: str, language: str) -> str:
+    if language == "node":
+        return f'{{ session = ["node", "{ADAPTER_FILE[language]}"], call = "{name}" }}'
+    return f'"python:my_adapter:{name}"'
+
+
+def _claim(intent: Intent, language: str) -> list[str]:
     lines = ["[[claim]]", f"intent = {_toml(intent.id)}", 'about = "TODO: say in your own words what this is about"']
     for name, info in intent.args.items():
         note = info["meaning"].replace("\n", " ")
         if "default" in info:
             lines.append(f"# {name} = {_toml(info['default'])}  # optional. {note}")
         elif info["kind"] == "target":
-            lines.append(f'{name} = "python:my_adapter:{name}"  # {note}')
+            lines.append(f"{name} = {_target(name, language)}  # {note}")
         else:
             empty = {"list": "[]", "table": "{}", "text": '""', "choice": _toml(info.get("choices", [""])[0]),
                      "inputs": '{ generate = "text", count = 200, seed = 1 }', "any": '"TODO"'}[info["kind"]]
@@ -33,24 +42,98 @@ def _claim(intent: Intent) -> list[str]:
     return lines + [""]
 
 
-def template(what: str, catalog: Catalog) -> str:
-    """A claims file to fill in. For a pack it holds the intents that are not already part of a bigger one."""
+def _chosen(what: str, catalog: Catalog) -> tuple[list[Intent], Pack | None]:
+    """One intent, or those of a pack that are not already part of a bigger one."""
     if what in catalog:
-        intents, pack = [catalog[what]], None
-    elif what in catalog.packs and what != "core":
+        return [catalog[what]], None
+    if what in catalog.packs and what != "core":
         pack = catalog.packs[what]
         inside = {i for x in pack.intents.values() for i in [*x.includes, x.whole]}
-        intents = [x for x in pack.intents.values() if x.id not in inside]
-    else:
-        raise ClaimError(f"nothing called {what!r}; use a pack ({', '.join(sorted(set(catalog.packs) - {'core'}))}) "
-                         "or an intent from: claim-check list")
+        return [x for x in pack.intents.values() if x.id not in inside], pack
+    raise ClaimError(f"nothing called {what!r}; use a pack ({', '.join(sorted(set(catalog.packs) - {'core'}))}) "
+                     "or an intent from: claim-check list")
+
+
+def template(what: str, catalog: Catalog, language: str = "python") -> str:
+    """A claims file to fill in."""
+    intents, pack = _chosen(what, catalog)
     lines = ['request = "TODO: paste what you asked for"', ""]
     if pack:
         for key, items in (("no_check", pack.no_check), ("left_to_you", pack.left_to_you)):
             lines += [f"{key} = [", *(f"    {_toml(i)}," for i in items), "]", ""]
     for intent in intents:
-        lines += _claim(intent)
+        lines += _claim(intent, language)
     return "\n".join(lines)
+
+
+_PYTHON_ADAPTER = '''"""Connects claims.toml to the code being checked.
+
+Call the real code here. Don't copy its logic and don't catch its errors: an error is how a check sees a refusal.
+Replace only the outside world, such as the clock, the payment provider or the mail service.
+"""
+import os
+import sys
+
+# from your_project import the_real_code
+
+
+def todo(name):
+    """Stops the run, so an unfinished adapter can never pass. Remove it when no function uses it."""
+    print(f"my_adapter.py: {name} is not filled in yet", file=sys.__stderr__, flush=True)
+    os._exit(3)
+'''
+
+_NODE_ADAPTER = """// Connects claims.toml to the code being checked: one line of JSON in, one line of JSON out.
+//
+// Call the real code here. Don't copy its logic and don't catch its errors: an error is how a check sees a refusal.
+// Replace only the outside world, such as the clock, the payment provider or the mail service.
+// Print nothing else on standard output; use console.error for messages.
+import { writeSync } from "node:fs";
+import { createInterface } from "node:readline";
+
+// import { theRealCode } from "./src/your-code.js";
+
+// Stops the run, so an unfinished adapter can never pass. Remove it when no action uses it.
+function todo(name) {
+  writeSync(1, `my_adapter.mjs: ${name} is not filled in yet\\n`);
+  process.exit(3);
+}
+
+const actions = {
+ACTIONS
+};
+
+for await (const line of createInterface({ input: process.stdin })) {
+  const { call, args } = JSON.parse(line);
+  let answer;
+  try {
+    answer = { value: (await actions[call](...args)) ?? null };
+  } catch (e) {
+    answer = { error: e.name, message: e.message };
+  }
+  console.log(JSON.stringify(answer));
+}
+"""
+
+
+def adapter(what: str, catalog: Catalog, language: str) -> str:
+    """The adapter that goes with template(): one unfinished function for each thing the claims call."""
+    calls = {}
+    for intent in _chosen(what, catalog)[0]:
+        for name, info in intent.args.items():
+            if info["kind"] == "target":
+                calls.setdefault(name, info["meaning"].replace("\n", " "))
+    if language == "node":
+        return _NODE_ADAPTER.replace("ACTIONS", "\n".join(
+            f"  // {note}\n  {name}: (...args) => todo({_toml(name)})," for name, note in calls.items()))
+    return _PYTHON_ADAPTER + "".join(
+        f"\n\n# {note}\ndef {name}(*args):\n    todo({_toml(name)})\n" for name, note in calls.items())
+
+
+def start_files(what: str, catalog: Catalog, language: str, folder: Path) -> list[Path]:
+    """Write the claims file and its adapter next to each other. Never replaces a file."""
+    return _write({folder / "claims.toml": template(what, catalog, language),
+                   folder / ADAPTER_FILE[language]: adapter(what, catalog, language)})
 
 
 def _write(files: dict[Path, str]) -> list[Path]:

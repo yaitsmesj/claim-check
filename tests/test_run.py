@@ -12,6 +12,7 @@ from pathlib import Path
 
 from claim_check.cli import main
 from claim_check.inputs import BadInputs, make_inputs
+from claim_check.steps import last
 from claim_check.targets import BadTarget, make_target
 
 ROOT = Path(__file__).parent.parent
@@ -178,6 +179,51 @@ class Commands(Files):
 
     def test_self(self):
         self.assertEqual(call("run", ROOT / "self/claims.toml")[0], 0)
+
+    def start(self, what, language):
+        here = os.getcwd()
+        os.chdir(self.folder)
+        try:
+            return call("start", what, "--adapter", language)
+        finally:
+            os.chdir(here)
+
+    def test_start_writes_an_adapter_that_cannot_pass_unfinished(self):
+        languages = {"python": "my_adapter.py", **({"node": "my_adapter.mjs"} if shutil.which("node") else {})}
+        for language, name in languages.items():
+            for what in ["cache", "payments", "failures", "core/listed-input-refused"]:
+                with self.subTest(what, language=language):
+                    code, out, _ = self.start(what, language)
+                    self.assertEqual(code, 0)
+                    self.assertIn(name, out)
+                    file = self.folder / "claims.toml"
+                    # A refusal is a good answer here, so an unfinished function must not look like one.
+                    file.write_text(file.read_text("utf-8").replace(" = []", ' = ["a", "b"]'), "utf-8")
+                    code, out, _ = call("run", file, "--format", "json")
+                    self.assertEqual(code, 2)
+                    self.assertEqual({c["verdict"] for c in json.loads(out)["claims"]}, {"could not run"})
+                    self.assertIn("is not filled in yet", out)
+                    self.assertNotIn("the check itself broke", out)
+                    file.unlink()
+                    (self.folder / name).unlink()
+
+    def test_start_never_replaces_a_file(self):
+        (self.folder / "my_adapter.py").write_text("mine")
+        code, _, err = self.start("cache", "python")
+        self.assertEqual((code, (self.folder / "my_adapter.py").read_text()), (2, "mine"))
+        self.assertIn("already exists", err)
+        self.assertFalse((self.folder / "claims.toml").exists())
+
+    def test_suggest_reads_a_file_and_says_when_nothing_fits(self):
+        request = self.folder / "REQUEST.md"
+        request.write_text("Add a cache", "utf-8")
+        self.assertIn("cache/basic-cache", call("suggest", request)[1])
+        self.assertIn("use ordinary tests", call("suggest", "Make the logo bigger")[1])
+        self.assertEqual(call("suggest", "a cache " * 5000 + "\0")[0], 0)
+
+    def test_a_message_says_when_steps_are_left_out(self):
+        self.assertEqual(last(["a", "b"]), "a; b")
+        self.assertIn("b; c (the last 2 of 3 steps", last(["a", "b", "c"], 2))
 
     def test_start_list_show_suggest(self):
         self.assertIn('intent = "cache/basic-cache"', call("start", "cache")[1])

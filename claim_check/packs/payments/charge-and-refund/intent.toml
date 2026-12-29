@@ -28,6 +28,11 @@ meaning = "Called with an order, an amount and a request key."
 kind = "target"
 meaning = "Called with an order. Returns charged minus refunded, as a whole number. 0 for an unknown order. Read it from the payment provider if you can."
 
+[args.amounts]
+kind = "list"
+default = [0, -1, -500, 1.5, "10", true]
+meaning = "Amounts that a charge must refuse. The default also has a fraction, a text and true: leave out what nobody asked for."
+
 [args.decline_next]
 kind = "target"
 meaning = "Makes the pretend provider decline the next charge. Called with no input."

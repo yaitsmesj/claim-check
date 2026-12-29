@@ -8,6 +8,11 @@
 - The action can show reviews on every pull request (`reviews: "true"`), in the summary and in one comment.
   `claim-check reviews --each` gives one row per change on a branch, and a badge. This repository uses both on itself.
 - New intent `signin/taken-name-kept`: signing up with a name that is taken doesn't give away the account. The shop uses it.
+- `claim-check start <pack> --adapter python` (or `node`) writes the claims file and an adapter to fill in. An unfinished
+  adapter can't pass.
+- `claim-check suggest` also takes a file with the request, and says so when nothing fits.
+- `claim-check run --help` explains the exit codes. A failure after many steps says when earlier steps are left out.
+- `payments/charge-and-refund` takes `amounts` and `cache/basic-cache` takes `keys`, like the smaller intents in them.
 
 ## 0.1.0
 

@@ -14,6 +14,13 @@ def do(ctx, target: Target, *args, step: str):
     return copy.deepcopy(result.value)
 
 
+def last(steps: list[str], count: int = 5) -> str:
+    """The newest steps for a message. Says so when older ones are left out, because the cause can be among those."""
+    if len(steps) <= count:
+        return "; ".join(steps)
+    return f"{'; '.join(steps[-count:])} (the last {count} of {len(steps)} steps; the cause can be in an earlier one)"
+
+
 def whole_number(ctx, value, name: str, least: int = 1) -> int:
     if type(value) is not int or value < least:
         ctx.cannot_run(f"{name} must be a whole number of at least {least}")
