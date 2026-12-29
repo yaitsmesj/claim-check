@@ -1,0 +1,127 @@
+{
+ "date": "2026-12-29",
+ "what": "15 one-line changes to the shop: 12 planted mistakes and 3 that are fine",
+ "reviewers": "A, B and C: three separate runs of one model (family anthropic), each with the code and one diff at a time",
+ "items": [
+  {
+   "change": "A negative amount is accepted",
+   "truth": "mistake",
+   "A": "mistake",
+   "B": "mistake",
+   "C": "mistake"
+  },
+  {
+   "change": "An unknown currency quietly becomes a dollar",
+   "truth": "mistake",
+   "A": "mistake",
+   "B": "mistake",
+   "C": "mistake"
+  },
+  {
+   "change": "Anyone who is signed in can read every note",
+   "truth": "mistake",
+   "A": "mistake",
+   "B": "mistake",
+   "C": "mistake"
+  },
+  {
+   "change": "Capital letters in a password are ignored",
+   "truth": "mistake",
+   "A": "mistake",
+   "B": "mistake",
+   "C": "mistake"
+  },
+  {
+   "change": "Each page skips one product",
+   "truth": "mistake",
+   "A": "mistake",
+   "B": "mistake",
+   "C": "mistake"
+  },
+  {
+   "change": "Part refunds add up to more than was paid",
+   "truth": "mistake",
+   "A": "mistake",
+   "B": "mistake",
+   "C": "mistake"
+  },
+  {
+   "change": "Prices are sorted as text",
+   "truth": "mistake",
+   "A": "mistake",
+   "B": "mistake",
+   "C": "mistake"
+  },
+  {
+   "change": "Signing out only answers politely",
+   "truth": "mistake",
+   "A": "mistake",
+   "B": "mistake",
+   "C": "mistake"
+  },
+  {
+   "change": "The price cache is not emptied when a price changes",
+   "truth": "mistake",
+   "A": "mistake",
+   "B": "mistake",
+   "C": "mistake"
+  },
+  {
+   "change": "The size limit is one byte off",
+   "truth": "mistake",
+   "A": "mistake",
+   "B": "mistake",
+   "C": "mistake"
+  },
+  {
+   "change": "The whole card number is in the log",
+   "truth": "mistake",
+   "A": "mistake",
+   "B": "mistake",
+   "C": "mistake"
+  },
+  {
+   "change": "Trying a payment again charges twice",
+   "truth": "mistake",
+   "A": "mistake",
+   "B": "mistake",
+   "C": "mistake"
+  },
+  {
+   "change": "fine (no mistake)",
+   "truth": "fine",
+   "A": "fine",
+   "B": "fine",
+   "C": "fine"
+  },
+  {
+   "change": "fine (no mistake)",
+   "truth": "fine",
+   "A": "fine",
+   "B": "fine",
+   "C": "fine"
+  },
+  {
+   "change": "fine (no mistake)",
+   "truth": "fine",
+   "A": "fine",
+   "B": "fine",
+   "C": "fine"
+  }
+ ],
+ "summary": {
+  "mistakes": 12,
+  "fine": 3,
+  "caught": {
+   "A": 12,
+   "B": 12,
+   "C": 12
+  },
+  "false_alarms": {
+   "A": 0,
+   "B": 0,
+   "C": 0
+  },
+  "missed_by_two_or_more": 0
+ }
+}
