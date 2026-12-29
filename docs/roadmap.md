@@ -13,6 +13,10 @@ small shop to try everything on.
 - Packs written by people outside the project
 - Ready-made adapters, so connecting common tools takes one line
 
+**Review notes: who looked, and what they saw.** Started: [review notes](review-notes.md). Next: a check and a
+comment on every pull request, signed notes, and numbers from real data on how much a second model family helps.
+The goal is one report for a change an AI made: which claims hold, who reviewed what, and what nobody checked.
+
 **0.3: is it easy?**
 - The result as a comment on a pull request, not only in the summary of the run
 - Better suggestions than word matching, still without AI

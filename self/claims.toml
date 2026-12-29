@@ -160,3 +160,50 @@ queries = [
     "blog",
     "error handling",
 ]
+
+[[claim]]
+intent = "core/only-listed-errors"
+about = "No review note, however odd, crashes the reader"
+target = "python:adapter:read_note"
+allowed = ["NoteError"]
+inputs = { generate = "text", count = 1000, seed = 1, also = ["Review-Note:", "family=openai; saw=all; verdict=approve; x", "family=human; saw=all; verdict=approve", "saw=,; verdict=approve", "model=claude; family=openai; saw=all; verdict=approve", "family=a; saw=all; verdict=approve; commit=ZZZZZZZ", ";;;;", "=", "Review-Note: family=a;saw=all;verdict=approve\nReview-Note: x"] }
+
+[[claim]]
+intent = "core/listed-input-refused"
+about = "A review note with a mistake is refused"
+target = "python:adapter:read_note"
+errors = ["NoteError"]
+refused = [
+    "saw=all; verdict=approve",
+    "family=openai; model=claude-opus-5; saw=all; verdict=approve",
+    "family=human; saw=all; verdict=approve",
+    "family=openai; verdict=approve",
+    "family=openai; saw=all,a.py; verdict=approve",
+    "family=openai; saw=all; verdict=lgtm",
+    "family=openai; saw=all; verdict=approve; commit=12345",
+    "family=openai; family=google; saw=all; verdict=approve",
+]
+accepted = [
+    "Review-Note: family=anthropic; model=claude-opus-5; saw=all; verdict=approve",
+    "model=gpt-6; saw=src/auth.py,src/login.py; verdict=changes",
+    "family=human; reviewer=ann; saw=all; verdict=comment; commit=abcdef0",
+]
+
+[[claim]]
+intent = "core/round-trip-equal"
+about = "A review note that claim-check writes reads back the same"
+write = "python:adapter:write_note"
+read = "python:adapter:note_fields"
+inputs = [
+    { family = "anthropic", model = "claude-opus-5", saw = ["all"], verdict = "approve" },
+    { family = "openai", saw = ["src/auth.py", "docs/"], verdict = "changes", commit = "abcdef0" },
+    { family = "human", reviewer = "ann", saw = ["**/*.py"], verdict = "comment" },
+    { family = "meta", model = "my-model", saw = ["é.txt", "a b.py"], verdict = "approve", commit = "0000000000000000000000000000000000000000000000000000000000000000" },
+]
+
+[[claim]]
+intent = "core/output-parses"
+about = "The JSON from claim-check reviews stays JSON whatever the paths and notes contain"
+target = "python:adapter:reviews_json"
+format = "json"
+inputs = { generate = "text", count = 300, seed = 1 }

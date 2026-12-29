@@ -48,6 +48,7 @@ The [get started guide](docs/get-started.md) does this step by step in about ten
 | `claim-check run` | Checking your code |
 | `claim-check compare` | Two people or AIs split the same request: where do they differ? |
 | `claim-check new`, `gate` | Making your own checks, and testing the checks themselves |
+| `claim-check reviews`, `note` | Which AI model families reviewed a change, and which files nobody reviewed: [review notes](docs/review-notes.md) |
 | [GitHub action](docs/get-started.md#6-run-it-on-every-pull-request) | The result on every pull request |
 | [Skill for coding assistants](skills/claim-check/SKILL.md) | Letting your AI choose claims and write the adapter |
 
@@ -83,7 +84,7 @@ one folder: a sentence, a check and a few planted bugs. [Ways to help](CONTRIBUT
 
 ## More
 
-[How it works](docs/how-it-works.md) · [Adapters](docs/adapters.md) · [Write an intent](docs/write-an-intent.md) ·
+[How it works](docs/how-it-works.md) · [Review notes](docs/review-notes.md) · [Adapters](docs/adapters.md) · [Write an intent](docs/write-an-intent.md) ·
 [Does it check itself?](docs/self-check.md) · [Roadmap](docs/roadmap.md) · [Who decides](GOVERNANCE.md) ·
 [Maintaining](docs/maintaining.md) · Apache-2.0
 

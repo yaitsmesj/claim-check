@@ -1,7 +1,7 @@
 # Does claim-check check itself?
 
-Partly. `claim-check run self/claims.toml` checks eight claims about its own code, such as "no claims file, however odd,
-crashes the reader". It runs on every change, and it has already found a bug: `suggest` didn't see that "sign-in" and
+Partly. `claim-check run self/claims.toml` checks twelve claims about its own code, such as "no claims file, however odd,
+crashes the reader" and "no review note, however odd, crashes the reader". It runs on every change, and it has already found a bug: `suggest` didn't see that "sign-in" and
 "sign in" are the same words.
 
 But a judge can't prove it is honest by judging itself. If the core called every failure a pass, the self-check would

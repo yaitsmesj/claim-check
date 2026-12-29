@@ -1,0 +1,421 @@
+"""Review notes: which model families looked at a change, what each one saw, and where reviews are missing.
+
+The format is in docs/review-notes.md. Nothing here asks an AI anything: notes are read, counted and compared with the
+files that changed. A note is a claim by whoever wrote it, and the report says where each one came from.
+"""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import tomllib
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+
+KEY = "Review-Note"
+VERDICTS = ("approve", "changes", "comment")
+FIELDS = ("family", "model", "reviewer", "saw", "verdict", "commit")
+LINE = re.compile(rf"^[ \t]*{KEY}[ \t]*:[ \t]*(.*?)[ \t]*$", re.IGNORECASE | re.MULTILINE)
+NAME = re.compile(r"[a-z0-9][a-z0-9._-]*")
+FIELD_NAME = re.compile(r"[a-z][a-z0-9-]*")
+COMMIT = re.compile(r"[0-9a-f]{7,64}")
+# Who makes a model, from the start of its name. Families count, not versions.
+MAKERS = {
+    "claude": "anthropic", "gpt": "openai", "o1": "openai", "o3": "openai", "o4": "openai", "codex": "openai",
+    "gemini": "google", "gemma": "google", "llama": "meta", "mistral": "mistral", "mixtral": "mistral",
+    "codestral": "mistral", "devstral": "mistral", "qwen": "alibaba", "deepseek": "deepseek", "grok": "xai",
+    "command": "cohere", "kimi": "moonshot", "glm": "zhipu", "nova": "amazon", "phi": "microsoft",
+}
+TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}
+
+
+class NoteError(ValueError):
+    """A review note that can't be read as written."""
+
+
+@dataclass(frozen=True)
+class Note:
+    family: str
+    saw: tuple[str, ...]
+    verdict: str
+    model: str = ""
+    reviewer: str = ""
+    commit: str = ""
+    extra: tuple[tuple[str, str], ...] = ()
+
+    @property
+    def who(self) -> str:
+        """The reviewer that independence counts: a family, or one person."""
+        return f"{self.reviewer} (person)" if self.family == "human" else self.family
+
+
+def maker(model: str) -> str:
+    """The family of a model whose name we know, or ''. Looks at each part of names like us.anthropic.claude-x."""
+    for part in re.split(r"[./]", model.lower()):
+        for start in sorted(MAKERS, key=len, reverse=True):
+            if part.startswith(start) and not part[len(start):len(start) + 1].isalpha():
+                return MAKERS[start]
+    return ""
+
+
+def parse_note(text: str) -> Note:
+    """Read one note, with or without 'Review-Note:' in front."""
+    if not isinstance(text, str):
+        raise NoteError("a note is text")
+    found = LINE.fullmatch(text.strip())
+    body = (found.group(1) if found else text).strip()
+    if "\n" in body or "\r" in body:
+        raise NoteError("a note is one line")
+    values: dict[str, str] = {}
+    for part in body.split(";"):
+        if not part.strip():
+            continue
+        key, eq, value = part.partition("=")
+        key, value = key.strip().lower(), value.strip()
+        if not eq or not FIELD_NAME.fullmatch(key):
+            raise NoteError(f"not a field=value pair: {part.strip()!r}")
+        if key in values:
+            raise NoteError(f"{key} is given twice")
+        if not value:
+            raise NoteError(f"{key} has no value")
+        values[key] = value
+    model, reviewer = values.pop("model", ""), values.pop("reviewer", "")
+    family = values.pop("family", "").lower() or maker(model)
+    if not family:
+        raise NoteError("family is missing, and the model doesn't say which family it is")
+    if not NAME.fullmatch(family):
+        raise NoteError(f"family must be a short name in small letters, such as anthropic: {family!r}")
+    if family == "human" and not reviewer:
+        raise NoteError("a note by a person needs reviewer=, so two people count as two")
+    if model and maker(model) and maker(model) != family:
+        raise NoteError(f"{model} is made by {maker(model)}, not {family}")
+    if "saw" not in values:
+        raise NoteError("saw is missing: say all, or list the files")
+    saw = tuple(p.strip().removeprefix("./") for p in values.pop("saw").split(","))
+    if not all(saw) or ("all" in saw and len(saw) > 1):
+        raise NoteError("saw is all, or a list of files with commas between them")
+    verdict = values.pop("verdict", "").lower()
+    if verdict not in VERDICTS:
+        raise NoteError(f"verdict must be one of {', '.join(VERDICTS)}")
+    commit = values.pop("commit", "").lower()
+    if commit and not COMMIT.fullmatch(commit):
+        raise NoteError(f"commit must be a commit id of 7 to 64 letters 0-9 and a-f: {commit!r}")
+    return Note(family, saw, verdict, model, reviewer, commit, tuple(sorted(values.items())))
+
+
+def format_note(note: Note) -> str:
+    """The one line for a commit message or a comment. parse_note gives the same note back."""
+    if any("," in p for p in note.saw):
+        raise NoteError("a file in saw can't have a comma in its name")
+    pairs = [("family", note.family), ("model", note.model), ("reviewer", note.reviewer), ("saw", ",".join(note.saw)),
+             ("verdict", note.verdict), ("commit", note.commit), *note.extra]
+    line = f"{KEY}: " + "; ".join(f"{k}={v}" for k, v in pairs if v)
+    if parse_note(line) != note:
+        raise NoteError(f"this can't be written as a note without changing it: {note}")
+    return line
+
+
+@dataclass
+class Found:
+    """A note with where it came from, and whether it counts."""
+    note: Note
+    source: str
+    counted: bool = True
+    why_not: str = ""
+
+
+def find_notes(text: str, source: str, commit: str = "") -> tuple[list[Found], list[str]]:
+    """Every note in a text, such as a commit message. Notes that can't be read are problems, not errors."""
+    found, problems = [], []
+    for match in LINE.finditer(text):
+        try:
+            note = parse_note(match.group(1))
+        except NoteError as e:
+            problems.append(f"{source}: {e}")
+            continue
+        if commit and not note.commit:
+            note = replace(note, commit=commit)
+        found.append(Found(note, source))
+    return found, problems
+
+
+def notes_from_comments(comments: list, problems: list[str]) -> list[Found]:
+    """Notes in GitHub comments, as `gh api repos/OWNER/REPO/issues/N/comments` gives them."""
+    found = []
+    if not isinstance(comments, list):
+        problems.append("comments: not a list of GitHub comments")
+        return found
+    for c in comments:
+        if not isinstance(c, dict) or not isinstance(c.get("body"), str):
+            problems.append("comments: an entry is not a GitHub comment")
+            continue
+        user = c.get("user") if isinstance(c.get("user"), dict) else {}
+        login = str(user.get("login") or "someone")
+        notes, bad = find_notes(c["body"], f"comment by {login}")
+        problems += bad
+        trusted = c.get("author_association") in TRUSTED or user.get("type") == "Bot"
+        for f in notes:
+            if not trusted:
+                f.counted, f.why_not = False, "the comment is not by a maintainer or a bot"
+            elif not f.note.commit:
+                f.counted, f.why_not = False, "a note in a comment must say commit="
+        found += notes
+    return found
+
+
+@dataclass
+class Rule:
+    level: str
+    families: int
+    paths: tuple[str, ...]
+
+
+DEFAULT_RULES = (
+    Rule("high", 2, ("**/*auth*", "**/*login*", "**/*signin*", "**/*session*", "**/*password*", "**/*token*",
+                     "**/*secret*", "**/*crypt*", "**/*payment*", "**/*billing*", "**/*checkout*", "**/*permission*",
+                     "**/migrations/**", ".github/workflows/**", "action.yml")),
+    Rule("low", 0, ("**/*.md", "**/*.txt", "docs/**", "**/LICENSE", "**/CHANGELOG*")),
+)
+DEFAULT_LEVEL = Rule("normal", 1, ())
+
+
+def load_rules(path: Path | None) -> tuple[tuple[Rule, ...], Rule]:
+    """Risk rules from a TOML file, or the defaults. The first rule whose paths match a file decides."""
+    if path is None:
+        return DEFAULT_RULES, DEFAULT_LEVEL
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+    except tomllib.TOMLDecodeError as e:
+        raise NoteError(f"{path}: {e}") from None
+    unknown = set(data) - {"risk", "otherwise"}
+    if unknown:
+        raise NoteError(f"{path}: unknown parts {', '.join(sorted(unknown))}")
+
+    def rule(d, where: str, need_paths: bool) -> Rule:
+        if not isinstance(d, dict) or set(d) - {"level", "families", "paths"}:
+            raise NoteError(f"{path}: {where} has level, families and paths, nothing else")
+        level, families, paths = d.get("level", "normal"), d.get("families", 1), d.get("paths", [])
+        if not isinstance(level, str) or not NAME.fullmatch(level):
+            raise NoteError(f"{path}: {where} level must be a short name")
+        if not isinstance(families, int) or isinstance(families, bool) or not 0 <= families <= 20:
+            raise NoteError(f"{path}: {where} families must be a whole number from 0 to 20")
+        if not isinstance(paths, list) or not all(isinstance(p, str) and p for p in paths) or (need_paths and not paths):
+            raise NoteError(f"{path}: {where} paths must be a list of patterns")
+        return Rule(level, families, tuple(paths))
+
+    risks = data.get("risk", [])
+    if not isinstance(risks, list):
+        raise NoteError(f"{path}: write each rule as [[risk]]")
+    return tuple(rule(d, f"risk {n + 1}", True) for n, d in enumerate(risks)), rule(data.get("otherwise", {}), "otherwise", False)
+
+
+def glob(pattern: str) -> re.Pattern:
+    """`*` stays inside one folder, `**/` is any number of folders, `?` is one letter. A trailing / means everything inside."""
+    if pattern.endswith("/"):
+        pattern += "**"
+    out, i = "", 0
+    while i < len(pattern):
+        if pattern.startswith("**/", i):
+            out, i = out + "(?:.*/)?", i + 3
+        elif pattern.startswith("**", i):
+            out, i = out + ".*", i + 2
+        elif pattern[i] == "*":
+            out, i = out + "[^/]*", i + 1
+        elif pattern[i] == "?":
+            out, i = out + "[^/]", i + 1
+        else:
+            out, i = out + re.escape(pattern[i]), i + 1
+    return re.compile(out, re.IGNORECASE)
+
+
+def matches(path: str, patterns: tuple[str, ...]) -> bool:
+    return any(glob(p).fullmatch(path) for p in patterns)
+
+
+@dataclass
+class Change:
+    path: str
+    lines: int = 1
+
+
+@dataclass
+class Score:
+    files: list[dict] = field(default_factory=list)
+    reviewers: list[str] = field(default_factory=list)
+    gaps: list[str] = field(default_factory=list)
+    notes: list[dict] = field(default_factory=list)
+    problems: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        total = len(self.files)
+        lines = sum(f["lines"] for f in self.files)
+        seen = [f for f in self.files if f["seen_by"]]
+        return {
+            "reviewers": self.reviewers,
+            "independence": len(self.reviewers),
+            "coverage": {"files": len(seen), "of_files": total, "lines": sum(f["lines"] for f in seen), "of_lines": lines},
+            "gaps": self.gaps,
+            "files": self.files,
+            "notes": self.notes,
+            "problems": self.problems,
+        }
+
+
+def score(changes: list[Change], found: list[Found], rules: tuple[tuple[Rule, ...], Rule] | None = None,
+          changed_after=None, problems: list[str] | None = None) -> Score:
+    """Compare notes with the changed files. changed_after(commit) gives the files that changed after that commit,
+    or None when the commit is unknown. Without it, every note is taken to be about the last commit."""
+    risks, otherwise = rules or (DEFAULT_RULES, DEFAULT_LEVEL)
+    s = Score(problems=list(problems or []))
+    for f in found:
+        if f.counted and f.note.commit and changed_after and changed_after(f.note.commit) is None:
+            f.counted, f.why_not = False, f"commit {f.note.commit} is not part of this change"
+    counted = [f for f in found if f.counted]
+    s.reviewers = sorted({f.note.who for f in counted})
+    last: dict[str, Found] = {}
+    for f in counted:
+        last[f.note.who] = f
+    for who, f in last.items():
+        if f.note.verdict == "changes":
+            s.gaps.append(f"{who} asked for changes ({f.source}) and has not approved since.")
+    stale_gaps = []
+    for c in sorted(changes, key=lambda c: c.path):
+        rule = next((r for r in risks if matches(c.path, r.paths)), otherwise)
+        seen, stale = set(), set()
+        for f in counted:
+            if not (f.note.saw == ("all",) or matches(c.path, f.note.saw)):
+                continue
+            after = changed_after(f.note.commit) if changed_after and f.note.commit else set()
+            (stale if c.path in after else seen).add(f.note.who)
+        stale -= seen
+        s.files.append({"path": c.path, "lines": c.lines, "level": rule.level, "wants": rule.families,
+                        "seen_by": sorted(seen), "older_review_by": sorted(stale), "gap": len(seen) < rule.families})
+        if len(seen) < rule.families:
+            got = f"seen by {len(seen)}: {', '.join(sorted(seen))}" if seen else "seen by nobody"
+            want = f"{rule.families} {'family' if rule.families == 1 else 'families'}"
+            s.gaps.append(f"{c.path} is {rule.level} risk and wants {want}; {got}.")
+        if stale:
+            stale_gaps.append(f"{c.path} changed after the review by {', '.join(sorted(stale))}.")
+    s.gaps += stale_gaps
+    if not found:
+        s.gaps.insert(0, "No review notes.")
+    s.notes = [{"who": f.note.who, "family": f.note.family, "model": f.note.model, "saw": list(f.note.saw),
+                "verdict": f.note.verdict, "commit": f.note.commit, "source": f.source, "counted": f.counted,
+                "why_not": f.why_not} for f in found]
+    return s
+
+
+def headline(d: dict) -> str:
+    n, cov = d["independence"], d["coverage"]
+    who = f"{n} {'reviewer' if n == 1 else 'independent reviewers'}" if n else "no reviewers"
+    seen = f"{cov['files']} of {cov['of_files']} changed files seen"
+    gaps = f"{len(d['gaps'])} {'gap' if len(d['gaps']) == 1 else 'gaps'}" if d["gaps"] else "no gaps"
+    return f"{who}, {seen}, {gaps}"
+
+
+def as_text(d: dict) -> str:
+    lines = [headline(d)]
+    if d["reviewers"]:
+        lines.append("Reviewers: " + ", ".join(d["reviewers"]))
+    if d["gaps"]:
+        lines += ["", "Gaps:", *(f"- {g}" for g in d["gaps"])]
+    if d["files"]:
+        lines += ["", "Files:"]
+        for f in d["files"]:
+            lines.append(f"  {'GAP ' if f['gap'] else 'ok  '} {f['path']} ({f['level']}, wants {f['wants']}): "
+                         f"{', '.join(f['seen_by']) or 'nobody'}")
+    if d["notes"]:
+        lines += ["", "Notes:"]
+        for n in d["notes"]:
+            why = "" if n["counted"] else f"  NOT COUNTED: {n['why_not']}"
+            lines.append(f"  {n['who']} {n['model']} said {n['verdict']}, saw {','.join(n['saw'])}; {n['source']}{why}")
+    if d["problems"]:
+        lines += ["", "Notes that could not be read:", *(f"- {p}" for p in d["problems"])]
+    lines += ["", "A note is a claim by whoever wrote it. Nothing here checks that the review happened."]
+    return "\n".join(lines) + "\n"
+
+
+def as_markdown(d: dict) -> str:
+    def cell(text) -> str:
+        # Paths and notes come from whoever wrote them: no HTML, no @-mentions, no broken tables.
+        return (str(text).replace("|", "\\|").replace("\n", " ").replace("<", "&lt;").replace("@", "&#64;")
+                .replace("`", "'"))
+
+    lines = ["<!-- claim-check reviews -->", f"**Reviews: {headline(d)}**", ""]
+    if d["gaps"]:
+        lines += [*(f"- {cell(g)}" for g in d["gaps"]), ""]
+    if d["files"]:
+        lines += ["| File | Risk | Wants | Seen by |", "|---|---|---|---|"]
+        for f in d["files"]:
+            mark = "**gap** " if f["gap"] else ""
+            lines.append(f"| {mark}`{cell(f['path'])}` | {f['level']} | {f['wants']} | {cell(', '.join(f['seen_by']) or 'nobody')} |")
+        lines.append("")
+    if d["notes"]:
+        lines += ["<details><summary>Review notes</summary>", "", "| Who | Model | Said | Saw | From | Counted |",
+                  "|---|---|---|---|---|---|"]
+        for n in d["notes"]:
+            counted = "yes" if n["counted"] else f"no: {cell(n['why_not'])}"
+            lines.append(f"| {cell(n['who'])} | {cell(n['model'])} | {n['verdict']} | {cell(','.join(n['saw']))} | "
+                         f"{cell(n['source'])} | {counted} |")
+        lines += ["", "</details>", ""]
+    if d["problems"]:
+        lines += ["Notes that could not be read:", *(f"- {cell(p)}" for p in d["problems"]), ""]
+    lines.append("_A note is a claim by whoever wrote it. [How review notes work](https://github.com/yaitsmesj/claim-check/blob/main/docs/review-notes.md)_")
+    return "\n".join(lines) + "\n"
+
+
+def as_badge(d: dict) -> str:
+    """A shields.io endpoint badge."""
+    if not d["independence"]:
+        message, color = "no notes", "lightgrey"
+    else:
+        cov = d["coverage"]
+        pct = round(100 * cov["files"] / cov["of_files"]) if cov["of_files"] else 100
+        message = f"{d['independence']} {'family' if d['independence'] == 1 else 'families'}, {pct}% seen"
+        color = "brightgreen" if not d["gaps"] else "yellow"
+    return json.dumps({"schemaVersion": 1, "label": "AI reviews", "message": message, "color": color}) + "\n"
+
+
+def _git(args: list[str], cwd: Path | None) -> str:
+    try:
+        done = subprocess.run(["git", *args], cwd=cwd, capture_output=True, check=False)
+    except OSError as e:
+        raise NoteError(f"git could not run: {e}") from None
+    if done.returncode:
+        raise NoteError(f"git {' '.join(args)}: {done.stderr.decode('utf-8', 'replace').strip()}")
+    return done.stdout.decode("utf-8", "replace")
+
+
+def from_git(base: str, head: str = "HEAD", cwd: Path | None = None) -> tuple[list[Change], list[Found], list[str], object]:
+    """The files changed from base to head, the notes in the commit messages, and a changed_after function."""
+    for ref in (base, head):
+        if ref.startswith("-"):
+            raise NoteError(f"not a git ref: {ref!r}")
+    out = _git(["diff", "--numstat", "--no-renames", "-z", f"{base}...{head}", "--"], cwd)
+    changes = []
+    for entry in filter(None, out.split("\0")):
+        added, removed, path = entry.split("\t", 2)
+        lines = int(added) + int(removed) if added.isdigit() and removed.isdigit() else 1
+        changes.append(Change(path, max(lines, 1)))
+    found, problems = [], []
+    log = _git(["log", "--reverse", "--format=%H%x00%B%x1e", f"{base}..{head}", "--"], cwd)
+    for record in filter(str.strip, log.split("\x1e")):
+        sha, _, message = record.strip("\n").partition("\0")
+        notes, bad = find_notes(message, f"commit {sha[:10]}", sha.lower())
+        found += notes
+        problems += bad
+    changed = {c.path for c in changes}
+    cache: dict[str, set[str] | None] = {}
+    in_range = set(_git(["rev-list", f"{base}..{head}", "--"], cwd).split())
+
+    def changed_after(commit: str):
+        if commit not in cache:
+            full = next((c for c in in_range if c.startswith(commit)), None)
+            if full is None:
+                cache[commit] = None
+            else:
+                names = _git(["diff", "--name-only", "--no-renames", "-z", full, head, "--"], cwd)
+                cache[commit] = set(filter(None, names.split("\0"))) & changed
+        return cache[commit]
+
+    return changes, found, problems, changed_after

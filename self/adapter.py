@@ -53,3 +53,30 @@ def should_suggest(intent_id, request):
         if any(have[i:i + len(want)] == want for i in range(len(have))):
             return True
     return False
+
+
+def read_note(text):
+    from claim_check.reviews import parse_note
+    parse_note(text)
+
+
+def write_note(fields):
+    from claim_check.reviews import Note, format_note
+    return format_note(Note(fields["family"], tuple(fields["saw"]), fields["verdict"], fields.get("model", ""),
+                            fields.get("reviewer", ""), fields.get("commit", "")))
+
+
+def note_fields(line):
+    from claim_check.reviews import parse_note
+    n = parse_note(line)
+    fields = {"family": n.family, "saw": list(n.saw), "verdict": n.verdict}
+    fields.update({k: v for k, v in (("model", n.model), ("reviewer", n.reviewer), ("commit", n.commit)) if v})
+    return fields
+
+
+def reviews_json(text):
+    from claim_check import reviews
+    found = [reviews.Found(reviews.Note("human", (text or "x",), "changes", reviewer="ann"), text)]
+    d = reviews.score([reviews.Change(text), reviews.Change("src/auth.py")], found, problems=[text]).to_dict()
+    reviews.as_text(d), reviews.as_markdown(d), json.loads(reviews.as_badge(d))
+    return json.dumps(d)
