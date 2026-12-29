@@ -46,9 +46,26 @@ claims noticed **49 of 80**. Some of the other 31 change nothing that was promis
 length of a random code. Others are real gaps: nothing checks the sign-in form, for example. We have not sorted all 31.
 Repeat it with `python experiments/mutate.py shop 80` (about two minutes).
 
+## Do they catch bugs that real projects had?
+
+Some. [BugsInPy](https://github.com/soarsmu/BugsInPy) is a public collection of real bugs in Python projects, each with the
+code before and after the fix. We drew 30 at random; they came from 7 projects. For each one, an AI saw the code and the name of the feature, but
+not the bug or the fix. It chose claims and wrote an adapter. We then ran them on both versions.
+
+| | Of 30 |
+|---|---|
+| The claims noticed the bug | **12** |
+| The fixed code was still flagged for something | **15** |
+| Noticed the bug, and nothing flagged after the fix | 9 |
+
+So most bugs were missed, and half of the fixed versions still raised an alarm. We have not sorted out how many of those 15
+are false alarms and how many are other real problems. An earlier try on 10 bugs that we picked caught 7, with 4 fixed versions
+flagged. Picked bugs flatter, so use the 30.
+
+*Limits: one AI, one try for each bug, only Python, December 2026.*
+
 ## Not measured yet
 
-- Whether the checks catch bugs that real projects really had.
 - Whether people decide better with this report than with a normal review.
 - Whether people read "passed" as more than it says.
 

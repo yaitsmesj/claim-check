@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 853 486" width="853" height="486" role="img" aria-label="The report. 2 independent reviewers. The login file is high risk and only one model family saw it. Nobody saw the search file. One reviewer asks for changes."><style>text{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;white-space:pre}</style><rect width="100%" height="100%" rx="10" fill="#0f172a"/><path d="M0 34H853" stroke="#334155"/><text x="22" y="22" fill="#94a3b8">Two AI models reviewed this change. What did they miss?</text><text x="22" y="62" fill="#e2e8f0" xml:space="preserve"><tspan fill="#93c5fd">$ claim-check reviews --base main</tspan></text>
+<text x="22" y="83" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="104" fill="#e2e8f0" xml:space="preserve">2 independent reviewers, 2 of 3 changed files seen, 3 gaps</text>
+<text x="22" y="125" fill="#e2e8f0" xml:space="preserve">Reviewers: anthropic, openai</text>
+<text x="22" y="146" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="167" fill="#e2e8f0" xml:space="preserve">Gaps:</text>
+<text x="22" y="188" fill="#e2e8f0" xml:space="preserve">- openai asked for changes (commit e116090b0f) and has not approved since.</text>
+<text x="22" y="209" fill="#e2e8f0" xml:space="preserve"><tspan fill="#fb7185">- src/login.py is high risk and wants 2 independent reviewers;</tspan> seen by 1: anthropic.</text>
+<text x="22" y="230" fill="#e2e8f0" xml:space="preserve"><tspan fill="#fb7185">- src/search.py is normal risk and wants 1 reviewer;</tspan> seen by nobody.</text>
+<text x="22" y="251" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="272" fill="#e2e8f0" xml:space="preserve">Files:</text>
+<text x="22" y="293" fill="#e2e8f0" xml:space="preserve">  GAP  src/login.py (high, wants 2): anthropic</text>
+<text x="22" y="314" fill="#e2e8f0" xml:space="preserve">  ok   src/prices.py (normal, wants 1): anthropic, openai</text>
+<text x="22" y="335" fill="#e2e8f0" xml:space="preserve">  GAP  src/search.py (normal, wants 1): nobody</text>
+<text x="22" y="356" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="377" fill="#e2e8f0" xml:space="preserve">Notes:</text>
+<text x="22" y="398" fill="#e2e8f0" xml:space="preserve">  anthropic  said approve, saw src/login.py,src/prices.py; commit e116090b0f</text>
+<text x="22" y="419" fill="#e2e8f0" xml:space="preserve">  openai  said changes, saw src/prices.py; commit e116090b0f</text>
+<text x="22" y="440" fill="#e2e8f0" xml:space="preserve"></text>
+<text x="22" y="461" fill="#e2e8f0" xml:space="preserve">A note is a claim by whoever wrote it. Nothing here checks that the review happened.</text></svg>

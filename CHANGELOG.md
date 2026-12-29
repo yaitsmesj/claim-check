@@ -9,6 +9,22 @@
 - The action can show reviews on every pull request (`reviews: "true"`), in the summary and in one comment.
   `claim-check reviews --each` gives one row per change on a branch, and a badge. This repository uses both on itself.
 - New intent `signin/taken-name-kept`: signing up with a name that is taken doesn't give away the account. The shop uses it.
+- `claim-check start <pack> --adapter python` (or `node`) writes the claims file and an adapter to fill in. An unfinished
+  adapter can't pass. It takes several packs and intents at once.
+- A [guide for AI agents](docs/for-agents.md): fit, install, exit codes and JSON. The first score on bugs of real projects:
+  [12 of 30 noticed](docs/evidence.md). The README and the guides present two main parts: claim checks
+  and multi-model review.
+- `claim-check suggest` also takes a file with the request, and says so when nothing fits. Parts of a bigger intent are no
+  longer listed twice.
+- A mistake in an adapter, such as a wrong name, no longer counts as a refusal in `core/setting-unknown-refused` and
+  `core/same-output-as-before`. `core/input-unchanged` and `core/secret-not-in-output` no longer pass for a session, which
+  can't show what they look for.
+- `claim-check run --help` explains the exit codes. A failure after many steps says when earlier steps are left out.
+- `payments/charge-and-refund` takes `amounts` and `cache/basic-cache` takes `keys`, like the smaller intents in them.
+- `claim-check run` no longer stops with a crash when a failing input has letters that the terminal can't show. Found in
+  [issue 18](https://github.com/yaitsmesj/claim-check/issues/18), fixed by
+  [@jeremyjpj0916](https://github.com/jeremyjpj0916). `claim-check reviews` and `note` do the same.
+- `claim-check reviews` gives one clear line when it runs outside a git repository or doesn't know a branch.
 
 ## 0.1.0
 

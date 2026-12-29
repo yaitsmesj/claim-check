@@ -120,7 +120,7 @@ def _say(value) -> str:
 def _in_own_process(path: Path, number: int, timeout: float) -> dict:
     with tempfile.TemporaryDirectory() as folder:
         out = Path(folder) / "result.json"
-        env = dict(os.environ)
+        env = {"PYTHONDONTWRITEBYTECODE": "1", **os.environ}  # leave no extra files in the project
         env["PYTHONPATH"] = os.pathsep.join(
             [str(Path(__file__).parent.parent), str(path.parent), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
         command = [sys.executable, "-m", "claim_check.worker", str(path), str(number), str(out)]

@@ -117,7 +117,7 @@ Gaps:
 
 ## core
 
-Small checks that fit almost any project.
+Small checks that fit many kinds of code.
 
 | Intent | What it checks | In use |
 |---|---|---|

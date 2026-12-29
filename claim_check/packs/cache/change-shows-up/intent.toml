@@ -7,6 +7,7 @@ reviewers = []
 not_checked = [
     "Changes made by another program.",
     "A read and a write at the same moment.",
+    "A write after the old value expired: cache/matches-plain-table tries that.",
 ]
 suggest_when = ["cache", "cached", "caching", "stale", "out of date", "invalidate", "invalidation", "refresh"]
 
@@ -16,7 +17,7 @@ read = "junk"
 
 [args.write]
 kind = "target"
-meaning = "Changes the original data. Called with a key and a value."
+meaning = "Changes the original data. Called with a key and a value. For a cache with no data behind it, store the value again."
 
 [args.read]
 kind = "target"
