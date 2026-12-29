@@ -86,7 +86,8 @@ def _output():
             with contextlib.suppress(AttributeError, OSError, ValueError):  # there may be none, or it is closed
                 stream.flush()
 
-    with (open(OUTPUT, "w+b") if OUTPUT else tempfile.TemporaryFile()) as raw, contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+    file = open(OUTPUT, "w+b") if OUTPUT else tempfile.TemporaryFile()
+    with file as raw, contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
         flush()
         try:
             with contextlib.suppress(OSError):
