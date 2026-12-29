@@ -38,3 +38,7 @@ evidence page. Nothing in the check is changed after the scores are seen, unless
 
 - Before anything was drawn for use: some published answers are a whole chat message, or end in the middle of a line. They are cleaned like
   evalplus does it (keep the function and what it needs), and the draw is made after that.
+- After that cleaning, 75 tasks could be used, and 40 were drawn.
+- The two sessions that wrote claims each looked outside their own 20 folders once: one saw the other requests, the other saw one line of the
+  other's claims after its own were finished. Neither saw any code. One session noticed that the tasks are from MBPP.
+- After the scores were seen, only the wording of one message changed: where the listed result comes from. No verdict depends on it.

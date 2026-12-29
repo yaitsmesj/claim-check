@@ -294,7 +294,7 @@ class Connection(Files):
         for name, examples, source, code, words in [
             ("maybe", '[[0, "<none>"], [1, 1]]', "it", 0, ""),
             ("add", "[[[1, 2], 3], [[0, -1], -1]]", "it", 0, ""),
-            ("add", "[[[1, 2], 3], [[0, -1], 1]]", "the request", 1, "input [0, -1] gave -1, not 1 (from the request)"),
+            ("add", "[[[1, 2], 3], [[0, -1], 1]]", "the request", 1, "input [0, -1] gave -1, not 1. Source of that result: the request"),
             ("maybe", '[[1, 1], [0, "nothing"]]', "it", 1, "gave None, not 'nothing'"),
             ("add", "[[[1, 2], 3], [[1], 1]]", "it", 1, "gave IndexError"),
             ("two", "[[1, 2], [2, 2]]", "it", 2, "at least two different results"),

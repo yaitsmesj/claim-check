@@ -34,7 +34,7 @@ def check(ctx, target, examples, source):
             continue
         gave = f"input {short(value)} gave {seen.describe()}, not {short(wanted)}"
         if not seen.ok or not as_written(seen.value, wanted):
-            ctx.fail(f"{gave} (from {source})")
+            ctx.fail(f"{gave}. Source of that result: {source}")
         unclear = unclear or gave
     if unclear:
         ctx.cannot_run(f"{unclear}. A claims file can't write that difference: let the adapter return list(...), "
