@@ -17,6 +17,10 @@
   can't show what they look for.
 - `claim-check run --help` explains the exit codes. A failure after many steps says when earlier steps are left out.
 - `payments/charge-and-refund` takes `amounts` and `cache/basic-cache` takes `keys`, like the smaller intents in them.
+- `claim-check run` no longer stops with a crash when a failing input has letters that the terminal can't show. Found in
+  [issue 18](https://github.com/yaitsmesj/claim-check/issues/18), fixed by
+  [@jeremyjpj0916](https://github.com/jeremyjpj0916). `claim-check reviews` and `note` do the same.
+- `claim-check reviews` gives one clear line when it runs outside a git repository or doesn't know a branch.
 
 ## 0.1.0
 

@@ -53,7 +53,8 @@ The [get started guide](docs/get-started.md) does this step by step in about ten
 | [GitHub action](docs/get-started.md#6-run-it-on-every-pull-request) | The result on every pull request |
 | [Skill for coding assistants](skills/claim-check/SKILL.md) | Letting your AI choose claims and write the adapter |
 
-> Running a claims file runs your code and the code in the packs it uses. Only run files and packs you trust.
+> **There is no sandbox.** Running a claims file runs your code and the code in the packs it uses, with your rights on your
+> computer. Only run files and packs you trust, and use test accounts: [security](SECURITY.md).
 
 ## The four ideas
 
