@@ -67,10 +67,13 @@ When one reviewer left several notes, the newest decides: the one about the late
 - **Independence:** how many independent reviewers looked. Families count, not versions: `claude-opus-5` and
   `claude-sonnet-5` are one reviewer. Each person is one.
 - **Coverage:** which changed files each reviewer saw, and which changed after the review.
-- **Risk:** files about sign-in, sessions, tokens, secrets, payments, permissions and admin, and workflows, lock files,
-  requirements, Dockerfiles and migrations, want 2, even in `docs/`. Other docs and `.md` files want none. Everything else wants 1. A word counts
-  only as a whole word of the path: `src/auth/api.py` and `authService.ts` are high risk, `author.py` and
-  `tokenizer.py` are not.
+- **Risk**, by the first rule that fits a file:
+  1. Workflows, lock files, requirements, Dockerfiles and migrations want 2.
+  2. Other files in `docs/`, and `.md` files, want none.
+  3. Files about sign-in, sessions, tokens, secrets, payments, permissions or admin want 2. A word counts only as a
+     whole word of the path: `src/auth/api.py`, `authService.ts` and `OAuth2Client.java` fit; `author.py` and
+     `tokenizer.py` don't.
+  4. Everything else wants 1.
 
 ```
 2 independent reviewers, 3 of 3 changed files seen, 1 gap
