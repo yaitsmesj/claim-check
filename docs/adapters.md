@@ -11,7 +11,7 @@ A claim needs to know what to call. These are the ways.
 | Website that must be started | `site = { start = "python:adapter:start_site" }` | The function starts a test copy and returns its address |
 
 **Commands** get text by default. Add `json = true` to send and receive JSON. An exit code other than 0 is an error
-called `exit 1`, `exit 2` and so on.
+called `exit 1`, `exit 2` and so on. Give a refusal a number of its own, such as 3: a crash is `exit 1` too.
 
 **Sessions** stay running. For each call they read one line and print one line:
 
