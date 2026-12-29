@@ -29,6 +29,21 @@ class Made(unittest.TestCase):
                 if not link.startswith(("http", "../../../issues", "../../issues")):
                     self.assertTrue((page.parent / link).exists(), f"{page.name}: {link}")
 
+    def test_the_package_has_the_same_version(self):
+        import tomllib
+
+        from claim_check import __version__
+        self.assertEqual(tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]["version"], __version__)
+
+    def test_readme_for_pypi_has_no_short_links(self):
+        import re
+
+        from readme_for_pypi import full
+        text = full((ROOT / "README.md").read_text("utf-8"), "v9")
+        self.assertEqual(re.findall(r"\]\((?!https?://|#)[^)]*\)", text), [])
+        self.assertIn("](https://raw.githubusercontent.com/yaitsmesj/claim-check/v9/docs/images/payments-fail.svg)", text)
+        self.assertIn("](https://github.com/yaitsmesj/claim-check/blob/v9/docs/map.md)", text)
+
 
 class StartedSite(unittest.TestCase):
     def test_start(self):

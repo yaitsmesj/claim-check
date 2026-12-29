@@ -1,5 +1,5 @@
 name: claim-check
-description: Check what an AI built against small, exact claims, and see which AI model families reviewed each change.
+description: How sure can you be about AI-built work? Check it against the request, and see which AI models reviewed it.
 author: claim-check contributors
 branding: { icon: check-square, color: green }
 inputs:

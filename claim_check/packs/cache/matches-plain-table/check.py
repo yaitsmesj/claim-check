@@ -1,7 +1,7 @@
 import random
 
 from claim_check.core import equal
-from claim_check.steps import do, is_miss, whole_number
+from claim_check.steps import do, is_miss, last, whole_number
 from claim_check.targets import short
 
 
@@ -35,4 +35,4 @@ def check(ctx, reset, set, get, delete, advance, miss, count, seed):
             back = do(ctx, get, name, step=f"getting {name}")
             if not (equal(back, value) if end > now else is_miss(back, miss)):
                 wanted = short(value) if end > now else "nothing"
-                ctx.fail(f"{name} should hold {wanted} but get returned {short(back)}, after: {'; '.join(steps[-6:])}")
+                ctx.fail(f"{name} should hold {wanted} but get returned {short(back)}, after: {last(steps, 6)}")

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import atexit
+import collections.abc
 import contextlib
 import hashlib
 import importlib
@@ -9,15 +10,21 @@ import inspect
 import io
 import json
 import logging
+import math
 import os
 import subprocess
+import sys
+import tempfile
+import types
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 
+from claim_check.core import CouldNotRun
 
-class BadTarget(Exception):
-    """The target can't be found or is written wrongly."""
+
+class BadTarget(CouldNotRun):
+    """The target can't be found, is written wrongly, or stopped answering."""
 
 
 @dataclass
@@ -68,6 +75,53 @@ def _environment(env: dict | None):
         _set(before)
 
 
+OUTPUT = None  # The worker sets a file here, so that what is printed just before the program ends is not lost.
+
+
+@contextlib.contextmanager
+def _output():
+    """What is printed during a call: also by a logger that kept the first sys.stderr, or by a program that is started."""
+    out, saved = io.StringIO(), []
+
+    def flush():
+        for stream in (sys.__stdout__, sys.__stderr__):
+            with contextlib.suppress(AttributeError, OSError, ValueError):  # there may be none, or it is closed
+                stream.flush()
+
+    file = open(OUTPUT, "w+b") if OUTPUT else tempfile.TemporaryFile()
+    with file as raw, contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        flush()
+        try:
+            with contextlib.suppress(OSError):
+                for number in (1, 2):
+                    saved.append((number, os.dup(number)))
+                    os.dup2(raw.fileno(), number)
+            yield out
+        finally:
+            flush()
+            for number, copy in saved:
+                os.dup2(copy, number)
+                os.close(copy)
+            raw.seek(0)
+            out.write(raw.read().decode("utf-8", "replace"))
+            raw.truncate(0)
+
+
+# A call that returns one of these has not run the code yet, so an error in it would go unnoticed.
+LATER = (types.GeneratorType, collections.abc.Awaitable, collections.abc.AsyncGenerator, map, filter, zip)
+
+
+def _finished(value, name: str):
+    if isinstance(value, collections.abc.Awaitable):
+        with contextlib.suppress(AttributeError):
+            value.close()
+        raise BadTarget(f"{name} is async, so calling it runs nothing. Point to a function that uses asyncio.run(...)")
+    if isinstance(value, LATER) or type(value).__module__ == "itertools":
+        raise BadTarget(f"{name} returned a {type(value).__name__}, which runs only when it is read. Point to a function "
+                        "that returns list(...) of it")
+    return value
+
+
 @dataclass
 class PythonTarget(Target):
     function: object = None
@@ -88,22 +142,24 @@ class PythonTarget(Target):
         return cls(f"python:{spec}", _where(thing), thing)
 
     def call(self, *args, env=None) -> Outcome:
-        out = io.StringIO()
-        handler = logging.StreamHandler(out)
         root = logging.getLogger()
         level = root.level
-        root.addHandler(handler)
-        root.setLevel(logging.DEBUG)
-        try:
-            with _environment(env), contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
-                value = self.function(*args)
-            return Outcome(value, printed=out.getvalue())
-        except (Exception, SystemExit) as e:
-            names = tuple(c.__name__ for c in type(e).__mro__ if c not in (object, BaseException, Exception))
-            return Outcome(None, names or ("Exception",), str(e), out.getvalue())
-        finally:
-            root.removeHandler(handler)
-            root.setLevel(level)
+        with _output() as out:
+            handler = logging.StreamHandler(out)
+            root.addHandler(handler)
+            root.setLevel(logging.DEBUG)
+            try:
+                with _environment(env):
+                    result = Outcome(self.function(*args))
+            except (Exception, SystemExit) as e:
+                names = tuple(c.__name__ for c in type(e).__mro__ if c not in (object, BaseException, Exception))
+                result = Outcome(None, names or ("Exception",), str(e))
+            finally:
+                root.removeHandler(handler)
+                root.setLevel(level)
+        result.printed = out.getvalue()
+        _finished(result.value, self.name)
+        return result
 
 
 def _where(thing) -> str:
@@ -145,20 +201,23 @@ class CommandTarget(Target):
                 return Outcome(None, ("timeout",), f"no answer after {self.timeout} seconds")
             except OSError as e:
                 raise BadTarget(f"can't start {self.command}: {e}") from e
-        out = done.stdout.decode("utf-8", "replace")
+        try:
+            out = value = done.stdout.decode("utf-8")
+        except UnicodeDecodeError:  # not text: the bytes themselves, so that two different answers stay different
+            out, value = done.stdout.decode("utf-8", "replace"), done.stdout
         err = done.stderr.decode("utf-8", "replace")
         if done.returncode in (126, 127):
             raise BadTarget(f"can't start {self.command}: {err.strip()[:200]}")
         if done.returncode < 0:
-            return Outcome(out, (f"signal {-done.returncode}",), err.strip()[:300], out + err)
+            return Outcome(value, (f"signal {-done.returncode}",), err.strip()[:300], out + err)
         if done.returncode:
-            return Outcome(out, (f"exit {done.returncode}",), err.strip()[:300], out + err)
+            return Outcome(value, (f"exit {done.returncode}",), err.strip()[:300], out + err)
         if self.json:
             try:
-                return Outcome(json.loads(out), printed=out + err)
+                return Outcome(json.loads(done.stdout.decode("utf-8")), printed=out + err)
             except ValueError as e:
-                return Outcome(out, ("output is not JSON",), str(e), out + err)
-        return Outcome(out, printed=out + err)
+                return Outcome(value, ("output is not JSON",), str(e), out + err)
+        return Outcome(value, printed=out + err)
 
 
 _sessions: dict[tuple, subprocess.Popen] = {}
@@ -275,9 +334,13 @@ def make_target(spec) -> Target:
         extra = set(spec) - {"command", "json", "timeout"}
         if extra:
             raise BadTarget(f"unknown keys in command target: {sorted(extra)}")
-        command = [str(part) for part in spec["command"]]
+        command, timeout = [str(part) for part in spec["command"]], spec.get("timeout", 20)
+        if type(timeout) not in (int, float) or not 0 < timeout < math.inf:
+            raise BadTarget(f"timeout must be a number of seconds above 0, not {short(timeout)}")
+        if type(spec.get("json", False)) is not bool:
+            raise BadTarget(f"json must be true or false, not {short(spec['json'])}")
         return CommandTarget(" ".join(command), "command: " + " ".join(command), command,
-                             bool(spec.get("json", False)), float(spec.get("timeout", 20)))
+                             spec.get("json", False), float(timeout))
     if isinstance(spec, dict) and isinstance(spec.get("session"), list) and spec["session"]:
         if set(spec) != {"session", "call"} or not isinstance(spec["call"], str):
             raise BadTarget("write a session target as { session = [...], call = \"name\" }")

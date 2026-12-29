@@ -15,6 +15,9 @@ from claim_check.inputs import BadInputs, make_inputs
 from claim_check.targets import BadTarget, Sabotaged, make_target
 
 
+PRINTED = "printed.txt"
+
+
 def prepare(intent: Intent, args: dict) -> dict:
     ready = {}
     for name, info in intent.args.items():
@@ -51,6 +54,9 @@ def run_one(intent: Intent, args: dict, sabotage: bool = True) -> Result:
     result = judge(check, ready)
     result.touched = [t.touched for n, t in ready.items() if intent.args[n]["kind"] == "target" and t.touched]
     if sabotage and result.verdict == PASSED:
+        if not intent.sabotage:
+            return Result(COULD_NOT_RUN, "this intent has no [sabotage], so a pass could mean nothing. Run: claim-check gate",
+                          result.cases, result.touched)
         for name, how in intent.sabotage.items():
             broken = judge(check, {**ready, name: Sabotaged(how=how, real=ready[name])})
             if broken.verdict == PASSED:
@@ -120,7 +126,7 @@ def _say(value) -> str:
 def _in_own_process(path: Path, number: int, timeout: float) -> dict:
     with tempfile.TemporaryDirectory() as folder:
         out = Path(folder) / "result.json"
-        env = dict(os.environ)
+        env = {"PYTHONDONTWRITEBYTECODE": "1", **os.environ}  # leave no extra files in the project
         env["PYTHONPATH"] = os.pathsep.join(
             [str(Path(__file__).parent.parent), str(path.parent), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
         command = [sys.executable, "-m", "claim_check.worker", str(path), str(number), str(out)]
@@ -129,6 +135,8 @@ def _in_own_process(path: Path, number: int, timeout: float) -> dict:
         except subprocess.TimeoutExpired:
             return {**Result(COULD_NOT_RUN, f"no answer after {timeout:g} seconds").to_dict(), "parts": []}
         if not out.exists():
-            last = done.stderr.decode("utf-8", "replace").strip().splitlines()[-1:] or ["no message"]
+            printed = out.with_name(PRINTED)  # by a call that never came back
+            said = printed.read_bytes().strip() if printed.exists() else b""
+            last = (said or done.stderr).decode("utf-8", "replace").strip().splitlines()[-1:] or ["no message"]
             return {**Result(COULD_NOT_RUN, f"the process ended early: {last[0]}").to_dict(), "parts": []}
         return json.loads(out.read_text("utf-8"))

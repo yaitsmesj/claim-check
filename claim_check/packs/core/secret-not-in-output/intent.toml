@@ -8,6 +8,7 @@ not_checked = [
     "Secrets the code gets from somewhere else, such as a file.",
     "Secrets changed in a way other than base64 or percent-encoding.",
     "Logs written straight to a file or sent to another service.",
+    "Whether the code did its work: ending with an error that does not show the secret passes too.",
 ]
 suggest_when = ["password", "passwords", "secret", "token", "api key", "key", "credentials", "email address", "pii", "personal data", "log", "logs", "logging", "proxy", "psk"]
 

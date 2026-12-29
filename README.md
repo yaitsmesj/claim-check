@@ -3,39 +3,78 @@
 [![ci](https://github.com/yaitsmesj/claim-check/actions/workflows/ci.yml/badge.svg)](https://github.com/yaitsmesj/claim-check/actions/workflows/ci.yml)
 [![AI reviews](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fyaitsmesj%2Fclaim-check%2Fbadges%2Freviews.json)](docs/review-notes.md)
 
-**You asked an AI to build something. How do you know it did?**
+**An AI built something for you. How sure can you be about it?**
 
-claim-check splits what you asked for into small claims with an exact meaning, and checks each one with ordinary code, not
-with another AI. What it can't check, it tells you.
+claim-check is a set of tools for that question. It shows what holds, who looked, and what nobody has checked yet.
 
-It is a library, so you don't have to write the checks. Logins, payments, caches, uploads, error handling, search, pages,
-settings: [see the map](docs/map.md).
+![Two parts. Claim checks: does it do what I asked? Multi-model review: who looked at it? Both show what nobody checked or reviewed.](docs/images/two-parts.svg)
 
-![A request becomes small claims. An adapter connects them to your code. Checks without AI give one report with three parts: passed or failed, no check yet, and left to you.](docs/images/how-it-works.svg)
+| Part | What it does | Use it for | Not for |
+|---|---|---|---|
+| **[Claim checks](#claim-checks)** | Splits the request into small, exact claims and tests each one with ordinary code, not with another AI | Payments, sign-in, caches, uploads, retries, settings, lists: code that a program can call | How a page looks, a static site, speed, a security audit |
+| **[Multi-model review](#multi-model-review)** | Shows which AI model families and people reviewed a change, which files nobody saw, and which risky ones need another look | Changes in git that AIs write or review | Proof that a review happened. It reads notes and runs no model |
 
-> **Version 0.1, an early experiment.** 48 intents, and no outside reviewers yet. Come and make it something people can
-> lean on: [ways to help, from ten minutes](CONTRIBUTING.md).
+Use one or both. More tools for the same question can join: [roadmap](docs/roadmap.md).
 
-## See it work
+**How good is it?** On 30 random bugs from real projects, claim checks noticed 12, and still flagged 15 of the 30 fixed versions.
+Use it next to your own tests. [Everything we measured](docs/evidence.md).
+
+**Are you an AI agent?** [The guide for agents](docs/for-agents.md) says when each part fits, when it doesn't, and how to set it
+up.
+
+> **Version 0.1, an early experiment.** No outside reviewers yet. Come and make it something people can lean on:
+> [ways to help, from ten minutes](CONTRIBUTING.md).
+
+## Claim checks
+
+A library of ready-made checks to verify AI-generated code against the request, for code in any language: logins, payments,
+caches, uploads, error handling, search, paging, settings. [See the map](docs/map.md) of all 48. It is not for how a page
+looks.
 
 This is a small payment service in JavaScript, with a mistake in it that is easy to read past:
 
 ![The report. After a refund of 300 from 500, a refund of 201 was accepted. It also lists two things nobody checked and one for a person to decide.](docs/images/payments-fail.svg)
 
 Two walkthroughs with pictures: **[a refund that pays out too much](docs/walkthrough-payments.md)** and
-**[a whole shop, and 29 ways to break it](docs/walkthrough-shop.md)**.
+**[a whole shop, and 29 ways to break it](docs/walkthrough-shop.md)**. How it fits together: [how it works](docs/how-it-works.md).
+
+## Multi-model review
+
+One AI often reviews what another AI wrote. Two reviews by the same model can share a blind spot, and a file that no reviewer
+opened looks just like one that passed. A one-line *review note* in the commit message records who reviewed what:
+
+```text
+Review-Note: family=openai; model=gpt-6; saw=src/prices.py; verdict=changes
+```
+
+`claim-check reviews` reads the notes and shows the gaps. Your own reviewers write them, AI or human. Without notes, all it can
+say is that nothing is known.
+
+![The report. 2 independent reviewers. The login file is high risk and only one model family saw it. Nobody saw the search file. One reviewer asks for changes.](docs/images/reviews-gaps.svg)
+
+It also works on every pull request, where it reads notes in comments too and answers with one comment (from a fork, only in the
+summary of the run), and as a badge like the one on this page.
+[The format, the rules and the setup](docs/review-notes.md).
+
+**What it doesn't tell you:** a note is a claim by whoever wrote it, and nothing proves that the review happened.
+[Signed notes](https://github.com/yaitsmesj/claim-check/issues/38) are planned, and would only make them harder to fake. Whether two model families really catch more than one is
+[not measured yet](docs/study-review-families.md).
 
 ## Use it
 
 ```bash
-pip install git+https://github.com/yaitsmesj/claim-check
+pip install https://github.com/yaitsmesj/claim-check/archive/refs/heads/main.zip
 ```
+
+With uv: `uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/heads/main.zip"`. The package is
+called `claimchecks`, the command `claim-check`.
 
 ```bash
-claim-check start cache > claims.toml
+claim-check start cache --adapter python
 ```
 
-Connect it to your code with a small adapter, in any language, and run it:
+This writes `claims.toml` and an adapter, a small file that connects the claims to your code (`python` or `node`, and
+[any other language](docs/adapters.md) by hand). Fill in both, and run it:
 
 ```bash
 claim-check run claims.toml
@@ -43,29 +82,37 @@ claim-check run claims.toml
 
 The [get started guide](docs/get-started.md) does this step by step in about ten minutes.
 
+To see who reviewed your current branch, no setup is needed:
+
+```bash
+claim-check reviews --base origin/main
+```
+
 | Tool | For |
 |---|---|
 | `claim-check start`, `suggest`, `show`, `list` | Finding checks that fit your request |
 | `claim-check run` | Checking your code |
 | `claim-check compare` | Two people or AIs split the same request: where do they differ? |
 | `claim-check new`, `gate` | Making your own checks, and testing the checks themselves |
-| `claim-check reviews`, `note` | Which AI model families reviewed a change, and which files nobody reviewed: [review notes](docs/review-notes.md) |
-| [GitHub action](docs/get-started.md#6-run-it-on-every-pull-request) | The result on every pull request |
+| `claim-check reviews`, `note` | Seeing who reviewed a change and what is left, and writing a review note |
+| [GitHub action](docs/get-started.md#6-run-it-on-every-pull-request) | Claim checks on every pull request. [For reviews](docs/review-notes.md#on-every-pull-request) |
+| [Guide for AI agents](docs/for-agents.md) | Fit, setup without questions, exit codes and JSON |
 | [Skill for coding assistants](skills/claim-check/SKILL.md) | Letting your AI choose claims and write the adapter |
 
-> Running a claims file runs your code and the code in the packs it uses. Only run files and packs you trust.
+> **There is no sandbox.** Running a claims file runs your code and the code in the packs it uses, with your rights on your
+> computer. Only run files and packs you trust, and use test accounts: [security](SECURITY.md).
 
-## The four ideas
+## The ideas behind the claims
 
 **Every word has a meaning.** "The setting is respected" is not allowed here. It became four intents: each listed value
 gives its listed result, a missing setting gives the default, an unknown value is refused, and switching back works. A
 program rejects sentences with vague or undefined words.
 
 **Checks have to earn their place.** Each one must catch at least three planted bugs and accept at least two different
-pieces of code without a bug. That is 176 planted bugs today, tried again on every change.
+pieces of code without a bug. That is 189 planted bugs today, tried again on every change.
 
-**Checks can't pass by accident.** After a pass, the check runs again on wrong answers made on purpose. If it still passes,
-it isn't connected to your code, and the report says so.
+**A pass is tested too.** After a pass, the check runs again on wrong answers made on purpose. If it still passes, it isn't
+connected to anything, and the report says so. An adapter that calls the wrong code can still pass, so read it.
 
 **Gaps are part of the answer.** Looks, wording and product choices are yours, and are listed as yours. Things a program
 could check, but doesn't yet, are listed as unchecked.
@@ -89,5 +136,6 @@ one folder: a sentence, a check and a few planted bugs. [Ways to help](CONTRIBUT
 [Does it check itself?](docs/self-check.md) · [Roadmap](docs/roadmap.md) · [Who decides](GOVERNANCE.md) ·
 [Maintaining](docs/maintaining.md) · Apache-2.0
 
-Related, and not the same project: [metareflection/claimcheck](https://github.com/metareflection/claimcheck) compares
-Dafny proofs with what people meant.
+**Which claim-check?** This is `yaitsmesj/claim-check`, and its Python package is `claimchecks`. Not the same: the PyPI package
+`claimcheck`, [tonydzi/claim-check](https://github.com/tonydzi/claim-check), which checks numbers in documents, and
+[metareflection/claimcheck](https://github.com/metareflection/claimcheck), which compares Dafny proofs with what people meant.

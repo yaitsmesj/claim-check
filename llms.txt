@@ -1,0 +1,15 @@
+# claim-check
+
+> How sure can you be about AI-built work? Two parts. Claim checks verify AI-generated code against what the user asked for:
+> ready-made checks (sign-in, payments, caches, uploads, failures, settings, lists), run by an ordinary program and not judged
+> by an AI, for code in any language. Multi-model review shows which AI model families and people reviewed a change, and which files
+> nobody saw. Needs Python 3.11.
+
+- [Guide for AI agents](https://raw.githubusercontent.com/yaitsmesj/claim-check/main/docs/for-agents.md): when it fits and
+  when it doesn't, install, setup, exit codes, JSON
+- [Review notes](https://raw.githubusercontent.com/yaitsmesj/claim-check/main/docs/review-notes.md): the one-line format, the
+  gaps it shows, and what it can't tell
+- [All checks](https://raw.githubusercontent.com/yaitsmesj/claim-check/main/docs/map.md): the exact sentence of each one,
+  and the gaps
+- [Adapters](https://raw.githubusercontent.com/yaitsmesj/claim-check/main/docs/adapters.md): connecting code in any language
+- [What we measured](https://raw.githubusercontent.com/yaitsmesj/claim-check/main/docs/evidence.md): including what went badly

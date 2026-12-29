@@ -126,6 +126,15 @@ class Refusals(unittest.TestCase):
             f.write("\n# changed\n")
         self.assertNotEqual(load_pack(folder / "cache").fingerprint, same)
 
+    def test_a_bigger_intent_has_the_defaults_of_its_parts(self):
+        catalog = load_catalog()
+        for intent in catalog.values():
+            for part in [catalog[i] for i in [*intent.includes, intent.whole] if i]:
+                for name, info in intent.args.items():
+                    if name in part.args:
+                        with self.subTest(intent.id, part=part.id, argument=name):
+                            self.assertEqual(info.get("default"), part.args[name].get("default"))
+
 
 if __name__ == "__main__":
     unittest.main()

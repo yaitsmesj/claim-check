@@ -22,3 +22,5 @@ def bugs():
     yield "splits on line breaks", {"write": lambda d: "\n".join(f"{k}={v}" for k, v in d.items()),
                                     "read": lambda s: dict(x.split("=", 1) for x in s.splitlines()),
                                     "inputs": RECORDS}
+    yield "changes the input itself", {"write": lambda d: d.pop("id") and json.dumps(d), "read": json.loads,
+                                       "inputs": [{"id": 1, "name": "ann"}]}

@@ -5,7 +5,9 @@ Keep this file short. If it is wrong, every report is wrong.
 from __future__ import annotations
 
 import math
-from dataclasses import asdict, dataclass, field
+from collections import deque
+from dataclasses import asdict, dataclass, field, is_dataclass
+from dataclasses import fields as fields_of
 
 PASSED = "passed"
 FAILED = "failed"
@@ -48,14 +50,20 @@ def equal(a, b) -> bool:
             return math.isnan(a) and math.isnan(b)
         return a == b and math.copysign(1, a) == math.copysign(1, b)
     if isinstance(a, dict):
-        if len(a) != len(b):
-            return False
-        # Pair keys by type as well as value, because 1 == True in Python.
-        others = {(type(k), k): v for k, v in b.items()}
-        return all((type(k), k) in others and equal(v, others[(type(k), k)]) for k, v in a.items())
-    if isinstance(a, (list, tuple)):
+        return _same_members(a, b) and all(equal(v, b[k]) for k, v in a.items())
+    if isinstance(a, (set, frozenset)):
+        return _same_members(a, b)
+    if isinstance(a, (list, tuple, deque)):
         return len(a) == len(b) and all(equal(x, y) for x, y in zip(a, b))
-    return bool(a == b)
+    if not a == b:
+        return False
+    return not is_dataclass(a) or all(equal(getattr(a, f.name), getattr(b, f.name)) for f in fields_of(a) if f.compare)
+
+
+def _same_members(a, b) -> bool:
+    """The same keys or members, also by type, because 1 == True in Python."""
+    others = {k: k for k in b}
+    return len(a) == len(b) and all(k in others and equal(k, others[k]) for k in a)
 
 
 class Context:
