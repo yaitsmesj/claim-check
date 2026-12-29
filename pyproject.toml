@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "claimchecks"  # PyPI already has a claimcheck, and treats claim-check as the same name
 version = "0.1.0"
-description = "Verify AI-generated code against what you asked for: ready-made checks for small, exact claims, run by ordinary code and not judged by an AI."
+description = "How sure can you be about AI-built work? Verify AI-generated code against what you asked for, and see which AI models reviewed it."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = []
-keywords = ["testing", "verification", "ai-generated-code", "ai-agents", "requirements", "acceptance-testing", "property-based-testing", "code-review"]
+keywords = ["testing", "verification", "ai-generated-code", "ai-agents", "requirements", "acceptance-testing", "property-based-testing", "code-review", "multi-model-review"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
