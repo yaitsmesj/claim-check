@@ -1,7 +1,7 @@
 # Instructions for AI agents
 
-**Using claim-check in another project?** Read [docs/for-agents.md](docs/for-agents.md): when it fits and when it doesn't,
-setup without questions, exit codes, JSON output, and what to tell your user.
+**Using claim-check in another project?** Read [docs/for-agents.md](docs/for-agents.md): claim checks (does it do what was
+asked?), multi-model review (which models looked at it?), when each fits, setup, exit codes, and what to tell your user.
 
 **Working on this repository?**
 

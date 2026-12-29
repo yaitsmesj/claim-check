@@ -1,6 +1,6 @@
 ---
 name: claim-check
-description: Check finished code against what the user asked for, using small exact claims and ordinary programs instead of your own opinion. Use after building or changing something common, such as a login, payments, a cache, uploads, retries, settings, search, sorting, paging or export, or when the user asks "did you really do it?" or "how do I know this works?". Not for looks, wording or static pages, and not a replacement for the project's own tests.
+description: Check finished code against what the user asked for, using small exact claims and ordinary programs instead of your own opinion. Use after building or changing something common, such as a login, payments, a cache, uploads, retries, settings, search, sorting, paging or export, or when the user asks "did you really do it?" or "how do I know this works?". Also shows which AI models and people reviewed a change, and which files nobody reviewed. Not for looks, wording or static pages, and not a replacement for the project's own tests.
 ---
 
 # claim-check
@@ -35,6 +35,15 @@ plainly what is left.
    asked to check. Never change the claim, the inputs or the adapter just to get a pass.
 8. **Report** in this order: what is missing, what failed or could not run, what nobody checked, what the user has to decide,
    what passed.
+
+## Who reviewed it?
+
+When the user asks who or which models looked at a change, or what nobody reviewed, run `claim-check reviews --base origin/main`.
+It reads one-line review notes from the commit messages. It needs no claims file.
+
+After you review a change, offer to add the line that `claim-check note --model <yours> --saw <files you read> --verdict approve`
+prints (or `changes`, `comment`) to the commit message. Only for a review that happened, only under your own model, and say so if
+you also wrote the change. A note is a claim, not proof.
 
 ## Words to use
 

@@ -3,29 +3,58 @@
 [![ci](https://github.com/yaitsmesj/claim-check/actions/workflows/ci.yml/badge.svg)](https://github.com/yaitsmesj/claim-check/actions/workflows/ci.yml)
 [![AI reviews](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fyaitsmesj%2Fclaim-check%2Fbadges%2Freviews.json)](docs/review-notes.md)
 
-**You asked an AI to build something. How do you know it did?**
+**An AI built something for you. How sure can you be about it?**
 
-claim-check splits what you asked for into small claims with an exact meaning, and checks each one with ordinary code, not
-with another AI. What it can't check, it tells you.
+claim-check is a set of tools for that question. It shows what holds, who looked, and what nobody has checked yet.
 
-It is a library of ready-made checks to verify AI-generated code against the request. Logins, payments, caches, uploads,
-error handling, search, paging, settings: [see the map](docs/map.md). It is not for how a page looks.
+![Two parts. Claim checks: does it do what I asked? Multi-model review: who looked at it? Both show what nobody checked or reviewed.](docs/images/two-parts.svg)
 
-**Are you an AI agent?** [The guide for agents](docs/for-agents.md) says when this fits, when it doesn't, and how to set it up.
+| Part | Your question | What it does |
+|---|---|---|
+| **[Claim checks](#claim-checks)** | Does it do what I asked? | Splits the request into small, exact claims and tests each one with ordinary code, not with another AI |
+| **[Multi-model review](#multi-model-review)** | Who looked at it? | Shows which AI model families and people reviewed a change, which files nobody saw, and which risky files need another look |
 
-![A request becomes small claims. An adapter connects them to your code. Checks without AI give one report with three parts: passed or failed, no check yet, and left to you.](docs/images/how-it-works.svg)
+Use one or both. More tools for the same question can join: [roadmap](docs/roadmap.md).
 
-> **Version 0.1, an early experiment.** 48 intents, and no outside reviewers yet. Come and make it something people can
-> lean on: [ways to help, from ten minutes](CONTRIBUTING.md).
+**Are you an AI agent?** [The guide for agents](docs/for-agents.md) says when each part fits, when it doesn't, and how to set it
+up.
 
-## See it work
+> **Version 0.1, an early experiment.** No outside reviewers yet. Come and make it something people can lean on:
+> [ways to help, from ten minutes](CONTRIBUTING.md).
+
+## Claim checks
+
+A library of ready-made checks to verify AI-generated code against the request, for code in any language: logins, payments,
+caches, uploads, error handling, search, paging, settings. [See the map](docs/map.md) of all 48. It is not for how a page
+looks.
 
 This is a small payment service in JavaScript, with a mistake in it that is easy to read past:
 
 ![The report. After a refund of 300 from 500, a refund of 201 was accepted. It also lists two things nobody checked and one for a person to decide.](docs/images/payments-fail.svg)
 
 Two walkthroughs with pictures: **[a refund that pays out too much](docs/walkthrough-payments.md)** and
-**[a whole shop, and 29 ways to break it](docs/walkthrough-shop.md)**.
+**[a whole shop, and 29 ways to break it](docs/walkthrough-shop.md)**. How it fits together: [how it works](docs/how-it-works.md).
+
+## Multi-model review
+
+One AI often reviews what another AI wrote. Two reviews by the same model can share a blind spot, and a file that no reviewer
+opened looks just like one that passed. A one-line *review note* in a commit or a comment records who reviewed what:
+
+```text
+Review-Note: family=openai; model=gpt-6; saw=src/prices.py; verdict=changes
+```
+
+`claim-check reviews` reads the notes and shows the gaps. Your own reviewers write them, AI or human: it works with any model
+and asks no AI itself.
+
+![The report. 2 independent reviewers. The login file is high risk and only one model family saw it. Nobody saw the search file. One reviewer asks for changes.](docs/images/reviews-gaps.svg)
+
+It also works on every pull request, as one comment, and as a badge like the one on this page.
+[The format, the rules and the setup](docs/review-notes.md).
+
+**What it doesn't tell you:** a note is a claim by whoever wrote it, and nobody checks that the review really happened until
+[notes can be signed](https://github.com/yaitsmesj/claim-check/issues/38). Whether two model families really catch more than one is
+[not measured yet](docs/study-review-families.md).
 
 ## Use it
 
@@ -49,20 +78,26 @@ claim-check run claims.toml
 
 The [get started guide](docs/get-started.md) does this step by step in about ten minutes.
 
+To see who reviewed your current branch, no setup is needed:
+
+```bash
+claim-check reviews --base origin/main
+```
+
 | Tool | For |
 |---|---|
 | `claim-check start`, `suggest`, `show`, `list` | Finding checks that fit your request |
 | `claim-check run` | Checking your code |
 | `claim-check compare` | Two people or AIs split the same request: where do they differ? |
 | `claim-check new`, `gate` | Making your own checks, and testing the checks themselves |
-| `claim-check reviews`, `note` | Which AI model families reviewed a change, and which files nobody reviewed: [review notes](docs/review-notes.md) |
-| [GitHub action](docs/get-started.md#6-run-it-on-every-pull-request) | The result on every pull request |
+| `claim-check reviews`, `note` | Seeing who reviewed a change and what is left, and writing a review note |
+| [GitHub action](docs/get-started.md#6-run-it-on-every-pull-request) | Both parts on every pull request |
 | [Guide for AI agents](docs/for-agents.md) | Fit, setup without questions, exit codes and JSON |
 | [Skill for coding assistants](skills/claim-check/SKILL.md) | Letting your AI choose claims and write the adapter |
 
 > Running a claims file runs your code and the code in the packs it uses. Only run files and packs you trust.
 
-## The four ideas
+## The ideas behind the claims
 
 **Every word has a meaning.** "The setting is respected" is not allowed here. It became four intents: each listed value
 gives its listed result, a missing setting gives the default, an unknown value is refused, and switching back works. A

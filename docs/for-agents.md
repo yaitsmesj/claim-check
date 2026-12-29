@@ -3,10 +3,16 @@
 You are working in someone's project and wonder if claim-check helps. This page is meant to be enough: whether it fits, how
 to set it up without questions, how to read the answer, and what to tell your user.
 
+It answers one question, how sure can your user be about AI-built work, with two tools. Use one or both.
+
+| Tool | The question | Fits when |
+|---|---|---|
+| [Claim checks](#does-it-fit) | Does the code do what was asked? | Behaviour that a program can test |
+| [Multi-model review](#multi-model-review) | Which models and people reviewed the change, and what did nobody see? | Changes in git that an AI writes or reviews |
+
 ## Does it fit?
 
-claim-check runs ready-made checks on code. A program gives the verdict, not an AI. It calls the code through a small file
-that you write.
+The claim checks are ready-made. A program gives the verdict, not an AI. It calls the code through a small file that you write.
 
 | Good fit | Not a fit |
 |---|---|
@@ -109,6 +115,25 @@ its packages:
 There is also [an action](get-started.md#6-run-it-on-every-pull-request), which writes the report to the summary of the run. Use
 the same version of it as the one you installed. A failed claim makes the job fail, so tell your user if it is red from the first day.
 
+## Multi-model review
+
+`claim-check reviews --base origin/main` needs no files and no adapter. It reads *review notes*, one line for each review, from
+commit messages, and shows how many independent reviewers looked, which changed files nobody saw, and which risky files (sign-in,
+payments, workflows) had too few. Models of one maker count as one reviewer.
+
+If you reviewed a change, write down what you really did, and put the line in the commit message:
+
+```bash
+claim-check note --model YOUR-MODEL --saw src/login.py,src/prices.py --verdict approve
+```
+
+- Write a note only for a review that happened, with only the files you read, and only under your own model. Never write one
+  for another model or a person.
+- Reading your own work again is not an independent review. If you also wrote the change, say that to your user.
+- No notes means that nothing is known. It doesn't mean that nobody looked.
+- Exit code: 0, or 1 with `--strict` when there is a gap, or 2 when something can't be read. `--format json` is there too.
+- To see it on every pull request, use [the workflow](review-notes.md#on-every-pull-request).
+
 ## Tell the next agent
 
 If your user wants later agents to keep using it, add this to the project's `AGENTS.md` or `CLAUDE.md`:
@@ -120,7 +145,10 @@ If your user wants later agents to keep using it, add this to the project's `AGE
 After changing that code, run `claim-check run claims.toml` (with uv: `uv run claim-check run claims.toml`). 0: all passed. 1: a claim failed. 2: no answer, never a pass.
 Fix the code, not the claim. New promise: add a claim, or list it under `no_check`.
 Report what failed, what nobody checked and what a person has to decide.
+After you review a change, add the line from `claim-check note` to the commit message, with only the files you read.
 ```
+
+Leave out the part that your user doesn't use.
 
 There is also a [skill](../skills/claim-check/SKILL.md). Copy its folder to where the project keeps skills, such as
 `.claude/skills/` or `.agents/skills/`.
@@ -132,4 +160,6 @@ There is also a [skill](../skills/claim-check/SKILL.md). Copy its folder to wher
 - It is version 0.1, with no outside reviewers yet.
 - It misses bugs, and some alarms are false. On 30 random bugs from real Python projects, claims written without seeing the
   bug caught 12. The fixed code was still flagged in 15 of 30. [Everything we measured](evidence.md).
+- The review report repeats what the notes say. Anyone can type a note, and nothing proves that a review happened. Whether more
+  model families catch more bugs is [not measured yet](study-review-families.md).
 - It adds to the project's own tests. It doesn't replace them.

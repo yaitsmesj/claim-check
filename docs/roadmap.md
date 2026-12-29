@@ -1,5 +1,8 @@
 # Roadmap
 
+The question behind everything here: how sure can you be about work that an AI built? Claim checks and multi-model
+review are the first two tools for it.
+
 Order, not dates. Tell us if the order is wrong.
 
 **0.1, now: is the shape right?** Six packs, exact sentences, planted bugs, any language through adapters, and one
