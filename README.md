@@ -8,8 +8,10 @@
 claim-check splits what you asked for into small claims with an exact meaning, and checks each one with ordinary code, not
 with another AI. What it can't check, it tells you.
 
-It is a library, so you don't have to write the checks. Logins, payments, caches, uploads, error handling, search, pages,
-settings: [see the map](docs/map.md).
+It is a library of ready-made checks to verify AI-generated code against the request. Logins, payments, caches, uploads,
+error handling, search, paging, settings: [see the map](docs/map.md). It is not for how a page looks.
+
+**Are you an AI agent?** [The guide for agents](docs/for-agents.md) says when this fits, when it doesn't, and how to set it up.
 
 ![A request becomes small claims. An adapter connects them to your code. Checks without AI give one report with three parts: passed or failed, no check yet, and left to you.](docs/images/how-it-works.svg)
 
@@ -28,14 +30,18 @@ Two walkthroughs with pictures: **[a refund that pays out too much](docs/walkthr
 ## Use it
 
 ```bash
-pip install git+https://github.com/yaitsmesj/claim-check
+pip install https://github.com/yaitsmesj/claim-check/archive/refs/heads/main.zip
 ```
+
+With uv: `uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/heads/main.zip"`. The package is
+called `claimchecks`, the command `claim-check`.
 
 ```bash
-claim-check start cache > claims.toml
+claim-check start cache --adapter python
 ```
 
-Connect it to your code with a small adapter, in any language, and run it:
+This writes `claims.toml` and an adapter, a small file that connects the claims to your code (`python` or `node`, and
+[any other language](docs/adapters.md) by hand). Fill in both, and run it:
 
 ```bash
 claim-check run claims.toml
@@ -51,6 +57,7 @@ The [get started guide](docs/get-started.md) does this step by step in about ten
 | `claim-check new`, `gate` | Making your own checks, and testing the checks themselves |
 | `claim-check reviews`, `note` | Which AI model families reviewed a change, and which files nobody reviewed: [review notes](docs/review-notes.md) |
 | [GitHub action](docs/get-started.md#6-run-it-on-every-pull-request) | The result on every pull request |
+| [Guide for AI agents](docs/for-agents.md) | Fit, setup without questions, exit codes and JSON |
 | [Skill for coding assistants](skills/claim-check/SKILL.md) | Letting your AI choose claims and write the adapter |
 
 > Running a claims file runs your code and the code in the packs it uses. Only run files and packs you trust.

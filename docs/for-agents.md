@@ -1,0 +1,125 @@
+# For AI coding agents
+
+You are working in someone's project and wonder if claim-check helps. This page is meant to be enough: whether it fits, how
+to set it up without questions, how to read the answer, and what to tell your user.
+
+## Does it fit?
+
+claim-check runs ready-made checks on code. A program gives the verdict, not an AI. It calls the code through a small file
+that you write.
+
+| Good fit | Not a fit |
+|---|---|
+| Sign-in, sessions, password reset | How a page looks, layout, wording, a static or marketing site |
+| Payments and refunds, with a pretend provider | Code you can't call from a test |
+| Caches with a lifetime | Whether the request itself was a good idea |
+| File uploads | Speed, load, security audits |
+| Failures and retries of something you depend on | A promise with no matching sentence in `claim-check list` |
+| Settings, filters, sorting, paging through a list, export and import | |
+
+The code can be in any language. The tool needs Python 3.11 or newer and has no other dependencies. For a promise that
+doesn't fit, write an ordinary test. If nothing fits, don't add claim-check.
+
+## Install
+
+Whether to add a tool is your user's decision. If they asked for claim-check, or asked you to choose and add a tool,
+go on. Otherwise ask first.
+
+The package is called `claimchecks` and the command is `claim-check`. It is not on PyPI yet (`claimcheck` there is
+another project). This address works with pip, uv and pipx. `git+https://` works with pip only, because uv can't read this
+kind of git repository.
+
+```bash
+pip install "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/heads/main.zip"
+```
+
+```bash
+uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/heads/main.zip"
+```
+
+`main` moves, and a lock file with its hash then stops working. To keep one version, put a commit in the address:
+`.../archive/COMMIT.zip`, with the full commit from `git ls-remote https://github.com/yaitsmesj/claim-check HEAD`.
+
+## Set up
+
+1. Write down each promise in the request.
+2. Find the checks: `claim-check suggest REQUEST.md` (or the text itself), then `claim-check show <intent>`. Word matching
+   suggests too much. Use an intent only if its sentence is what was asked for.
+3. Write the two files, in the folder where they should stay:
+
+   ```bash
+   claim-check start payments --adapter python
+   ```
+
+   Use a pack (`cache`, `payments`, `failures`, `signin`, `uploads`) or one intent (`core/sorted-by`), and `python` or
+   `node`. For another language, see [adapters](adapters.md).
+4. In `claims.toml`, fill in each `TODO` and delete claims nobody asked for. A promise without a check goes in `no_check`.
+   Looks, wording and product choices go in `left_to_you`.
+5. In the adapter, call the real code. Replace only the outside world: the clock, the payment provider, the mail service.
+   An unfinished adapter can't pass.
+6. Run `claim-check run claims.toml`.
+
+A filled-in adapter: [Python](../examples/python-cache/my_adapter.py), [JavaScript](../examples/node-payments/adapter.js).
+
+## Read the answer
+
+| Exit code | Meaning | What to do |
+|---|---|---|
+| 0 | Every claim passed | Report it, with what was not checked |
+| 1 | A claim failed | Decide whether the code or the adapter is wrong, and say which. Never change a claim just to get a pass |
+| 2 | Something has no answer | An adapter that doesn't work, a time limit, a mistake in the claims file or in an option. Never a pass |
+
+For a script, use `claim-check run claims.toml --format json`:
+
+```json
+{
+  "request": "Charge a card, refund up to what was paid",
+  "claims": [
+    {
+      "intent": "payments/refund-within-charge",
+      "about": "Refunds never exceed what was paid",
+      "sentence": "the exact sentence that was checked",
+      "verdict": "failed",
+      "detail": "after a refund of 300 from 500, a refund of 201 was accepted",
+      "cases": 4,
+      "parts": []
+    }
+  ],
+  "no_check": ["Two charges at the same moment."],
+  "left_to_you": ["Who may refund, and until when."]
+}
+```
+
+A `verdict` is `passed`, `failed` or `could not run`. Claims also have `pack`, `version`, `status` and `touched` (what was
+called). When the claims file itself can't be read, the code is 2, standard output is empty and the reason is on standard
+error.
+
+## On every pull request
+
+Commit the claims file and the adapter, then use [this workflow](get-started.md#6-run-it-on-every-pull-request), or run the
+same command in the CI you have. A failed claim makes the job fail, so tell your user if it is red from the first day.
+
+## Tell the next agent
+
+If your user wants later agents to keep using it, add this to the project's `AGENTS.md` or `CLAUDE.md`:
+
+```markdown
+## Checking behaviour
+
+`claims.toml` lists what was promised, and `my_adapter.py` connects it to the code.
+After changing that code, run `claim-check run claims.toml`. 0: all passed. 1: a claim failed. 2: no answer, never a pass.
+Fix the code, not the claim. New promise: add a claim, or list it under `no_check`.
+Report what failed, what nobody checked and what a person has to decide.
+```
+
+There is also a [skill](../skills/claim-check/SKILL.md). Copy its folder to where the project keeps skills, such as
+`.claude/skills/` or `.agents/skills/`.
+
+## What to tell your user
+
+- A pass means "tested on these inputs". It is not proof, and it doesn't cover `no_check`.
+- You chose the claims and wrote the adapter, so they should read both. They are short.
+- It is version 0.1, with no outside reviewers yet.
+- It misses bugs, and some alarms are false. On 30 random bugs from real Python projects, claims written without seeing the
+  bug caught 12. The fixed code was still flagged in 15 of 30. [Everything we measured](evidence.md).
+- It adds to the project's own tests. It doesn't replace them.

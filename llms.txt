@@ -1,0 +1,11 @@
+# claim-check
+
+> Verifies AI-generated code against what the user asked for. Ready-made checks (sign-in, payments, caches, uploads,
+> failures, settings, lists), run by an ordinary program and not judged by an AI. For code in any language. Needs Python 3.11.
+
+- [Guide for AI agents](https://raw.githubusercontent.com/yaitsmesj/claim-check/main/docs/for-agents.md): when it fits and
+  when it doesn't, install, setup, exit codes, JSON
+- [All checks](https://raw.githubusercontent.com/yaitsmesj/claim-check/main/docs/map.md): the exact sentence of each one,
+  and the gaps
+- [Adapters](https://raw.githubusercontent.com/yaitsmesj/claim-check/main/docs/adapters.md): connecting code in any language
+- [What we measured](https://raw.githubusercontent.com/yaitsmesj/claim-check/main/docs/evidence.md): including what went badly

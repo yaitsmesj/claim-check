@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -206,6 +207,23 @@ class Commands(Files):
                     self.assertNotIn("the check itself broke", out)
                     file.unlink()
                     (self.folder / name).unlink()
+
+    def test_the_guide_for_agents_is_true(self):
+        page = (ROOT / "docs/for-agents.md").read_text("utf-8")
+        shown = json.loads(re.search(r"```json\n(.*?)```", page, re.S)[1])
+        _, out, _ = call("run", ROOT / "examples/python-cache/claims.toml", "--format", "json")
+        real = json.loads(out)
+        self.assertEqual(set(shown), set(real))
+        row = real["claims"][0]
+        self.assertLessEqual(set(shown["claims"][0]), set(row))
+        for name in set(row) - set(shown["claims"][0]):
+            self.assertIn(f"`{name}`", page)
+        for name in re.findall(r"`([a-z]+/[a-z-]+)`", page):
+            self.assertEqual(call("show", name)[0], 0, name)
+        for line in re.findall(r"^ *(claim-check start .*)$", page, re.M):
+            os.chdir(self.folder)
+            self.addCleanup(os.chdir, ROOT)
+            self.assertEqual(call(*line.split()[1:])[0], 0, line)
 
     def test_start_never_replaces_a_file(self):
         (self.folder / "my_adapter.py").write_text("mine")
