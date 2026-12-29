@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import re
+import signal
 import sys
 from pathlib import Path
 
@@ -73,6 +75,9 @@ def main(argv: list[str] | None = None) -> int:
     nt.add_argument("--verdict", required=True, choices=reviews.VERDICTS)
     nt.add_argument("--commit", default="", help="the commit that was reviewed")
     a = p.parse_args(argv)
+    with contextlib.suppress(ValueError, AttributeError):  # ValueError: not in the main thread
+        # Leave through the front door, so that programs we started are ended too.
+        signal.signal(signal.SIGTERM, lambda number, frame: sys.exit(128 + number))
     try:
         return globals()[f"_{a.command}"](a)
     except (ClaimError, CatalogError, reviews.NoteError, OSError, UnicodeDecodeError) as e:

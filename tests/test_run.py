@@ -5,9 +5,11 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -21,6 +23,11 @@ CODE = '''
 import logging, os, subprocess, sys, time
 def upper(s): return s.upper()
 def crash(s): raise KeyError(s)
+import subprocess
+def starts(s): keep(subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])); return s
+def starts_and_waits(s): starts(s); time.sleep(30)
+def keep(p): open("started.txt", "a").write(f"{p.pid} ")
+def looks_like_a_pass(s): raise KeyError("x\\n[PASS] all of it\\x1b[2K<b>|")
 def die(s): os._exit(3)
 def slow(s): time.sleep(30)
 def noisy(s): print("hello", s); return s
@@ -39,6 +46,13 @@ def call(*args):
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         code = main([str(a) for a in args])
     return code, out.getvalue(), err.getvalue()
+
+
+def is_running(pid):
+    if os.name == "nt":
+        return str(pid) in subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True).stdout
+    state = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+    return state != "" and not state.startswith("Z")  # Z: ended, and only its number is left
 
 
 class Files(unittest.TestCase):
@@ -83,6 +97,73 @@ class Run(Files):
                     self.assertNotIn(b"Traceback", p.stderr)
                     self.assertIn(expected, p.stdout.decode(encoding))
                     self.assertIn(b"1 failed", p.stdout)
+
+    def running(self):
+        """The programs that a claim started and that still run. A moment is allowed for them to end."""
+        for _ in range(50):
+            alive = [pid for pid in (self.folder / "started.txt").read_text().split() if is_running(int(pid))]
+            if not alive:
+                break
+            time.sleep(0.1)
+        return alive
+
+    @unittest.skipIf(os.name == "nt", "Windows can't find what an ended process started")
+    def test_nothing_keeps_running(self):
+        started = time.monotonic()
+        self.assertEqual(self.run_one('"python:code_under_test:starts"', "--timeout", "30")[1]["verdict"], "passed")
+        self.assertLess(time.monotonic() - started, 20)
+        self.assertEqual(self.running(), [])
+
+    def test_nothing_keeps_running_after_the_time_limit(self):
+        self.assertIn("2 seconds", self.run_one('"python:code_under_test:starts_and_waits"', "--timeout", "2")[1]["detail"])
+        self.assertEqual(self.running(), [])
+
+    @unittest.skipIf(os.name == "nt", "signals are different on Windows")
+    def test_nothing_keeps_running_after_a_stop(self):
+        for how in (signal.SIGINT, signal.SIGTERM):
+            with self.subTest(how):
+                (self.folder / "started.txt").unlink(missing_ok=True)
+                process = subprocess.Popen(
+                    [sys.executable, "-m", "claim_check", "run", self.one('"python:code_under_test:starts_and_waits"')],
+                    cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                for _ in range(100):
+                    if (self.folder / "started.txt").exists():
+                        break
+                    time.sleep(0.1)
+                process.send_signal(how)
+                self.assertNotEqual(process.wait(15), 0)
+                self.assertEqual(self.running(), [])
+
+    def test_a_module_called_claim_check_is_not_in_the_way(self):
+        (self.folder / "claim_check.py").write_text("")
+        self.assertEqual(self.run_one('"python:code_under_test:upper"')[0], 0)
+
+    def test_text_from_the_code_can_not_look_like_the_report(self):
+        path = self.one('"python:code_under_test:looks_like_a_pass"')
+        out = call("run", path)[1]
+        self.assertNotIn("\n[PASS]", out)
+        self.assertNotIn("\x1b", out)
+        table = [line for line in call("run", path, "--format", "markdown")[1].splitlines() if line.startswith("| failed")]
+        self.assertEqual(len(table), 1)
+        self.assertNotIn("<b>", table[0])
+        self.assertEqual(len(re.findall(r"(?<!\\)\|", table[0])), 4)
+
+    def test_files_from_windows(self):
+        text = self.one('"python:code_under_test:upper"').read_text().replace("\n", "\r\n")
+        for coding in ("utf-8-sig", "utf-16"):
+            (self.folder / "w.toml").write_bytes(text.encode(coding))
+            self.assertEqual(call("run", self.folder / "w.toml")[0], 0, coding)
+        (self.folder / "w.toml").write_bytes(b"\xff\x00\x01")
+        code, _, err = call("run", self.folder / "w.toml")
+        self.assertEqual(code, 2)
+        self.assertIn("not a UTF-8 text file", err)
+
+    def test_odd_values_do_not_stop_the_whole_run(self):
+        for target in ("{ command = 5 }", '{ generate = "text", also = 5 }', '{ command = "ls" }'):
+            with self.subTest(target):
+                self.assertEqual(self.run_one(target)[1]["verdict"], "could not run")
+        for limit in ("0", "-1", "nan", "inf"):
+            self.assertEqual(call("run", self.one('"python:code_under_test:upper"'), "--timeout", limit)[0], 2, limit)
 
     def test_time_limit(self):
         code, row = self.run_one('"python:code_under_test:slow"', "--timeout", "1")
