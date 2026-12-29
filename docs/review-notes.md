@@ -40,7 +40,7 @@ Rules:
 
 **In a commit message, as a trailer.** These survive a squash merge, because GitHub puts the messages of all commits in
 the squashed one. A note in a commit covers the change up to that commit. Files that change after it are listed as
-*changed after the review*. After a squash merge, every note in it belongs to the one squashed commit, so on `main` it
+*changed after the review*, and are a gap when that leaves them short of reviewers. After a squash merge, every note in it belongs to the one squashed commit, so on `main` it
 looks as fresh as the merge.
 
 Whoever writes a commit writes its notes. In a pull request from a fork, that is a stranger, so use `--no-trailers`
