@@ -1,0 +1,17 @@
+{
+  "name": "claim-check",
+  "version": "0.1.0",
+  "description": "Check finished code against what the user asked for, with ready-made checks run by an ordinary program and not judged by an AI.",
+  "author": {
+    "name": "claim-check contributors"
+  },
+  "homepage": "https://github.com/yaitsmesj/claim-check",
+  "repository": "https://github.com/yaitsmesj/claim-check",
+  "license": "Apache-2.0",
+  "keywords": [
+    "testing",
+    "verification",
+    "ai-generated-code",
+    "code-review"
+  ]
+}

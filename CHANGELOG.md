@@ -8,6 +8,7 @@
 - The action can show reviews on every pull request (`reviews: "true"`), in the summary and in one comment.
   `claim-check reviews --each` gives one row per change on a branch, and a badge. This repository uses both on itself.
 - New intent `signin/taken-name-kept`: signing up with a name that is taken doesn't give away the account. The shop uses it.
+- The skill can be added to Claude Code as a plugin: `/plugin install claim-check --marketplace yaitsmesj/claim-check`.
 
 ## 0.1.0
 

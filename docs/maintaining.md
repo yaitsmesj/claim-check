@@ -33,7 +33,7 @@ An AI assistant (Claude) works on this repository once a day, started by the own
 
 ## Release
 
-1. Change the version in `pyproject.toml` and `claim_check/__init__.py`, and add a part to `CHANGELOG.md`. Merge it.
+1. Change the version in `pyproject.toml`, `claim_check/__init__.py` and `.claude-plugin/plugin.json`, and add a part to `CHANGELOG.md`. Merge it.
 2. Push a tag with the same number, such as `v0.2.0`. A workflow tests the package and makes the release.
 
 To also publish on PyPI, once: on pypi.org add a "pending publisher" for the project `claimchecks`, this repository, the

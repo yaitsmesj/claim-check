@@ -14,6 +14,8 @@ jobs:
         with: { python-version: "3.13" }
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
+      - name: Full addresses in the README, because PyPI shows it on its own
+        run: python tools/readme_for_pypi.py "$GITHUB_REF_NAME" > README.pypi && mv README.pypi README.md
       - run: pip install build && python -m build
       - name: Test the package that people will install
         run: |
