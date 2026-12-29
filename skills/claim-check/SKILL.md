@@ -18,6 +18,8 @@ plainly what is left.
    needs Python 3.11 or newer and no other packages. The package is called `claimchecks`:
    - pip: `pip install "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/heads/main.zip"`
    - uv: `uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/heads/main.zip"`
+   - For a check that should leave the project's own files alone: `uvx --from` or a virtual environment of its own, and that
+     address without `claimchecks @`.
 4. **Match them.** Use `claim-check list`, `claim-check suggest "<request or file>"` and `claim-check show <intent>`. Read the
    exact sentence. Use an intent only if its sentence is what the user meant. If none is, stop here, say so, and write
    ordinary tests.

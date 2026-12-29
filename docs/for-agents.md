@@ -37,7 +37,8 @@ pip install "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs
 uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/heads/main.zip"
 ```
 
-In a uv project, write `uv run claim-check` wherever this page says `claim-check`.
+In a uv project, write `uv run claim-check` wherever this page says `claim-check`. To check once and leave the project's own
+files alone, use a virtual environment of its own instead.
 
 `main` moves. A lock file with its hash then stops working, and pip may reuse an older copy (`--no-cache-dir` gets the newest).
 To keep one version, put a commit in the address: `.../archive/COMMIT.zip`, with the full commit from `git ls-remote https://github.com/yaitsmesj/claim-check HEAD`.
