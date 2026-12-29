@@ -30,6 +30,27 @@ jobs:
       - name: claim-check checks itself
         run: claim-check run self/claims.toml
 
+  # Like macOS, this does not block merges yet: nobody works on Windows here, so a failure is news first.
+  test-windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env: { PYTHONUTF8: "0" }  # the letters that a Windows terminal has by default
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - run: pip install . ./examples/own-pack
+      - name: Plain tests
+        run: python -m unittest discover -s tests
+      - name: Every check catches its planted bugs
+        if: ${{ !cancelled() }}
+        run: claim-check gate
+      - name: claim-check checks itself
+        if: ${{ !cancelled() }}
+        run: claim-check run self/claims.toml
+
   # macOS runners are sometimes not given out for hours, so this job runs but does not block merges.
   test-macos:
     runs-on: macos-latest

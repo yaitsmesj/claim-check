@@ -1,15 +1,19 @@
 """Runs claims. Each one runs in its own process with a time limit."""
 from __future__ import annotations
 
+import codecs
 import json
+import math
 import os
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 from claim_check.catalog import Catalog, Intent, load_catalog, load_check
-from claim_check.claims import Claim, ClaimFile, packs_named, parse
+from claim_check.claims import Claim, ClaimError, ClaimFile, packs_named, parse
 from claim_check.core import COULD_NOT_RUN, FAILED, PASSED, CouldNotRun, Result, combine, judge
 from claim_check.inputs import BadInputs, make_inputs
 from claim_check.targets import BadTarget, Sabotaged, make_target
@@ -79,15 +83,27 @@ def run_intent(intent: Intent, args: dict, catalog: dict[str, Intent]) -> tuple[
     return Result(combine(results), first, sum(r.cases for r in results), touched), parts
 
 
+def read_text(path: Path) -> str:
+    """UTF-8, or what Windows programs write: with a mark at the start, or as UTF-16."""
+    data = Path(path).read_bytes()
+    coding = "utf-16" if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)) else "utf-8-sig"
+    try:
+        return data.decode(coding).replace("\r\n", "\n")
+    except UnicodeDecodeError as e:
+        raise ClaimError(f"{path} is not a UTF-8 text file") from e
+
+
 def open_claims(path: Path, targets_needed: bool = True) -> tuple[ClaimFile, Catalog]:
     """Read a claims file together with the packs it names."""
-    text = Path(path).read_text("utf-8")
+    text = read_text(path)
     catalog = load_catalog(tuple(Path(path).resolve().parent / p for p in packs_named(text)))
     return parse(text, catalog, targets_needed), catalog
 
 
 def run_file(path: Path, timeout: float = 60) -> dict:
     """Run every claim in a file and return the report as plain data."""
+    if not 0 < timeout < math.inf:
+        raise ClaimError(f"the time limit must be a number of seconds above 0, not {timeout:g}")
     path = Path(path).resolve()
     file, catalog = open_claims(path)
     rows = []
@@ -108,35 +124,64 @@ def describe(intent: Intent, claim: Claim) -> str:
 
 
 def _say(value) -> str:
-    if isinstance(value, dict) and "command" in value:
+    if isinstance(value, dict) and isinstance(value.get("command"), list):
         return "`" + " ".join(map(str, value["command"])) + "`"
     if isinstance(value, dict) and set(value) == {"start"}:
         value = value["start"]
     if isinstance(value, dict) and "session" in value:
         return f"`{value.get('call')}`"
     if isinstance(value, dict) and "generate" in value:
-        extra = f" plus {len(value['also'])} listed" if value.get("also") else ""
+        extra = f" plus {len(value['also'])} listed" if isinstance(value.get("also"), list) and value["also"] else ""
         return f"{value.get('count', 200)} generated {value['generate']} inputs{extra}"
     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, default=str)
     if isinstance(value, str) and value.startswith("python:"):
         text = value[len("python:"):]
+    text = text.replace("`", "'")  # the marks around it are the only ones
     return "`" + (text if len(text) < 90 else text[:87] + "...") + "`"
 
 
+def _stop_all(process: subprocess.Popen) -> None:
+    """End the process and everything it started, so nothing keeps running, or keeps a port, after a claim."""
+    if os.name == "nt":  # finds what was started only while the process itself still runs
+        if process.poll() is None:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True)
+    else:
+        for way in (signal.SIGTERM, signal.SIGKILL):
+            until = time.monotonic() + 1
+            try:
+                os.killpg(process.pid, way)
+                while way == signal.SIGTERM and time.monotonic() < until:
+                    process.poll()
+                    os.killpg(process.pid, 0)
+                    time.sleep(0.02)
+            except (ProcessLookupError, PermissionError):  # nothing is left
+                break
+    process.kill()
+    process.wait()
+
+
 def _in_own_process(path: Path, number: int, timeout: float) -> dict:
-    with tempfile.TemporaryDirectory() as folder:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         out = Path(folder) / "result.json"
         env = {"PYTHONDONTWRITEBYTECODE": "1", **os.environ}  # leave no extra files in the project
         env["PYTHONPATH"] = os.pathsep.join(
             [str(Path(__file__).parent.parent), str(path.parent), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
-        command = [sys.executable, "-m", "claim_check.worker", str(path), str(number), str(out)]
-        try:
-            done = subprocess.run(command, cwd=path.parent, env=env, capture_output=True, timeout=timeout)
-        except subprocess.TimeoutExpired:
-            return {**Result(COULD_NOT_RUN, f"no answer after {timeout:g} seconds").to_dict(), "parts": []}
-        if not out.exists():
-            printed = out.with_name(PRINTED)  # by a call that never came back
-            said = printed.read_bytes().strip() if printed.exists() else b""
-            last = (said or done.stderr).decode("utf-8", "replace").strip().splitlines()[-1:] or ["no message"]
-            return {**Result(COULD_NOT_RUN, f"the process ended early: {last[0]}").to_dict(), "parts": []}
-        return json.loads(out.read_text("utf-8"))
+        command = [sys.executable, "-P", "-m", "claim_check.worker", str(path), str(number), str(out)]
+        # Output goes to a file: a pipe stays open as long as any program that the claim started, and we would wait for it.
+        with open(Path(folder) / "errors.txt", "w+b") as errors:
+            process = subprocess.Popen(command, cwd=path.parent, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                       stderr=errors, start_new_session=os.name != "nt")
+            try:
+                process.wait(timeout)
+            except subprocess.TimeoutExpired:
+                return {**Result(COULD_NOT_RUN, f"no answer after {timeout:g} seconds").to_dict(), "parts": []}
+            finally:  # also after Ctrl-C
+                _stop_all(process)
+            try:
+                return json.loads(out.read_text("utf-8"))
+            except (OSError, ValueError):
+                errors.seek(0)
+                printed = out.with_name(PRINTED)  # by a call that never came back
+                said = printed.read_bytes().strip() if printed.exists() else b""
+                last = (said or errors.read()).decode("utf-8", "replace").strip().splitlines()[-1:] or ["no message"]
+                return {**Result(COULD_NOT_RUN, f"the process ended early: {last[0]}").to_dict(), "parts": []}
