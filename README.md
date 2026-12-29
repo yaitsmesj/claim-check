@@ -99,7 +99,8 @@ claim-check reviews --base origin/main
 | [Guide for AI agents](docs/for-agents.md) | Fit, setup without questions, exit codes and JSON |
 | [Skill for coding assistants](skills/claim-check/SKILL.md) | Letting your AI choose claims and write the adapter |
 
-> Running a claims file runs your code and the code in the packs it uses. Only run files and packs you trust.
+> **There is no sandbox.** Running a claims file runs your code and the code in the packs it uses, with your rights on your
+> computer. Only run files and packs you trust, and use test accounts: [security](SECURITY.md).
 
 ## The ideas behind the claims
 
