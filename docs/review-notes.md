@@ -1,7 +1,7 @@
 # Review notes: who looked at a change, and what they saw
 
-More and more changes are reviewed by an AI before a person sees them. Two reviews by one model, or by two versions of
-it, tend to miss the same things. A *review note* says which model family reviewed a change, which files it saw and
+More and more changes are reviewed by an AI before a person sees them, and later nobody can tell which one, or what it
+read. A *review note* says which model family reviewed a change, which files it saw and
 what it said. `claim-check reviews` reads the notes and shows the gaps.
 
 ```
@@ -25,7 +25,7 @@ One line. It starts with `Review-Note:` (any capital letters), then `field=value
 | `reviewer` | for `human` | The person, or the bot that ran the review, in small letters. Each person counts as their own reviewer. |
 | `saw` | yes | `all`, or the files with `,` between them. Patterns work: `src/`, `**/*.py`. A file can't be called `all`. |
 | `verdict` | yes | `approve`, `changes` (asks for changes) or `comment`. |
-| `checked` | for the [breadth score](#how-broad-was-the-review) | What the reviewer tried or found, in a few words, with the name of a changed file, such as `cache.py`. No `;`. |
+| `checked` | for the [breadth score](#how-broad-was-the-review) | What the reviewer tried or found, in a few words, with the name of a changed file that wants a review, such as `cache.py`. No `;`. |
 | `commit` | in comments | The commit the review looked at, 7 to 64 letters `0-9a-f`. In a commit message, without `commit=`, it is that commit. |
 
 Rules:
@@ -127,13 +127,13 @@ it most**, and how to add a review. What doesn't raise it:
 - people who read a change that they wrote without an AI.
 
 Who wrote a change comes from the authors of its commits, from `Co-authored-by`, and from `--author` (a maker, or a GitHub name). An AI
-tool that doesn't sign its commits can't be seen, and the report says so. Name co-authors whose address isn't a GitHub one with
-`--author`, or they look like people from outside.
+tool that doesn't sign its commits can't be seen, and the report says so. Name authors and co-authors whose address isn't a GitHub
+one with `--author`, or they look like people from outside. The action asks GitHub for the authors. Code that was added inside a
+merge commit has no author here.
 
-**More breadth means more eyes, not a right change.** Studies of AI reviewers disagree. In
-[one](https://arxiv.org/abs/2610.01471), a second maker's model found errors that a second run of the first one missed. In
-[another](https://arxiv.org/abs/2611.33639), no other maker's model was clearly better. We
-[plan to measure it](study-review-families.md). And anyone can still type a note for a review that never happened.
+**More breadth means more eyes, not a right change.** On 50 real pull requests, a second AI reviewer helped, but one from another
+maker added about as much as one from the same maker ([what we measured](evidence.md)). So the number says how widely a change was
+read, and nothing about how many bugs are left. And anyone can still type a note for a review that never happened.
 
 ### Your own risk rules
 

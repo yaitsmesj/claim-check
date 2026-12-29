@@ -39,7 +39,7 @@ An AI assistant (Claude) works on this repository once a day, started by the own
 - Every issue says [who it suits](pick-an-issue.md). Someone who reports a problem doesn't have to know that: a maintainer adds
   the list and the `suits:` label, before the label `ready` at the latest.
 - Label an issue `looks done` when its "Done when" seems to be met, and close it after a look. Agents skip these.
-- To see issues without the list, or with a mistake in it: `claim-check issues issues.json --all`.
+- `claim-check issues issues.json --all` shows every issue. Look for `has no list` and `PROBLEM`.
 
 ## Release
 

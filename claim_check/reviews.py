@@ -342,8 +342,9 @@ def score(changes: list[Change], found: list[Found], rules: tuple[tuple[Rule, ..
     for who, f in last.items():
         if f.note.verdict == "changes":
             s.gaps.append(f"{who} asked for changes ({f.source}) and has not approved since.")
-    approved = {f.note.who for f in counted if f.note.verdict == "approve"}
-    for f in {f.note.who: f for f in rewritten if f.note.who not in approved}.values():
+    # An approval from before the request doesn't answer it.
+    for f in {f.note.who: f for f in rewritten if not any(a.note.who == f.note.who and a.note.verdict == "approve" and
+                                                         not (a.at and a.at < f.at) for a in counted)}.values():
         s.gaps.append(f"{f.note.who} asked for changes ({f.source}, on an older version) and has not approved since.")
     stale_gaps, wanted = [], 0
     for c in sorted(changes, key=lambda c: c.path):

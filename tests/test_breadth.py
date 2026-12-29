@@ -4,11 +4,13 @@ import io
 import json
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
 from claim_check import breadth, reviews
 from claim_check.cli import main
+from claim_check.issues import read_advice
 from claim_check.reviews import Change, Found, History, parse_note, score
 
 CLAUDE = "Co-Authored-By: Claude Sonnet <noreply@anthropic.com>"
@@ -163,6 +165,22 @@ class Gaming(unittest.TestCase):
         self.assertEqual(points(ai("openai"), (text, "owner")), 3)               # typed by somebody else
         self.assertEqual(points(ai("openai"), (text, "Ann")), 5)
 
+    def test_an_author_with_the_name_of_a_model(self):
+        for name in ("nova", "devin", "ann"):
+            b = points(person(name), authors=(breadth.author(name),), whole=True)
+            self.assertFalse(b["questions"][1]["yes"], name)
+
+    def test_long_text_ends_soon(self):
+        """These took minutes with a pattern that tries every split of the spaces."""
+        started = time.monotonic()
+        breadth.authors_in("Co-authored-by:" + " " * 200_000 + "\n")
+        self.assertIsNone(read_advice("### Who this suits" + " " * 60_000 + "x"))
+        self.assertLess(time.monotonic() - started, 5)
+
+    def test_a_long_request_in_an_issue_is_cut(self):
+        body = "### Who this suits\n- **Review by:** person: " + "x" * 60_000
+        self.assertLess(len(breadth.issue_advice([{"number": 7, "body": body}])[7][0]), 300)
+
     def test_the_author_does_not_review_alone(self):
         self.assertEqual(points(person("owner"), authors=("owner",)), 0)
         self.assertEqual(points(ai("openai"), person("owner"), authors=("owner",)), 3)
@@ -186,6 +204,9 @@ class Authors(unittest.TestCase):
                              ("Co-authored-by: Codex <1+codex@users.noreply.github.com>", {"openai"}),
                              ("Co-authored-by: Claude <81847+claude@users.noreply.github.com>", {"anthropic"}),
                              ("Co-authored-by: Cursor <cursoragent@cursor.com>", {breadth.UNKNOWN_AI}),
+                             ("Co-authored-by: Jane Roe <jane@openai.com>", set()),
+                             ("Co-authored-by: x <![good](https://e.example/p.png)@users.noreply.github.com>", set()),
+                             ("Co-authored-by: x <a\rb@users.noreply.github.com>", set()),
                              ("Thanks to Claude <noreply@anthropic.com>", set())):
             self.assertEqual(breadth.authors_in("Fix\n\n" + text), wanted, text)
 
@@ -266,6 +287,24 @@ class Github(unittest.TestCase):
         self.assertEqual(len(gaps(gone, "family=human; reviewer=ann; saw=all; verdict=comment; commit=bbbbbbb2")), 1)
         self.assertEqual(gaps(gone, "family=human; reviewer=ann; saw=all; verdict=approve; commit=bbbbbbb2"), [])
 
+    def test_an_approval_before_a_request_for_changes_does_not_answer_it(self):
+        def at(hour, verdict, commit):
+            return self.entry(state=verdict, commit_id=commit, submitted_at=f"2026-12-29T{hour}:00:00Z")
+        asked = at(12, "CHANGES_REQUESTED", "ccccccc3")
+        for other, open_ in ((at(10, "APPROVED", "aaaaaaa1"), True), (at(13, "APPROVED", "aaaaaaa1"), False)):
+            gaps = score([Change("cache.py")], self.read(other, asked), history=Two()).gaps
+            self.assertEqual(any("asked for changes" in g for g in gaps), open_, gaps)
+
+    def test_a_note_about_an_unknown_commit_is_not_offered(self):
+        for commit, offered in (("b" * 7 + "2", True), ("ccccccc3", False)):
+            b = breadth.measure(score([Change("cache.py")], []), self.read(self.entry(author_association="NONE", commit_id=commit)), Two())
+            self.assertEqual("Review-Accept: Ann" in " ".join(b["hints"]), offered)
+
+    def test_a_note_that_cannot_be_written_again(self):
+        found = [Found(parse_note(f"family=openai; {n}; verdict=approve"), "comment by x", account="x") for n in
+                 ("saw=././a.py", "model=@claude-x; saw=all")]
+        breadth.keep_lines(None, found, History())  # it may leave them out, and does not stop
+
     def test_a_maintainer_accepts(self):
         def say(body, who="OWNER", at="2026-12-29T11:00:00Z"):
             return {"body": body, "author_association": who, "created_at": at}
@@ -326,6 +365,16 @@ class Command(unittest.TestCase):
         self.assertIn(f"commit={self.head[:12]}; checked=", page)
         kept = page.split("end of the merge message:")[1].split("```")[1].strip()
         self.assertEqual(kept, f"Review-Note: {ai('openai')}")
+
+    def test_a_note_about_a_lost_commit_does_not_stop_the_report(self):
+        """After a forced push, and for whatever a stranger writes."""
+        comments = self.root / "c.json"
+        for who in ("NONE", "OWNER"):
+            comments.write_text(json.dumps([{"body": f"Review-Note: {ai('openai')}; commit=abcdef1", "user": {"login": "x", "type": "User"},
+                                             "author_association": who, "created_at": "2026-12-29T10:00:00Z"}]))
+            code, page = self.run_it("--comments", comments, "--format", "markdown")
+            self.assertEqual(code, 0)
+            self.assertTrue(page.startswith(reviews.MARKER))
 
     def test_writing_a_note(self):
         out = io.StringIO()

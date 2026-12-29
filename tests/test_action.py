@@ -65,7 +65,7 @@ class Action(unittest.TestCase):
         calls = re.findall(r"\bpython (?=-)(.*)", "\n".join(STEPS))
         self.assertGreaterEqual(len(calls), 3)
         for call in calls:
-            self.assertTrue(call.startswith("-P "), call)
+            self.assertTrue(call.startswith(("-P ", "-I ")), call)
 
     def test_the_token_and_the_code_of_the_project_stay_apart(self):
         self.assertIn("GH_TOKEN", TEXT)
@@ -121,8 +121,11 @@ class Action(unittest.TestCase):
         self.git("init", "-q", "-b", "main")
         base = self.commit("start", b_dot_py="x\n")
         head = self.commit("change", a_dot_py="x\n")
-        (self.temp / "bin" / "gh").write_text("#!/bin/sh\nexit 1\n")
-        self.reviews(base, head)
+        (self.temp / "bin" / "gh").write_text("#!/bin/sh\necho '{\"message\": \"rate limit\"}'\nexit 1\n")
+        (self.root / "json.py").write_text("print('hacked')\n")
+        self.reviews(base, head, PYTHONPATH=str(self.root))
+        self.assertNotIn("limit", (self.temp / "summary.md").read_text())
+        self.assertNotIn("hacked", (self.temp / "summary.md").read_text())
         self.assertIn("**Could not read:** comments, reviews, authors, so", (self.temp / "summary.md").read_text())
 
     def test_run_keeps_the_exit_code(self):

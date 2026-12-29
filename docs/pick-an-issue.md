@@ -77,7 +77,7 @@ There is [a form for it](../.github/ISSUE_TEMPLATE/work.yml). Keep the issue sho
 - Of 3,180 pull requests by one AI agent, more were merged when the issue had a clear scope (+16 points) and everything
   needed was in it (+17). A long text was linked to fewer merges ([study](https://arxiv.org/abs/2512.21426)).
 - Two strong models solved 8% of the tasks of SWE-bench Pro from the description alone, and 23% and 26% when it also said
-  exactly what was required. Small models fall behind most on changes to more than 3 files ([study](https://arxiv.org/abs/2509.16941)).
+  exactly what was required, partly because the tests expect exact names. Small models fall behind most on changes to more than 3 files ([study](https://arxiv.org/abs/2509.16941)).
 - Sending each task to a "fitting" model lost more tasks than always using the best one ([study](https://arxiv.org/abs/2612.09311)).
   So the level says what is enough, not what is best.
 

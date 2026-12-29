@@ -110,6 +110,11 @@ class Choosing(unittest.TestCase):
         row = issues.choose([issue(1, labels=[{"name": "suits: person"}])])[0]
         self.assertEqual(row["problems"], ["the label says person, the list says mid model"])
 
+    def test_a_label_without_a_list(self):
+        only_label = {"number": 5, "title": "t", "body": "Text", "labels": [{"name": "suits: person"}]}
+        self.assertEqual(issues.choose([only_label], suits="small model"), [])
+        self.assertIn("has no list", issues.as_text(issues.choose([only_label])))
+
     def test_odd_data_does_not_crash(self):
         for body in (3, [], {}, None, True):
             for labels in (3, "x", None, [3, {}, {"name": None}]):

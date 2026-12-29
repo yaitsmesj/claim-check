@@ -286,16 +286,11 @@ def _note(a) -> int:
 
 
 def _issues(a) -> int:
-    try:
-        data = json.loads(a.file.read_text(encoding="utf-8"))
-    except (ValueError, RecursionError) as e:
-        raise issues.IssueError(f"{a.file}: not JSON: {e}") from None
+    data = _json(a.file)
     rows = issues.choose(data, a.suits, tuple(a.without), a.all)
     known = {n.lower() for r in issues.choose(data, everything=True) for n in r.get("needs", [])}
     for need in a.without:
         if need.lower() not in known:
             print(f"claim-check: no issue lists the need {need!r}. Known: {'; '.join(sorted(known))}", file=sys.stderr)
-    text = json.dumps(rows, indent=2) + "\n" if a.format == "json" else issues.as_text(rows)
-    encoding = sys.stdout.encoding or "utf-8"
-    print(text.encode(encoding, "backslashreplace").decode(encoding), end="")
+    _print(json.dumps(rows, indent=2) + "\n" if a.format == "json" else issues.as_text(rows))
     return 0

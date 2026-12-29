@@ -12,7 +12,7 @@ SIZES = ("small", "medium", "large")
 # Who should look at the result. More can follow after a colon, such as "person: has built payments".
 REVIEWERS = ("another model family", "person")
 NOBODY = "nobody needed"
-HEADING = re.compile(r"^#{1,6}[ \t]+who this suits[ \t]*:?[ \t]*#*[ \t]*$", re.IGNORECASE)
+HEADING = re.compile(r"^#{1,6}[ \t]+who this suits(?:[ \t]*:)?[ \t#]*$", re.IGNORECASE)
 END = re.compile(r"^(#{1,6}[ \t]|---[ \t]*$)")
 LINE = re.compile(r"^ {0,3}[-*+][ \t]+\*\*([^*:]+)(?::\*\*|\*\*:)(.*)$")
 FIELDS = ("suits", "needs", "size", "start with", "run", "watch out", "review by")
@@ -94,11 +94,12 @@ def choose(issues: list, suits: str = "", without: tuple[str, ...] = (), everyth
         state = "looks done" if "looks done" in labels else "assigned" if issue.get("assignees") else "not assigned"
         if state != "not assigned" and not everything:
             continue
-        if a and suits and a.suits in LEVELS and LEVELS.index(a.suits) > LEVELS.index(suits):
+        label = next((l.removeprefix("suits: ") for l in labels if l.startswith("suits: ")), "")
+        level = a.suits if a else label
+        if suits and level in LEVELS and LEVELS.index(level) > LEVELS.index(suits):
             continue
         if a and {n.lower() for n in a.needs} & {w.lower() for w in without}:
             continue
-        label = next((l.removeprefix("suits: ") for l in labels if l.startswith("suits: ")), "")
         if a and label and label != a.suits:
             a.problems.append(f"the label says {label}, the list says {a.suits or 'nothing'}")
         rows.append({"number": issue["number"], "title": str(issue.get("title", "")), "state": state, "labels": labels,
@@ -116,7 +117,7 @@ def as_text(rows: list[dict]) -> str:
     for r in rows:
         about = ", ".join(filter(None, [r.get("suits"), r.get("size"), *r.get("needs", [])]))
         note = "" if r["state"] == "not assigned" else f" ({r['state']})"
-        lines += [f"#{r['number']} {r['title']}", f"    {about or 'says nothing about who it suits'}{note}"]
+        lines += [f"#{r['number']} {r['title']}", f"    {about or 'has no list Who this suits'}{note}"]
         if r.get("review"):
             lines.append(f"    review by: {'; '.join(r['review'])}")
         lines += [f"    PROBLEM: {p}" for p in r["problems"]]

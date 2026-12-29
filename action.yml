@@ -108,12 +108,12 @@ runs:
         else missed="$missed reviews,"; fi
         # Who wrote it can't review it from outside: whoever opened it, and the author of each commit.
         writers=$(gh api --paginate "repos/$REPO/pulls/$PR/commits" --jq \
-          '.[] | select(.parents | length < 2) | .author | select(.type == "User") | .login' 2>/dev/null) || missed="$missed authors,"
+          '.[] | select(.parents | length < 2) | .author | select(.type == "User") | .login' 2>/dev/null) || { writers=""; missed="$missed authors,"; }
         for name in "$OPENED_BY" $(sort -u <<< "$writers"); do
           if [ -n "$name" ]; then options+=(--author "$name"); fi
         done
         # The issues that this pull request closes can ask for a kind of reviewer. Only their numbers are taken from the text.
-        numbers=$(python -P -c 'import json, re, sys
+        numbers=$(python -I -c 'import json, re, sys
         text = json.load(open(sys.argv[1], encoding="utf-8")).get("pull_request", {}).get("body") or ""
         found = re.findall(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+#([0-9]{1,9})\b", text)
         print(*list(dict.fromkeys(found))[:20])' "$GITHUB_EVENT_PATH")
@@ -124,13 +124,13 @@ runs:
         done
         report="$RUNNER_TEMP/claim-check-reviews.md"
         code=0
-        PYTHONPATH="$CODE${PYTHONPATH:+:$PYTHONPATH}" python -P -m claim_check reviews "${options[@]}" > "$report" || code=$?
+        PYTHONPATH="$CODE" python -P -m claim_check reviews "${options[@]}" > "$report" || code=$?
         if [ -n "$missed" ] && [ -s "$report" ]; then
           printf '\n**Could not read:**%s so this can miss a reviewer, an author or a request.\n' "$missed" >> "$report"
         fi
         cat "$report" >> "$GITHUB_STEP_SUMMARY"
         # A comment can hold 65536 letters. A long report is cut, and the summary of the run keeps all of it.
-        python -P -c 'import sys; t = open(sys.argv[1], encoding="utf-8").read(); n = 60000
+        python -I -c 'import sys; t = open(sys.argv[1], encoding="utf-8").read(); n = 60000
         open(sys.argv[1], "w", encoding="utf-8").write(t if len(t) <= n else t[:n] + "\n\n_Cut short: the summary of the run has all of it._\n")' "$report"
         if [ "$COMMENT" = "true" ] && [ "$HEAD_REPO" = "$REPO" ] && [ -s "$report" ]; then
           old=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \

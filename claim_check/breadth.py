@@ -1,4 +1,4 @@
-"""How broadly a change was reviewed: five yes-or-no questions, what is missing, and who could add the most.
+"""How broadly a change was reviewed: five yes-or-no questions, what is missing, and who would raise the number most.
 
 It counts who looked, from review notes. It does not say that a change is right. Nothing here asks an AI anything.
 See docs/review-notes.md.
@@ -14,7 +14,7 @@ from claim_check.reviews import (BOTS, KNOWN_FAMILIES, LINE, MAKERS, TRUSTED, Fo
 
 ACCEPT = re.compile(r"^[ \t]*Review-Accept[ \t]*:[ \t]*@?([A-Za-z0-9][A-Za-z0-9_-]*(?:\[bot\])?)[ \t\r]*$",
                     re.IGNORECASE | re.MULTILINE)
-TRAILER = re.compile(r"^[ \t]*Co-authored-by[ \t]*:[ \t]*([^<\n]*)<([^>\n]*)>", re.IGNORECASE | re.MULTILINE)
+TRAILER = re.compile(r"^[ \t]*Co-authored-by[ \t]*:([^<\n]*+)<([^>\n]*+)>", re.IGNORECASE | re.MULTILINE)
 STATES = {"APPROVED": "approve", "CHANGES_REQUESTED": "changes"}
 # Tools that sign commits. For "" the maker of the model is not known from the name.
 TOOLS = {"claude code": "anthropic", "codex": "openai", "gemini cli": "google", "qwen-coder": "alibaba", "copilot": "", "cursor": "",
@@ -30,11 +30,10 @@ def authors_in(messages: str) -> set[str]:
     found = set()
     for name, email in TRAILER.findall(messages):
         name, email = name.strip().lower(), email.strip().lower()
-        private = re.fullmatch(r"(?:\d+\+)?([^@+]+)@users\.noreply\.github\.com", email)
+        private = re.fullmatch(r"(?:\d+\+)?([a-z0-9][a-z0-9_-]*(?:\[bot\])?)@users\.noreply\.github\.com", email)
         if name in TOOLS:
             found.add(TOOLS[name] or UNKNOWN_AI)
-        elif "[bot]" in name + email or email.endswith(("@anthropic.com", "@openai.com")) or (
-                email.startswith(("noreply@", "no-reply@")) and not private):
+        elif "[bot]" in name + email or email.startswith(("noreply@", "no-reply@")):
             families = {maker(word) for word in re.split(r"[\s\[\]()]+", name)} - {""}
             found |= families or ({"anthropic"} if email.endswith("@anthropic.com") else
                                   {"openai"} if email.endswith("@openai.com") else set())
@@ -138,7 +137,8 @@ def _readers(score: Score, found: list[Found], history: History, authors: set[st
     readers = []
     for who, notes in groups.items():
         person = notes[0].note.family == "human"
-        them = {f.note.reviewer if person else f.note.family for f in notes}
+        # A person can have the name of a model, such as nova, and --author reads that name as its maker.
+        them = {n for f in notes for n in ((f.note.reviewer, author(f.note.reviewer)) if person else (f.note.family,))}
         reader = Reader(who, person, not them & authors, set(), set(), all(f.source.startswith("commit ") for f in notes), False, False)
         for f in notes:
             if person and f.account is not None and f.account.lower() != f.note.reviewer:
@@ -223,15 +223,17 @@ def measure(score: Score, found: list[Found], history: History | None = None, au
         elif not r.seen >= paths:
             result["hints"].append(f"{r.who} read {'an older version' if r.old else 'only a part'}.")
         elif not r.told >= paths:
-            result["hints"].append(f"{r.who} doesn't say what they checked. A note needs checked=, with what they tried and "
-                                   "the name of a changed file, such as cache.py.")
-    late = [f for f in found if not f.counted and f.account and "maintainer" in f.why_not]
+            result["hints"].append(f"{r.who} doesn't say in their own words what they checked: what they tried, with the name of a "
+                                   f"file that wants a review, such as {min(paths)}. It goes after checked= in a note, or in the "
+                                   "text of a review.")
+    late = [f for f in found if not f.counted and f.account and "maintainer" in f.why_not and
+            (not f.note.commit or history.resolve(f.note.commit))]
     waiting = sorted({f.account for f in late if _acceptable(f)})
     result["hints"] += [f"The review by {w} waits for a maintainer, who can count it with the comment: Review-Accept: {w}"
                         for w in waiting]
     result["hints"] += [f"{w} wrote a note that can't be counted yet. It has to be a comment, with commit= in it." for w in
                         sorted({f.account for f in late if not _acceptable(f)} - set(waiting))]
-    # Who would add the most? Try each kind of reviewer and measure again.
+    # Who would raise the number most? Try each kind of reviewer and measure again.
     path = min(paths)
 
     def gain(family: str, name: str = "") -> int:
@@ -260,7 +262,7 @@ def issue_advice(issues: list) -> dict[int, list[str]]:
             raise NoteError("--issue: not an issue, as gh api repos/OWNER/REPO/issues/N gives it")
         a = read_advice(i.get("body"))
         if a:
-            wanted[i["number"]] = a.review[:4]
+            wanted[i["number"]] = [who[:LONGEST] for who in a.review[:4]]
     return wanted
 
 
@@ -272,12 +274,15 @@ def keep_lines(score: Score, found: list[Found], history: History) -> list[str]:
 
     lines = []
     for f in sorted(found, key=lambda f: (history.position(f.note.commit) if f.counted and f.note.commit else float("inf"), f.at)):
-        fresh = not f.note.commit or not history.changed_after(f.note.commit)
-        if f.counted and fresh and not f.source.startswith("commit "):
+        # Only a note that counts has a commit that git knows.
+        if f.counted and not f.source.startswith("commit ") and not (f.note.commit and history.changed_after(f.note.commit)):
             extra = tuple((k, clean(v) or "-") for k, v in f.note.extra)
             if any(clean(p) != p for p in f.note.saw) or clean(f.note.reviewer, 60) != f.note.reviewer:
                 continue
-            line = format_note(replace(f.note, commit="", model=clean(f.note.model, 60), extra=extra))
+            try:
+                line = format_note(replace(f.note, commit="", model=clean(f.note.model, 60), extra=extra))
+            except NoteError:
+                continue  # it can't be written again in the same way
             lines += [line] if line not in lines else []
     return lines
 
