@@ -58,7 +58,7 @@ summary of the run), and as a badge like the one on this page.
 
 **What it doesn't tell you:** a note is a claim by whoever wrote it, and nothing proves that the review happened.
 [Signed notes](https://github.com/yaitsmesj/claim-check/issues/38) are planned, and would only make them harder to fake. A second AI reviewer helped in
-[our measurement](docs/evidence.md); one from another maker added about as much as one from the same maker.
+[our measurement](docs/evidence.md#do-two-model-families-miss-different-problems); one from another maker added about as much as one from the same maker.
 
 ## Use it
 

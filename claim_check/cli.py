@@ -255,7 +255,7 @@ def _reviews(a) -> int:
     breadth.accept(comments, found)
     scored = reviews.score(changes, found, rules, history, problems)
     result = scored.to_dict()
-    authors = {*map(breadth.author, a.author), *breadth.authors_in(reviews.messages(a.base, a.head))}
+    authors = {*(n for name in a.author for n in breadth.author(name)), *breadth.authors_in(reviews.messages(a.base, a.head))}
     wide = breadth.measure(scored, found, history, authors, breadth.issue_advice([_json(p) for p in a.issue]))
     result["gaps"] += [f"{left}." for left in wide["left_open"] if left.startswith("Issue #")]
     result["breadth"] = wide

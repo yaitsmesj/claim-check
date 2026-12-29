@@ -132,7 +132,7 @@ one with `--author`, or they look like people from outside. The action asks GitH
 merge commit has no author here.
 
 **More breadth means more eyes, not a right change.** On 50 real pull requests, a second AI reviewer helped, but one from another
-maker added about as much as one from the same maker ([what we measured](evidence.md)). So the number says how widely a change was
+maker added about as much as one from the same maker ([what we measured](evidence.md#do-two-model-families-miss-different-problems)). So the number says how widely a change was
 read, and nothing about how many bugs are left. And anyone can still type a note for a review that never happened.
 
 ### Your own risk rules

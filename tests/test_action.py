@@ -120,7 +120,7 @@ class Action(unittest.TestCase):
     def test_it_says_what_it_could_not_read(self):
         self.git("init", "-q", "-b", "main")
         base = self.commit("start", b_dot_py="x\n")
-        head = self.commit("change", a_dot_py="x\n")
+        head = self.commit("change\n\nCo-authored-by: Claude <noreply@anthropic.com>", a_dot_py="x\n")
         (self.temp / "bin" / "gh").write_text("#!/bin/sh\necho '{\"message\": \"rate limit\"}'\nexit 1\n")
         (self.root / "json.py").write_text("print('hacked')\n")
         self.reviews(base, head, PYTHONPATH=str(self.root))

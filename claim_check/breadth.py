@@ -31,21 +31,24 @@ def authors_in(messages: str) -> set[str]:
     for name, email in TRAILER.findall(messages):
         name, email = name.strip().lower(), email.strip().lower()
         private = re.fullmatch(r"(?:\d+\+)?([a-z0-9][a-z0-9_-]*(?:\[bot\])?)@users\.noreply\.github\.com", email)
+        makers = {maker(word) for word in re.split(r"[\s\[\]()]+", name)} - {""}
+        # Claude at anthropic.com is a model, and Jane at anthropic.com is a person.
+        own = email.endswith("@anthropic.com") and "anthropic" in makers or email.endswith("@openai.com") and "openai" in makers
         if name in TOOLS:
             found.add(TOOLS[name] or UNKNOWN_AI)
-        elif "[bot]" in name + email or email.startswith(("noreply@", "no-reply@")):
-            families = {maker(word) for word in re.split(r"[\s\[\]()]+", name)} - {""}
-            found |= families or ({"anthropic"} if email.endswith("@anthropic.com") else
-                                  {"openai"} if email.endswith("@openai.com") else set())
+        elif own or "[bot]" in name + email or email.startswith(("noreply@", "no-reply@")):
+            found |= makers or ({"anthropic"} if email.endswith("@anthropic.com") else
+                                {"openai"} if email.endswith("@openai.com") else set())
         elif private:
-            found.add(author(private[1]))
+            found |= author(private[1])
     return found
 
 
-def author(name: str) -> str:
-    """What --author means: a maker, a name such as claude that signs for one, or else a GitHub name."""
+def author(name: str) -> set[str]:
+    """What --author means: a GitHub name, and also a maker when it is one or signs for one, such as claude. A person can
+    be called nova, so the name itself always stays."""
     name = name.strip().lower()
-    return MAKERS.get(name) or (UNKNOWN_AI if TOOLS.get(name) == "" else TOOLS.get(name, name))
+    return {name, MAKERS.get(name) or (UNKNOWN_AI if TOOLS.get(name) == "" else TOOLS.get(name, name))}
 
 
 def notes_from_reviews(entries: list, problems: list[str], bots=BOTS) -> list[Found]:
@@ -137,8 +140,7 @@ def _readers(score: Score, found: list[Found], history: History, authors: set[st
     readers = []
     for who, notes in groups.items():
         person = notes[0].note.family == "human"
-        # A person can have the name of a model, such as nova, and --author reads that name as its maker.
-        them = {n for f in notes for n in ((f.note.reviewer, author(f.note.reviewer)) if person else (f.note.family,))}
+        them = {f.note.reviewer if person else f.note.family for f in notes}
         reader = Reader(who, person, not them & authors, set(), set(), all(f.source.startswith("commit ") for f in notes), False, False)
         for f in notes:
             if person and f.account is not None and f.account.lower() != f.note.reviewer:
@@ -250,7 +252,7 @@ def measure(score: Score, found: list[Found], history: History | None = None, au
     if by_ai:
         # An AI wrote it, so the person who opened it can read it too. That is not an outside review.
         result["also"] = [{"who": login, "gain": more} for login in sorted(authors - KNOWN_FAMILIES - {UNKNOWN_AI})
-                          if (more := gain("human", login)) > 0]
+                          if author(login) == {login} and (more := gain("human", login)) > 0]
     return result
 
 

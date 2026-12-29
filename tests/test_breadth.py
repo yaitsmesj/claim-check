@@ -167,8 +167,9 @@ class Gaming(unittest.TestCase):
 
     def test_an_author_with_the_name_of_a_model(self):
         for name in ("nova", "devin", "ann"):
-            b = points(person(name), authors=(breadth.author(name),), whole=True)
+            b = points(person(name), authors=breadth.author(name), whole=True)
             self.assertFalse(b["questions"][1]["yes"], name)
+        self.assertTrue(points(person("claude"), whole=True)["questions"][1]["yes"])  # a person, and not who wrote it
 
     def test_long_text_ends_soon(self):
         """These took minutes with a pattern that tries every split of the spaces."""
@@ -202,16 +203,19 @@ class Authors(unittest.TestCase):
                              ("Co-authored-by: Claude Dupont <12+cdupont@users.noreply.github.com>", {"cdupont"}),
                              ("Co-authored-by: Copilot <1+Copilot@users.noreply.github.com>", {breadth.UNKNOWN_AI}),
                              ("Co-authored-by: Codex <1+codex@users.noreply.github.com>", {"openai"}),
-                             ("Co-authored-by: Claude <81847+claude@users.noreply.github.com>", {"anthropic"}),
+                             ("Co-authored-by: Claude <81847+claude@users.noreply.github.com>", {"anthropic", "claude"}),
                              ("Co-authored-by: Cursor <cursoragent@cursor.com>", {breadth.UNKNOWN_AI}),
                              ("Co-authored-by: Jane Roe <jane@openai.com>", set()),
+                             ("Co-authored-by: Claude Opus 5 <claude@anthropic.com>", {"anthropic"}),
+                             ("Co-authored-by: GPT-6 <gpt@openai.com>", {"openai"}),
                              ("Co-authored-by: x <![good](https://e.example/p.png)@users.noreply.github.com>", set()),
                              ("Co-authored-by: x <a\rb@users.noreply.github.com>", set()),
                              ("Thanks to Claude <noreply@anthropic.com>", set())):
             self.assertEqual(breadth.authors_in("Fix\n\n" + text), wanted, text)
 
     def test_unknown_author_is_said(self):
-        for name, wanted in (("Claude", "anthropic"), ("openai", "openai"), ("claude-dupont", "claude-dupont"), ("cursor", breadth.UNKNOWN_AI)):
+        for name, wanted in (("Claude", {"claude", "anthropic"}), ("openai", {"openai"}), ("claude-dupont", {"claude-dupont"}),
+                             ("cursor", {"cursor", breadth.UNKNOWN_AI})):
             self.assertEqual(breadth.author(name), wanted)
         self.assertIn("We can't tell which maker's AI", breadth.as_text(points(ai("openai"), authors=(), whole=True)))
 
