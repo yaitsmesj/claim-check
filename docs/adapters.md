@@ -33,5 +33,7 @@ nothing else on standard output; use standard error for logging.
 - **Read results from the outside.** Let `total` ask the pretend payment provider, not your own code, or your code is
   marking its own work.
 - **Use a test copy.** Checks call your code hundreds of times, and a passing check runs twice.
+- **Async functions and generators** have not run yet when they return, so a claim about one could not run. Give a function
+  that finishes the work: `asyncio.run(...)` or `list(...)`.
 - **Numbers from JavaScript:** 1.0 and 1 are the same there, but they are different values in Python.
 - **The report names the adapter**, because that is what it calls. Check that the adapter calls the real code.
