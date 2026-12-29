@@ -21,6 +21,16 @@ def last(steps: list[str], count: int = 5) -> str:
     return f"{'; '.join(steps[-count:])} (the last {count} of {len(steps)} steps; the cause can be in an earlier one)"
 
 
+# What a mistake in an adapter looks like, such as a wrong name. Code that refuses something rarely ends like this.
+MISTAKES = {"NameError", "AttributeError", "ImportError", "ReferenceError", "SyntaxError"}
+
+
+def stop_if_broken(ctx, results) -> None:
+    """When every call ended the way a mistake in the adapter does, that is no answer, and not a refusal."""
+    if results and all(MISTAKES.intersection(r.errors) for r in results):
+        ctx.cannot_run(f"every call ended with {results[0].describe()}; is the adapter right?")
+
+
 def whole_number(ctx, value, name: str, least: int = 1) -> int:
     if type(value) is not int or value < least:
         ctx.cannot_run(f"{name} must be a whole number of at least {least}")

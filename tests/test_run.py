@@ -207,6 +207,39 @@ class Commands(Files):
                     file.unlink()
                     (self.folder / name).unlink()
 
+    def test_start_refuses_what_a_node_adapter_cannot_show(self):
+        for what in ["core/input-unchanged", "core/secret-not-in-output", "core/login-required"]:
+            code, _, err = self.start(what, "node")
+            self.assertEqual(code, 2)
+            self.assertIn("can't use a node adapter", err)
+        self.assertEqual(self.start("core/setting-defined", "node")[0], 0)
+        self.assertIn('\ngiven_as = "argument"', (self.folder / "claims.toml").read_text("utf-8"))
+
+    def test_an_answer_that_a_program_cannot_give_is_not_a_pass(self):
+        echo = self.folder / "echo.py"
+        echo.write_text("import json, sys\nfor line in sys.stdin: print(json.dumps({'value': None}), flush=True)\n")
+        target = json.dumps([sys.executable, str(echo)])
+        for intent, inputs in [("input-unchanged", "[[2, 1]]"), ("secret-not-in-output", '["SECRET"]')]:
+            file = self.claims(f'[[claim]]\nintent = "core/{intent}"\nabout = "x"\n'
+                               f'target = {{ session = {target}, call = "x" }}\ninputs = {inputs}\n')
+            self.assertEqual(call("run", file)[0], 2)
+
+    def test_a_mistake_in_the_adapter_is_not_a_refusal(self):
+        (self.folder / "broken.py").write_text("def f(*a): return not_there(*a)\ndef g(*a): return not_there(*a)\n")
+        head = '[[claim]]\nabout = "x"\n'
+        for text in ['intent = "core/setting-unknown-refused"\nread = "python:broken:f"\nname = "A"\nunknown = ["x"]\n'
+                     'fallback = "off"\n',
+                     'intent = "core/same-output-as-before"\nbefore = "python:broken:f"\nafter = "python:broken:g"\n'
+                     'inputs = ["a"]\n']:
+            code, out, _ = call("run", self.claims(head + text))
+            self.assertEqual(code, 2, out)
+            self.assertIn("is the adapter right?", out)
+
+    def test_start_names_the_extra_pack(self):
+        pack = ROOT / "examples/own-pack/claim_check_web_text"
+        out = call("--pack", pack, "start", "web-text/slug-plain-characters")[1]
+        self.assertIn(f'packs = ["{pack.as_posix()}"]', out)
+
     def test_start_never_replaces_a_file(self):
         (self.folder / "my_adapter.py").write_text("mine")
         code, _, err = self.start("cache", "python")
@@ -220,6 +253,10 @@ class Commands(Files):
         self.assertIn("cache/basic-cache", call("suggest", request)[1])
         self.assertIn("use ordinary tests", call("suggest", "Make the logo bigger")[1])
         self.assertEqual(call("suggest", "a cache " * 5000 + "\0")[0], 0)
+        self.assertIn("no file called", call("suggest", self.folder / "payments.md")[2])
+        self.assertEqual(call("suggest", "sign in/out")[0], 0)
+        # The parts of a bigger intent are named with it, not listed again.
+        self.assertNotIn("\ncache/value-expires ", call("suggest", "Add a cache")[1])
 
     def test_a_message_says_when_steps_are_left_out(self):
         self.assertEqual(last(["a", "b"]), "a; b")
