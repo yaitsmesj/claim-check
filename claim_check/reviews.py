@@ -15,7 +15,7 @@ from pathlib import Path
 KEY = "Review-Note"
 VERDICTS = ("approve", "changes", "comment")
 FIELDS = ("family", "model", "reviewer", "saw", "verdict", "commit")
-LINE = re.compile(rf"^[ \t]*{KEY}[ \t]*:[ \t]*(.*?)[ \t]*$", re.IGNORECASE | re.MULTILINE)
+LINE = re.compile(rf"^[ \t]*{KEY}[ \t]*:(.*)$", re.IGNORECASE | re.MULTILINE)
 NAME = re.compile(r"[a-z0-9][a-z0-9._-]*")
 FIELD_NAME = re.compile(r"[a-z][a-z0-9-]*")
 COMMIT = re.compile(r"[0-9a-f]{7,64}")
@@ -28,6 +28,7 @@ MAKERS = {
 }
 KNOWN_FAMILIES = set(MAKERS.values()) | {"human"}
 TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}
+BOTS = ("github-actions[bot]",)
 MARKER = "<!-- claim-check reviews -->"
 
 
@@ -141,9 +142,10 @@ def find_notes(text: str, source: str, commit: str = "") -> tuple[list[Found], l
     return found, problems
 
 
-def notes_from_comments(comments: list, problems: list[str]) -> list[Found]:
-    """Notes in GitHub comments, as `gh api repos/OWNER/REPO/issues/N/comments` gives them."""
-    found = []
+def notes_from_comments(comments: list, problems: list[str], bots=BOTS) -> list[Found]:
+    """Notes in GitHub comments, as `gh api repos/OWNER/REPO/issues/N/comments` gives them. Only bots in `bots` count,
+    because many bots answer strangers, and can be asked to repeat a note."""
+    found, bots = [], {b.strip().lower() for b in bots} - {""}
     if isinstance(comments, list) and comments and all(isinstance(page, list) for page in comments):
         comments = [c for page in comments for c in page]  # gh api --paginate --slurp gives one list per page
     if not isinstance(comments, list):
@@ -159,10 +161,11 @@ def notes_from_comments(comments: list, problems: list[str]) -> list[Found]:
             continue  # our own report, which lists notes but is not one
         notes, bad = find_notes(c["body"], f"comment by {login}")
         problems += bad
-        trusted = c.get("author_association") in TRUSTED or user.get("type") == "Bot"
+        bot = user.get("type") == "Bot"
+        trusted = login.lower() in bots if bot else c.get("author_association") in TRUSTED
         for f in notes:
             if not trusted:
-                f.counted, f.why_not = False, "the comment is not by a maintainer or a bot"
+                f.counted, f.why_not = False, ("this bot is not in --bots" if bot else "the comment is not by a maintainer")
             elif not f.note.commit:
                 f.counted, f.why_not = False, "a note in a comment must say commit="
         found += notes
@@ -430,9 +433,14 @@ def as_badge(d: dict) -> str:
     return json.dumps({"schemaVersion": 1, "label": "AI reviews", "message": message, "color": color}) + "\n"
 
 
+# Settings of the computer, or a .gitmodules in the change itself, must not hide a changed file.
+DIFF = ["--no-ext-diff", "--no-textconv", "--no-relative", "--ignore-submodules=none"]
+
+
 def _git(args: list[str], cwd: Path | None) -> str:
+    args = [args[0], *(DIFF if args[0] == "diff" else []), *args[1:]]
     try:
-        done = subprocess.run(["git", *args], cwd=cwd, capture_output=True, check=False)
+        done = subprocess.run(["git", "-c", "log.showSignature=false", *args], cwd=cwd, capture_output=True, check=False)
     except OSError as e:
         raise NoteError(f"git could not run: {e}") from None
     if done.returncode:
