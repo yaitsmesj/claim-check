@@ -30,7 +30,7 @@ def read_toml(text):
 
 
 def start(what):
-    return template(what, CATALOG)
+    return template([what], CATALOG)
 
 
 def report_json(text):

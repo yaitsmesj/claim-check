@@ -1,0 +1,16 @@
+{
+  "name": "claim-check",
+  "description": "How sure can you be about AI-built work? Checks finished code against what the user asked for with ready-made checks, not an AI, and shows which AI models reviewed a change.",
+  "author": {
+    "name": "claim-check contributors"
+  },
+  "homepage": "https://github.com/yaitsmesj/claim-check",
+  "repository": "https://github.com/yaitsmesj/claim-check",
+  "license": "Apache-2.0",
+  "keywords": [
+    "testing",
+    "verification",
+    "ai-generated-code",
+    "code-review"
+  ]
+}

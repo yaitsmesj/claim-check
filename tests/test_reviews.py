@@ -6,6 +6,7 @@ import os
 import random
 import string
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,6 +14,8 @@ from pathlib import Path
 from claim_check import reviews
 from claim_check.cli import main
 from claim_check.reviews import Change, Found, Note, NoteError, find_notes, format_note, parse_note, score
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def note(**kw):
@@ -400,6 +403,30 @@ class FromGit(unittest.TestCase):
     def test_bad_refs(self):
         self.assertEqual(self.run_reviews("--head=--output=x")[0], 2)
         self.assertEqual(self.run_reviews("--head", "no-such-branch")[0], 2)
+        code, _, err = self.run_reviews("--base", "no-such-branch")
+        self.assertEqual((code, len(err.splitlines())), (2, 1))
+        self.assertIn("--base", err)
+
+    def test_outside_a_repository(self):
+        with tempfile.TemporaryDirectory() as folder:
+            env = {**self.env, "GIT_CEILING_DIRECTORIES": str(Path(folder).parent), "PYTHONPATH": str(ROOT)}
+            for more in ([], ["--each"]):
+                p = subprocess.run([sys.executable, "-m", "claim_check", "reviews", *more], cwd=folder, env=env,
+                                   capture_output=True, text=True)
+                with self.subTest(more):
+                    self.assertEqual((p.returncode, len(p.stderr.splitlines())), (2, 1))
+                    self.assertIn("not a git repository", p.stderr)
+
+    def test_names_that_the_terminal_cant_show(self):
+        self.commit({"\u00e9\u65e5.py": "x\n"}, "Add \u65e5\n\nReview-Note: family=human; reviewer=ann; run=\u65e5; "
+                                               "saw=all; verdict=approve")
+        env = {**self.env, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0", "PYTHONPATH": str(ROOT)}
+        for more in (["--format=text"], ["--format=markdown"], ["--each"], ["--each", "--format=markdown"]):
+            p = subprocess.run([sys.executable, "-m", "claim_check", "reviews", "--base", "base", *more],
+                               cwd=self.root, env=env, capture_output=True)
+            with self.subTest(more):
+                self.assertEqual((p.returncode, p.stderr), (0, b""))
+                self.assertIn("\\u65e5", p.stdout.decode("cp1252"))
 
 
 if __name__ == "__main__":

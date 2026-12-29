@@ -12,8 +12,15 @@ from claim_check.catalog import CatalogError, lint_pack, load_catalog
 from claim_check.claims import ClaimError
 from claim_check.gate import gate
 from claim_check.runner import open_claims, run_file
-from claim_check.start import new_intent, new_pack, template
+from claim_check.start import ADAPTER_FILE, new_intent, new_pack, start_files, template
 from claim_check.suggest import compare, suggest
+
+
+EXIT_CODES = """exit codes:
+  0  every claim passed
+  1  a claim failed
+  2  something has no answer: a claim could not run, or the claims file or an option is wrong
+"""
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -21,21 +28,24 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="command", required=True)
     p.add_argument("--pack", type=Path, action="append", default=[], help="also use the pack in this folder")
-    run = sub.add_parser("run", help="check every claim in a file (this runs your code)")
+    run = sub.add_parser("run", help="check every claim in a file (this runs your code)", epilog=EXIT_CODES,
+                         formatter_class=argparse.RawDescriptionHelpFormatter)
     run.add_argument("file", type=Path)
     run.add_argument("--format", choices=["text", "markdown", "json"], default="text")
     run.add_argument("--timeout", type=float, default=60, help="seconds allowed for each claim")
-    run.add_argument("--strict", action="store_true", help="also fail when something has no check")
+    run.add_argument("--strict", action="store_true", help="exit with 2 when something is listed in no_check")
     sub.add_parser("list", help="show the library")
     start = sub.add_parser("start", help="write a claims file for a common task, such as cache")
-    start.add_argument("what", help="a pack or a single intent")
+    start.add_argument("what", nargs="+", help="packs or single intents")
+    start.add_argument("--adapter", choices=sorted(ADAPTER_FILE),
+                       help="write claims.toml and an adapter to fill in to this folder, instead of printing the claims")
     new = sub.add_parser("new", help="make the files for your own pack or intent")
     new.add_argument("folder", type=Path, help="folder of the pack")
     new.add_argument("intent", nargs="?", help="name of an intent to add to it")
     show = sub.add_parser("show", help="show one intent in full")
     show.add_argument("intent")
     sug = sub.add_parser("suggest", help="intents that often go with a request")
-    sug.add_argument("request")
+    sug.add_argument("request", help="the request in words, or a file that holds it")
     comp = sub.add_parser("compare", help="compare lists of claims made separately for one request")
     comp.add_argument("files", type=Path, nargs="+")
     g = sub.add_parser("gate", help="test the library itself: definitions and planted bugs")
@@ -68,18 +78,21 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
 
+def _print(text: str) -> None:
+    try:
+        print(text, end="")
+    except UnicodeEncodeError:
+        # Escape only unprintable characters without changing the caller's stream.
+        encoding = sys.stdout.encoding
+        print(text.encode(encoding, "backslashreplace").decode(encoding), end="")
+
+
 def _run(a) -> int:
     result = run_file(a.file, a.timeout)
     if a.format == "json":
         print(json.dumps(result, indent=2))
     else:
-        text = (report.as_markdown if a.format == "markdown" else report.as_text)(result)
-        try:
-            print(text, end="")
-        except UnicodeEncodeError:
-            # Escape only unprintable characters without changing the caller's stream.
-            encoding = sys.stdout.encoding
-            print(text.encode(encoding, "backslashreplace").decode(encoding), end="")
+        _print((report.as_markdown if a.format == "markdown" else report.as_text)(result))
     return report.exit_code(result, a.strict)
 
 
@@ -92,7 +105,15 @@ def _list(a) -> int:
 
 
 def _start(a) -> int:
-    print(template(a.what, load_catalog(tuple(a.pack))), end="")
+    catalog = load_catalog(tuple(a.pack))
+    if not a.adapter:
+        print(template(a.what, catalog, packs=[p.as_posix() for p in a.pack]), end="")
+        return 0
+    made = start_files(a.what, catalog, a.adapter, Path(), [p.as_posix() for p in a.pack])
+    print("Made:", *made, sep="\n  ")
+    print(f"Next: 1. In claims.toml, fill in each TODO and remove claims nobody asked for.\n"
+          f"      2. In {made[1]}, call the real code.\n"
+          f"      3. Run: claim-check run claims.toml")
     return 0
 
 
@@ -109,8 +130,12 @@ def _show(a) -> int:
         raise ClaimError(f"no intent called {a.intent!r}")
     i, terms = catalog[a.intent], catalog.terms_for(a.intent)
     print(f"{i.id} v{i.version} [{i.status}]\n\n{i.sentence}\n\n{i.why}\n\nWhat the words mean:")
-    for term, meaning in terms.items():
-        if re.search(rf"\b{re.escape(term)}\b", i.sentence.lower()):
+    text = rest = i.sentence.lower()
+    own = [t for t in terms if t not in catalog.packs["core"].terms]
+    for term in own:
+        rest = re.sub(rf"\b{re.escape(term)}\b", " ", rest)
+    for term, meaning in terms.items():  # the pack goes first: in "request key" of payments, "request" is not the core term
+        if re.search(rf"\b{re.escape(term)}\b", text if term in own else rest):
             print(f"  {term}: {meaning}")
     print("\nArguments:")
     for name, info in i.args.items():
@@ -125,11 +150,37 @@ def _show(a) -> int:
 
 
 def _suggest(a) -> int:
-    found = suggest(a.request, load_catalog(tuple(a.pack)))
+    found = suggest(_request(a.request), load_catalog(tuple(a.pack)))
+    inside = {part for intent, _ in found for part in [*intent.includes, intent.whole]}
+    found = [(intent, hits) for intent, hits in found if intent.id not in inside]
     for intent, hits in found:
         print(f"{intent.id}  (because of: {', '.join(hits)})\n    {intent.sentence}")
-    print(f"\n{len(found)} suggested by word matching. This misses things, so keep your own list too.")
+        if intent.includes:
+            print(f"    It is made of {', '.join([*intent.includes, intent.whole])}, which you can also use on their own.")
+    if not found:
+        print("Nothing fits these words. Look through `claim-check list`. If nothing there is what was asked for, "
+              "claim-check can't help with this request: use ordinary tests.")
+        return 0
+    print(f"\n{len(found)} suggested by word matching, so some won't fit and others are missing. Use one only if its "
+          "sentence is what was asked for. Keep your own list too.")
     return 0
+
+
+def _request(text: str) -> str:
+    """The text itself, or what is in the file with that name."""
+    try:
+        is_file = Path(text).is_file()
+    except (OSError, ValueError):  # too long, or with characters that no file name has
+        is_file = False
+    if not is_file:
+        if re.fullmatch(r"(\S+|\S*[/\\][^\n]*)\.(md|markdown|txt|rst|toml|json|ya?ml)", text, re.I):
+            raise ClaimError(f"no file called {text!r}")
+        return text
+    print(f"Reading the request from {text}\n")
+    try:
+        return Path(text).read_text("utf-8")
+    except UnicodeDecodeError as e:
+        raise ClaimError(f"{text} is not a UTF-8 text file") from e
 
 
 def _compare(a) -> int:
@@ -170,7 +221,7 @@ def _reviews(a) -> int:
         d = reviews.each(a.base, a.head, rules=rules, last=max(a.last, 0))
         out = {"text": reviews.each_as_text, "markdown": reviews.each_as_markdown, "badge": reviews.each_as_badge,
                "json": lambda d: json.dumps(d, indent=2) + "\n"}[a.format](d)
-        print(out, end="")
+        _print(out)
         return 1 if a.strict and d["without_gaps"] < len(d["changes"]) else 0
     changes, found, problems, history = reviews.from_git(a.base, a.head, trailers=not a.no_trailers)
     for path in a.notes:
@@ -186,7 +237,7 @@ def _reviews(a) -> int:
     result = reviews.score(changes, found, rules, history, problems).to_dict()
     out = {"text": reviews.as_text, "markdown": reviews.as_markdown, "badge": reviews.as_badge,
            "json": lambda d: json.dumps(d, indent=2) + "\n"}[a.format](result)
-    print(out, end="")
+    _print(out)
     return 1 if a.strict and result["gaps"] else 0
 
 
@@ -194,5 +245,5 @@ def _note(a) -> int:
     saw = tuple(p.strip().removeprefix("./") for p in a.saw.split(","))
     family = a.family.lower() or reviews.maker(a.model)
     note = reviews.Note(family, saw, a.verdict, a.model, a.reviewer.lower(), a.commit.lower())
-    print(reviews.format_note(note))
+    _print(reviews.format_note(note) + "\n")
     return 0
