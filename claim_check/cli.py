@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-from claim_check import __version__, report, reviews
+from claim_check import __version__, issues, report, reviews
 from claim_check.catalog import CatalogError, lint_pack, load_catalog
 from claim_check.claims import ClaimError
 from claim_check.gate import gate
@@ -62,10 +62,16 @@ def main(argv: list[str] | None = None) -> int:
     nt.add_argument("--saw", default="all", help="all, or files with commas between them")
     nt.add_argument("--verdict", required=True, choices=reviews.VERDICTS)
     nt.add_argument("--commit", default="", help="the commit that was reviewed")
+    iss = sub.add_parser("issues", help="open issues that suit you, from their list \"Who this suits\"")
+    iss.add_argument("file", type=Path, help="issues as JSON, from gh api repos/OWNER/REPO/issues")
+    iss.add_argument("--suits", choices=issues.LEVELS, default="", help="what you are; work for smaller ones is shown too, and a person sees all")
+    iss.add_argument("--without", action="append", default=[], help="leave out issues with this need, such as \"run code\"")
+    iss.add_argument("--all", action="store_true", help="also show issues that are assigned or look done")
+    iss.add_argument("--format", choices=["text", "json"], default="text")
     a = p.parse_args(argv)
     try:
         return globals()[f"_{a.command}"](a)
-    except (ClaimError, CatalogError, reviews.NoteError, OSError, UnicodeDecodeError) as e:
+    except (ClaimError, CatalogError, reviews.NoteError, issues.IssueError, OSError, UnicodeDecodeError) as e:
         print(f"claim-check: {e}", file=sys.stderr)
         return 2
 
@@ -200,4 +206,20 @@ def _note(a) -> int:
     family = a.family.lower() or reviews.maker(a.model)
     note = reviews.Note(family, saw, a.verdict, a.model, a.reviewer.lower(), a.commit.lower())
     _print(reviews.format_note(note) + "\n")
+    return 0
+
+
+def _issues(a) -> int:
+    try:
+        data = json.loads(a.file.read_text(encoding="utf-8"))
+    except (ValueError, RecursionError) as e:
+        raise issues.IssueError(f"{a.file}: not JSON: {e}") from None
+    rows = issues.choose(data, a.suits, tuple(a.without), a.all)
+    known = {n.lower() for r in issues.choose(data, everything=True) for n in r.get("needs", [])}
+    for need in a.without:
+        if need.lower() not in known:
+            print(f"claim-check: no issue lists the need {need!r}. Known: {'; '.join(sorted(known))}", file=sys.stderr)
+    text = json.dumps(rows, indent=2) + "\n" if a.format == "json" else issues.as_text(rows)
+    encoding = sys.stdout.encoding or "utf-8"
+    print(text.encode(encoding, "backslashreplace").decode(encoding), end="")
     return 0

@@ -2,6 +2,8 @@
 
 ## Not released yet
 
+- Issues say who they suit, what they need and who should review the result ([how](docs/pick-an-issue.md)). `claim-check issues`
+  lists the ones that suit you.
 - Review notes ([docs](docs/review-notes.md)): a one-line format, as a commit trailer or a comment, that says which model
   family reviewed which files. `claim-check reviews` shows the gaps on three axes: how many families, which files they
   saw, and which risky files have too few. `claim-check note` writes a note. Nothing asks an AI.
