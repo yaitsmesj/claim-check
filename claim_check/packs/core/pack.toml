@@ -1,6 +1,6 @@
 name = "core"
 version = 1
-description = "Small checks that fit almost any project."
+description = "Small checks that fit many kinds of code."
 tasks = []
 maintainers = []
 no_check = []

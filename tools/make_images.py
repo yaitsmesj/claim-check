@@ -95,6 +95,54 @@ def payments():
              "The same report after the fix. Everything passed, and the gaps are still listed.")
 
 
+def reviews():
+    """A change to three files in a new repository, with two review notes in the commit message."""
+    when = {"GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z", "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z"}  # the same picture each time
+
+    def git(*command):
+        subprocess.run(["git", "-c", "user.name=ann", "-c", "user.email=ann@example.com", *command], cwd=folder, check=True,
+                       capture_output=True, env={**os.environ, **when})
+
+    with tempfile.TemporaryDirectory() as folder:
+        git("init", "-b", "main")
+        git("commit", "--allow-empty", "-m", "Start")
+        git("checkout", "-b", "change")
+        for name in ("src/login.py", "src/prices.py", "src/search.py"):
+            file = Path(folder) / name
+            file.parent.mkdir(exist_ok=True)
+            file.write_text("x = 1\n", "utf-8")
+        git("add", ".")
+        git("commit", "-m", "Add login and prices\n\n"
+            "Review-Note: family=anthropic; saw=src/login.py,src/prices.py; verdict=approve\n"
+            "Review-Note: family=openai; saw=src/prices.py; verdict=changes")
+        text = run("reviews", "--base", "main", cwd=folder)
+    terminal("reviews-gaps", "Two AI models reviewed this change. What did they miss?", text,
+             "The report. 2 independent reviewers. The login file is high risk and only one model family saw it. Nobody saw the "
+             "search file. One reviewer asks for changes.")
+
+
+def two_parts():
+    parts = [(20, "Claim checks", "Does it do what I asked?", ["The request becomes small claims.", "A program tests each one, no AI."],
+              "#dbeafe"),
+             (410, "Multi-model review", "Who looked at it?", ["Which AI models and people", "reviewed which files."], "#ede9fe")]
+    s = []
+    for x, head, question, lines, fill in parts:
+        s.append(f'<rect x="{x}" y="20" width="370" height="128" rx="10" fill="{fill}" stroke="#475569"/>'
+                 f'<text x="{x + 185}" y="50" class="h">{head}</text><text x="{x + 185}" y="76" class="q">{question}</text>' +
+                 "".join(f'<text x="{x + 185}" y="{104 + 20 * i}">{t}</text>' for i, t in enumerate(lines)) +
+                 f'<path d="M{x + 185} 150v22" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>')
+    s.append('<rect x="20" y="178" width="760" height="66" rx="10" fill="#fef3c7" stroke="#475569"/>'
+             '<text x="400" y="206" class="h">What nobody checked, and what nobody reviewed</text>'
+             '<text x="400" y="230">so you know where to look yourself</text>')
+    (OUT / "two-parts.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 264" width="800" height="264" role="img" aria-label="'
+        'Two parts. Claim checks: does it do what I asked? Multi-model review: who looked at it? Both show what nobody checked or '
+        'reviewed."><style>text{font:15px system-ui,sans-serif;text-anchor:middle;fill:#1e293b}.h{font-weight:600;'
+        'font-size:18px}.q{font-style:italic}</style><defs><marker id="a" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" '
+        'markerHeight="5" orient="auto"><path d="M0 0l8 4-8 4z" fill="#475569"/></marker></defs>'
+        '<rect width="800" height="264" rx="12" fill="#ffffff"/>' + "".join(s) + "</svg>\n", "utf-8")
+
+
 def shop():
     text = run("run", "projects/shop/claims.toml")
     assert "22 passed" in text
@@ -151,5 +199,5 @@ def diagram():
 
 
 if __name__ == "__main__":
-    for draw in (payments, shop, own_intent, diagram):
+    for draw in (payments, reviews, two_parts, shop, own_intent, diagram):
         draw()

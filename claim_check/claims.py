@@ -72,7 +72,7 @@ def parse(text: str, catalog: dict[str, Intent], targets_needed: bool = True) ->
             if missing:
                 raise ClaimError(f"claim {number} ({name}): missing {sorted(missing)} (see: claim-check show {name})")
             if extra:
-                raise ClaimError(f"claim {number} ({name}): unknown {sorted(extra)}")
+                raise ClaimError(f"claim {number} ({name}): unknown {sorted(extra)}; use {sorted(intent.args)}")
         claims.append(Claim(name, about, entry))
     found = ClaimFile(request, claims, _says(data, "no_check"), _says(data, "left_to_you"))
     if not (found.claims or found.no_check or found.left_to_you):

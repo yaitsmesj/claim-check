@@ -15,9 +15,11 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 
+from claim_check.core import CouldNotRun
 
-class BadTarget(Exception):
-    """The target can't be found or is written wrongly."""
+
+class BadTarget(CouldNotRun):
+    """The target can't be found, is written wrongly, or stopped answering."""
 
 
 @dataclass

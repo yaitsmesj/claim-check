@@ -31,6 +31,11 @@ meaning = "Called with a key."
 kind = "target"
 meaning = "Called with a number of seconds. Moves a fake clock forward, or waits."
 
+[args.keys]
+kind = "list"
+default = ["a", "A", "a ", "a:b", "a/b", "a%2Fb", "", "1", "01", "é", "é", "a\nb"]
+meaning = "Keys that are different but look alike. Add the ones that the request names."
+
 [args.miss]
 kind = "any"
 default = "<none>"
