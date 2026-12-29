@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-from claim_check import __version__, report
+from claim_check import __version__, report, reviews
 from claim_check.catalog import CatalogError, lint_pack, load_catalog
 from claim_check.claims import ClaimError
 from claim_check.gate import gate
@@ -40,10 +40,30 @@ def main(argv: list[str] | None = None) -> int:
     comp.add_argument("files", type=Path, nargs="+")
     g = sub.add_parser("gate", help="test the library itself: definitions and planted bugs")
     g.add_argument("intents", nargs="*")
+    rv = sub.add_parser("reviews", help="which model families reviewed a change, and where reviews are missing")
+    rv.add_argument("--base", default="origin/main", help="where the change starts (default: origin/main)")
+    rv.add_argument("--head", default="HEAD", help="where the change ends (default: HEAD)")
+    rv.add_argument("--notes", type=Path, action="append", default=[], help="also read notes from this text file")
+    rv.add_argument("--comments", type=Path, help="GitHub comments as JSON, from gh api .../issues/N/comments")
+    rv.add_argument("--rules", type=Path, help="risk rules in a TOML file (see docs/review-notes.md)")
+    rv.add_argument("--format", choices=["text", "markdown", "json", "badge"], default="text")
+    rv.add_argument("--strict", action="store_true", help="exit with 1 when there is a gap")
+    rv.add_argument("--each", action="store_true",
+                    help="one row for each commit, following the first parent: on main, one per pull request")
+    rv.add_argument("--last", type=int, default=0, help="with --each, only the newest N commits")
+    rv.add_argument("--no-trailers", action="store_true",
+                    help="don't count notes in commit messages, such as in a pull request from a fork")
+    nt = sub.add_parser("note", help="write one review note, for a commit message or a comment")
+    nt.add_argument("--family", default="", help="who made the model, such as anthropic; human for a person")
+    nt.add_argument("--model", default="")
+    nt.add_argument("--reviewer", default="", help="the person, or the bot that ran the review")
+    nt.add_argument("--saw", default="all", help="all, or files with commas between them")
+    nt.add_argument("--verdict", required=True, choices=reviews.VERDICTS)
+    nt.add_argument("--commit", default="", help="the commit that was reviewed")
     a = p.parse_args(argv)
     try:
         return globals()[f"_{a.command}"](a)
-    except (ClaimError, CatalogError, OSError, UnicodeDecodeError) as e:
+    except (ClaimError, CatalogError, reviews.NoteError, OSError, UnicodeDecodeError) as e:
         print(f"claim-check: {e}", file=sys.stderr)
         return 2
 
@@ -53,7 +73,13 @@ def _run(a) -> int:
     if a.format == "json":
         print(json.dumps(result, indent=2))
     else:
-        print((report.as_markdown if a.format == "markdown" else report.as_text)(result), end="")
+        text = (report.as_markdown if a.format == "markdown" else report.as_text)(result)
+        try:
+            print(text, end="")
+        except UnicodeEncodeError:
+            # Escape only unprintable characters without changing the caller's stream.
+            encoding = sys.stdout.encoding
+            print(text.encode(encoding, "backslashreplace").decode(encoding), end="")
     return report.exit_code(result, a.strict)
 
 
@@ -134,3 +160,39 @@ def _gate(a) -> int:
     for name, x in problems:
         print(f"  {name}: {x}")
     return 1 if problems else 0
+
+
+def _reviews(a) -> int:
+    rules = reviews.load_rules(a.rules)
+    if a.each:
+        if a.notes or a.comments or a.no_trailers:
+            raise reviews.NoteError("--each reads only commit messages: leave out --notes, --comments and --no-trailers")
+        d = reviews.each(a.base, a.head, rules=rules, last=max(a.last, 0))
+        out = {"text": reviews.each_as_text, "markdown": reviews.each_as_markdown, "badge": reviews.each_as_badge,
+               "json": lambda d: json.dumps(d, indent=2) + "\n"}[a.format](d)
+        print(out, end="")
+        return 1 if a.strict and d["without_gaps"] < len(d["changes"]) else 0
+    changes, found, problems, history = reviews.from_git(a.base, a.head, trailers=not a.no_trailers)
+    for path in a.notes:
+        notes, bad = reviews.find_notes(path.read_text(encoding="utf-8"), f"file {path.name}")
+        found += notes
+        problems += bad
+    if a.comments:
+        try:
+            comments = json.loads(a.comments.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            raise reviews.NoteError(f"{a.comments}: not JSON: {e}") from None
+        found += reviews.notes_from_comments(comments, problems)
+    result = reviews.score(changes, found, rules, history, problems).to_dict()
+    out = {"text": reviews.as_text, "markdown": reviews.as_markdown, "badge": reviews.as_badge,
+           "json": lambda d: json.dumps(d, indent=2) + "\n"}[a.format](result)
+    print(out, end="")
+    return 1 if a.strict and result["gaps"] else 0
+
+
+def _note(a) -> int:
+    saw = tuple(p.strip().removeprefix("./") for p in a.saw.split(","))
+    family = a.family.lower() or reviews.maker(a.model)
+    note = reviews.Note(family, saw, a.verdict, a.model, a.reviewer.lower(), a.commit.lower())
+    print(reviews.format_note(note))
+    return 0

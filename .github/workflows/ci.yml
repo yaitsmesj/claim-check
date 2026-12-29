@@ -64,6 +64,23 @@ jobs:
           python tools/make_map.py
           git diff --exit-code
 
+  # Which AI model families reviewed this pull request: claim-check is its own first user. It shows gaps and never
+  # blocks a merge. See docs/review-notes.md.
+  reviews:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - name: Review notes on this pull request
+        uses: ./
+        with: { file: "", reviews: "true" }
+
   # The one check that main requires, so the list of jobs can change without changing the rules.
   all-green:
     if: always()
