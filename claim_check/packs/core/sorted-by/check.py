@@ -1,3 +1,5 @@
+import copy
+
 from claim_check.core import equal
 from claim_check.targets import short
 
@@ -6,7 +8,7 @@ def check(ctx, target, lists, key, order):
     moved = False
     for items in lists:
         ctx.case()
-        result = target.call(list(items))
+        result = target.call(copy.deepcopy(items))
         if not result.ok:
             ctx.fail(f"{short(items)} ended with {result.describe()}")
         if not isinstance(result.value, (list, tuple)):

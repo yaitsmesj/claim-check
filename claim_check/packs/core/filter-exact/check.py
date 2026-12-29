@@ -1,3 +1,5 @@
+import copy
+
 from claim_check.core import equal
 from claim_check.targets import short
 
@@ -8,13 +10,13 @@ def check(ctx, target, items, queries, keep):
         ctx.case()
         wanted = []
         for item in items:
-            answer = keep.call(item, query)
+            answer = keep.call(copy.deepcopy(item), query)
             if not answer.ok or type(answer.value) is not bool:
                 ctx.cannot_run(f"keep must return true or false, not {answer.describe()}")
             if answer.value:
                 wanted.append(item)
         kept, dropped = kept + len(wanted), dropped + len(items) - len(wanted)
-        result = target.call(items, query)
+        result = target.call(copy.deepcopy(items), query)
         if not result.ok:
             ctx.fail(f"query {short(query)} ended with {result.describe()}")
         if not isinstance(result.value, (list, tuple)):

@@ -23,3 +23,4 @@ def bugs():
     yield "returns nothing", {"target": lambda items, q: [], **BASE}
     yield "first page only", {"target": lambda items, q: search(items, q)[:1], **BASE}
     yield "repeats an item", {"target": lambda items, q: search(items, q) + search(items, q)[:1], **BASE}
+    yield "changes the items", {"target": lambda items, q: [i for i in search(items, q) if i.update(sold=False) is None], **BASE}
