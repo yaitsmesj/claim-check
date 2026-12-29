@@ -22,6 +22,7 @@ def crash(s): raise KeyError(s)
 def die(s): os._exit(3)
 def slow(s): time.sleep(30)
 def noisy(s): print("hello", s); return s
+def gives_up(s): print("this is not filled in", file=sys.__stderr__, flush=True); os._exit(3)
 async def later(s): raise KeyError(s)
 def piece(s): raise KeyError(s); yield s
 def lazy(s): return map(crash, [s])
@@ -202,6 +203,9 @@ class Connection(Files):
         self.assertEqual(prints(b"\xff").value, b"\xff")
         self.assertNotEqual(prints(b"\xff").value, prints(b"\xfe").value)
         self.assertEqual(prints("é".encode()).value, "é")
+
+    def test_the_last_words_of_a_program_are_shown(self):
+        self.assertIn("not filled in", self.run_one('"python:code_under_test:gives_up"')[1]["detail"])
 
     def test_empty_lists_do_not_pass(self):
         path = self.claims('[[claim]]\nintent = "core/only-listed-errors"\nabout = "it"\n'

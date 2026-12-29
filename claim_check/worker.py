@@ -3,11 +3,13 @@ import json
 import sys
 from pathlib import Path
 
-from claim_check.runner import open_claims, run_intent
+from claim_check import targets
+from claim_check.runner import PRINTED, open_claims, run_intent
 
 
 def main() -> None:
     path, number, out = Path(sys.argv[1]), int(sys.argv[2]), Path(sys.argv[3])
+    targets.OUTPUT = out.with_name(PRINTED)
     file, catalog = open_claims(path)
     claim = file.claims[number]
     result, parts = run_intent(catalog[claim.intent], claim.args, catalog)

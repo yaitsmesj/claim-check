@@ -73,6 +73,9 @@ def _environment(env: dict | None):
         _set(before)
 
 
+OUTPUT = None  # The worker sets a file here, so that what is printed just before the program ends is not lost.
+
+
 @contextlib.contextmanager
 def _output():
     """What is printed during a call: also by a logger that kept the first sys.stderr, or by a program that is started."""
@@ -83,7 +86,7 @@ def _output():
             with contextlib.suppress(AttributeError, OSError, ValueError):  # there may be none, or it is closed
                 stream.flush()
 
-    with tempfile.TemporaryFile() as raw, contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+    with (open(OUTPUT, "w+b") if OUTPUT else tempfile.TemporaryFile()) as raw, contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
         flush()
         try:
             with contextlib.suppress(OSError):
@@ -98,6 +101,7 @@ def _output():
                 os.close(copy)
             raw.seek(0)
             out.write(raw.read().decode("utf-8", "replace"))
+            raw.truncate(0)
 
 
 # A call that returns one of these has not run the code yet, so an error in it would go unnoticed.

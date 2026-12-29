@@ -15,6 +15,9 @@ from claim_check.inputs import BadInputs, make_inputs
 from claim_check.targets import BadTarget, Sabotaged, make_target
 
 
+PRINTED = "printed.txt"
+
+
 def prepare(intent: Intent, args: dict) -> dict:
     ready = {}
     for name, info in intent.args.items():
@@ -132,6 +135,8 @@ def _in_own_process(path: Path, number: int, timeout: float) -> dict:
         except subprocess.TimeoutExpired:
             return {**Result(COULD_NOT_RUN, f"no answer after {timeout:g} seconds").to_dict(), "parts": []}
         if not out.exists():
-            last = done.stderr.decode("utf-8", "replace").strip().splitlines()[-1:] or ["no message"]
+            printed = out.with_name(PRINTED)  # by a call that never came back
+            said = printed.read_bytes().strip() if printed.exists() else b""
+            last = (said or done.stderr).decode("utf-8", "replace").strip().splitlines()[-1:] or ["no message"]
             return {**Result(COULD_NOT_RUN, f"the process ended early: {last[0]}").to_dict(), "parts": []}
         return json.loads(out.read_text("utf-8"))
