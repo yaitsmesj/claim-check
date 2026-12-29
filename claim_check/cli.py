@@ -9,7 +9,7 @@ import signal
 import sys
 from pathlib import Path
 
-from claim_check import __version__, report, reviews
+from claim_check import __version__, breadth, issues, report, reviews
 from claim_check.catalog import CatalogError, lint_pack, load_catalog
 from claim_check.claims import ClaimError
 from claim_check.gate import gate
@@ -59,6 +59,11 @@ def main(argv: list[str] | None = None) -> int:
     rv.add_argument("--comments", type=Path, help="GitHub comments as JSON, from gh api .../issues/N/comments")
     rv.add_argument("--bots", default="github-actions[bot]",
                     help="bots whose comments count, with commas between them (default: github-actions[bot])")
+    rv.add_argument("--github-reviews", type=Path, help="reviews made with GitHub's button, from gh api .../pulls/N/reviews")
+    rv.add_argument("--issue", type=Path, action="append", default=[],
+                    help="an issue that this change solves, from gh api .../issues/N: its \"Review by\" counts too")
+    rv.add_argument("--author", action="append", default=[],
+                    help="who wrote the change: a maker such as anthropic, or a GitHub name. Those that the commits name are found")
     rv.add_argument("--rules", type=Path, help="risk rules in a TOML file (see docs/review-notes.md)")
     rv.add_argument("--format", choices=["text", "markdown", "json", "badge"], default="text")
     rv.add_argument("--strict", action="store_true", help="exit with 1 when there is a gap")
@@ -74,13 +79,19 @@ def main(argv: list[str] | None = None) -> int:
     nt.add_argument("--saw", default="all", help="all, or files with commas between them")
     nt.add_argument("--verdict", required=True, choices=reviews.VERDICTS)
     nt.add_argument("--commit", default="", help="the commit that was reviewed")
+    iss = sub.add_parser("issues", help="open issues that suit you, from their list \"Who this suits\"")
+    iss.add_argument("file", type=Path, help="issues as JSON, from gh api repos/OWNER/REPO/issues")
+    iss.add_argument("--suits", choices=issues.LEVELS, default="", help="what you are; work for smaller ones is shown too, and a person sees all")
+    iss.add_argument("--without", action="append", default=[], help="leave out issues with this need, such as \"run code\"")
+    iss.add_argument("--all", action="store_true", help="also show issues that are assigned or look done")
+    iss.add_argument("--format", choices=["text", "json"], default="text")
     a = p.parse_args(argv)
     with contextlib.suppress(ValueError, AttributeError):  # ValueError: not in the main thread
         # Leave through the front door, so that programs we started are ended too.
         signal.signal(signal.SIGTERM, lambda number, frame: sys.exit(128 + number))
     try:
         return globals()[f"_{a.command}"](a)
-    except (ClaimError, CatalogError, reviews.NoteError, OSError, UnicodeDecodeError) as e:
+    except (ClaimError, CatalogError, reviews.NoteError, issues.IssueError, OSError, UnicodeDecodeError) as e:
         print(f"claim-check: {e}", file=sys.stderr)
         return 2
 
@@ -223,8 +234,9 @@ def _gate(a) -> int:
 def _reviews(a) -> int:
     rules = reviews.load_rules(a.rules)
     if a.each:
-        if a.notes or a.comments or a.no_trailers:
-            raise reviews.NoteError("--each reads only commit messages: leave out --notes, --comments and --no-trailers")
+        if a.notes or a.comments or a.no_trailers or a.github_reviews or a.issue or a.author:
+            raise reviews.NoteError("--each reads only commit messages: leave out --notes, --comments, --no-trailers, "
+                                    "--github-reviews, --issue and --author")
         d = reviews.each(a.base, a.head, rules=rules, last=max(a.last, 0))
         out = {"text": reviews.each_as_text, "markdown": reviews.each_as_markdown, "badge": reviews.each_as_badge,
                "json": lambda d: json.dumps(d, indent=2) + "\n"}[a.format](d)
@@ -235,22 +247,50 @@ def _reviews(a) -> int:
         notes, bad = reviews.find_notes(path.read_text(encoding="utf-8"), f"file {path.name}")
         found += notes
         problems += bad
+    comments = _json(a.comments) if a.comments else []
     if a.comments:
-        try:
-            comments = json.loads(a.comments.read_text(encoding="utf-8"))
-        except json.JSONDecodeError as e:
-            raise reviews.NoteError(f"{a.comments}: not JSON: {e}") from None
         found += reviews.notes_from_comments(comments, problems, a.bots.split(","))
-    result = reviews.score(changes, found, rules, history, problems).to_dict()
+    if a.github_reviews:
+        found += breadth.notes_from_reviews(_json(a.github_reviews), problems, a.bots.split(","))
+    breadth.accept(comments, found)
+    scored = reviews.score(changes, found, rules, history, problems)
+    result = scored.to_dict()
+    authors = {*(n for name in a.author for n in breadth.author(name)), *breadth.authors_in(reviews.messages(a.base, a.head))}
+    wide = breadth.measure(scored, found, history, authors, breadth.issue_advice([_json(p) for p in a.issue]))
+    result["gaps"] += [f"{left}." for left in wide["left_open"] if left.startswith("Issue #")]
+    result["breadth"] = wide
     out = {"text": reviews.as_text, "markdown": reviews.as_markdown, "badge": reviews.as_badge,
            "json": lambda d: json.dumps(d, indent=2) + "\n"}[a.format](result)
+    if a.format == "text":
+        out = breadth.as_text(wide) + out
+    elif a.format == "markdown":
+        top = breadth.as_markdown(wide, reviews.commit_id(a.head), breadth.keep_lines(scored, found, history))
+        out = out.replace(reviews.MARKER + "\n", f"{reviews.MARKER}\n{top}", 1)
     _print(out)
     return 1 if a.strict and result["gaps"] else 0
 
 
+def _json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, RecursionError) as e:
+        raise reviews.NoteError(f"{path}: not JSON: {e}") from None
+
+
 def _note(a) -> int:
     saw = tuple(p.strip().removeprefix("./") for p in a.saw.split(","))
-    family = a.family.lower() or reviews.maker(a.model)
+    family = reviews.maker(a.family) or a.family.lower() or reviews.maker(a.model)
     note = reviews.Note(family, saw, a.verdict, a.model, a.reviewer.lower(), a.commit.lower())
     _print(reviews.format_note(note) + "\n")
+    return 0
+
+
+def _issues(a) -> int:
+    data = _json(a.file)
+    rows = issues.choose(data, a.suits, tuple(a.without), a.all)
+    known = {n.lower() for r in issues.choose(data, everything=True) for n in r.get("needs", [])}
+    for need in a.without:
+        if need.lower() not in known:
+            print(f"claim-check: no issue lists the need {need!r}. Known: {'; '.join(sorted(known))}", file=sys.stderr)
+    _print(json.dumps(rows, indent=2) + "\n" if a.format == "json" else issues.as_text(rows))
     return 0

@@ -1,0 +1,27 @@
+name: Work to do
+description: A clear piece of work that a person or an AI agent can pick up
+body:
+  - type: textarea
+    attributes:
+      label: What, and why?
+      description: Short. Name the file or the case it was found with.
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: Done when
+      description: One sentence that anyone can check.
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: Who this suits
+      description: >-
+        Fill in what you know, and leave out the rest. A maintainer adds it. What each line means:
+        https://github.com/yaitsmesj/claim-check/blob/main/docs/pick-an-issue.md
+      value: |
+        - **Suits:** small model, mid model, top model or person
+        - **Needs:** run code, web, or something else
+        - **Size:** small, medium or large
+        - **Start with:** the first file to open
+        - **Run:** a command that works when it is done
+        - **Watch out:** the mistake that is easiest to make
+        - **Review by:** another model family

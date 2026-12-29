@@ -84,6 +84,7 @@ def parse_note(text: str) -> Note:
         values[key] = value
     model, reviewer = values.pop("model", ""), values.pop("reviewer", "").lower()
     family = values.pop("family", "").lower() or maker(model)
+    family = maker(family) or family  # family=claude means anthropic
     if not family:
         raise NoteError("family is missing, and the model doesn't say which family it is")
     if not NAME.fullmatch(family):
@@ -125,6 +126,10 @@ class Found:
     source: str
     counted: bool = True
     why_not: str = ""
+    account: str | None = None  # who posted it on GitHub; "" for a commit message, None when we were given a file
+    at: str = ""  # when it was posted there
+    when: str = ""  # when it was last changed there
+    button: bool = False  # made by GitHub's own review button, not written as a note
 
 
 def find_notes(text: str, source: str, commit: str = "") -> tuple[list[Found], list[str]]:
@@ -164,6 +169,7 @@ def notes_from_comments(comments: list, problems: list[str], bots=BOTS) -> list[
         bot = user.get("type") == "Bot"
         trusted = login.lower() in bots if bot else c.get("author_association") in TRUSTED
         for f in notes:
+            f.account, f.at, f.when = login, str(c.get("created_at") or ""), str(c.get("updated_at") or c.get("created_at") or "")
             if not trusted:
                 f.counted, f.why_not = False, ("this bot is not in --bots" if bot else "the comment is not by a maintainer")
             elif not f.note.commit:
@@ -311,11 +317,14 @@ def score(changes: list[Change], found: list[Found], rules: tuple[tuple[Rule, ..
     risks, otherwise = rules or (DEFAULT_RULES, DEFAULT_LEVEL)
     history = history or History()
     s = Score(problems=list(problems or []))
+    rewritten = []  # requests for changes about a commit that is gone, after a rebase or a forced push
     for f in found:
         if f.counted and f.note.commit:
             hits = history.resolve(f.note.commit)
             if len(hits) != 1:
                 f.counted = False
+                if not hits and f.note.verdict == "changes":
+                    rewritten.append(f)
                 f.why_not = (f"commit {f.note.commit} is not part of this change" if not hits else
                              f"commit {f.note.commit} is too short: more than one commit starts with it")
             else:
@@ -324,14 +333,19 @@ def score(changes: list[Change], found: list[Found], rules: tuple[tuple[Rule, ..
         s.problems.append(f"family {family} is not one we know. It still counts; check the spelling.")
     # Oldest first, so the last note of a reviewer is the newest. A note without a commit is about the last commit.
     counted = sorted((f for f in found if f.counted),
-                     key=lambda f: history.position(f.note.commit) if f.note.commit else float("inf"))
+                     key=lambda f: (history.position(f.note.commit) if f.note.commit else float("inf"), f.at))
     s.reviewers = sorted({f.note.who for f in counted})
     last: dict[str, Found] = {}
     for f in counted:
-        last[f.note.who] = f
+        if f.note.verdict != "comment" or f.note.who not in last:  # a remark doesn't take back a request for changes
+            last[f.note.who] = f
     for who, f in last.items():
         if f.note.verdict == "changes":
             s.gaps.append(f"{who} asked for changes ({f.source}) and has not approved since.")
+    # An approval from before the request doesn't answer it.
+    for f in {f.note.who: f for f in rewritten if not any(a.note.who == f.note.who and a.note.verdict == "approve" and
+                                                         not (a.at and a.at < f.at) for a in counted)}.values():
+        s.gaps.append(f"{f.note.who} asked for changes ({f.source}, on an older version) and has not approved since.")
     stale_gaps, wanted = [], 0
     for c in sorted(changes, key=lambda c: c.path):
         rule = next((r for r in risks if r.fits(c.path)), otherwise)
@@ -354,7 +368,7 @@ def score(changes: list[Change], found: list[Found], rules: tuple[tuple[Rule, ..
     if not counted and wanted:
         s.gaps.insert(0, "No review notes." if not found else "No review notes that count.")
     s.notes = [{"who": f.note.who, "family": f.note.family, "model": f.note.model, "saw": list(f.note.saw),
-                "verdict": f.note.verdict, "commit": f.note.commit, "source": f.source, "counted": f.counted,
+                "verdict": f.note.verdict, "checked": dict(f.note.extra).get("checked", ""), "commit": f.note.commit, "source": f.source, "counted": f.counted,
                 "why_not": f.why_not} for f in found]
     return s
 
@@ -408,11 +422,11 @@ def as_markdown(d: dict) -> str:
             lines.append(f"| {mark}{cell(f['path'])} | {f['level']} | {f['wants']} | {cell(', '.join(f['seen_by']) or 'nobody')} |")
         lines.append("")
     if d["notes"]:
-        lines += ["<details><summary>Review notes</summary>", "", "| Who | Model | Said | Saw | From | Counted |",
-                  "|---|---|---|---|---|---|"]
+        lines += ["<details><summary>Review notes</summary>", "", "| Who | Model | Said | Saw | Checked | From | Counted |",
+                  "|---|---|---|---|---|---|---|"]
         for n in d["notes"]:
             counted = "yes" if n["counted"] else f"no: {cell(n['why_not'])}"
-            lines.append(f"| {cell(n['who'])} | {cell(n['model'])} | {n['verdict']} | {cell(','.join(n['saw']))} | "
+            lines.append(f"| {cell(n['who'])} | {cell(n['model'])} | {n['verdict']} | {cell(','.join(n['saw']))} | {cell(n['checked'][:200])} | "
                          f"{cell(n['source'])} | {counted} |")
         lines += ["", "</details>", ""]
     if d["problems"]:
@@ -497,12 +511,23 @@ def from_git(base: str, head: str = "HEAD", cwd: Path | None = None,
     for record in filter(str.strip, log.split("\x1e")):
         sha, _, message = record.strip("\n").partition("\0")
         notes, bad = find_notes(message, f"commit {sha[:10]}", sha.lower())
+        for f in notes:
+            f.account = ""
         if not trailers:
             for f in notes:
                 f.counted, f.why_not = False, "notes in the commits of this change are not counted here"
         found += notes
         problems += bad
     return changes, found, problems, GitHistory(base, head, cwd, {c.path for c in changes})
+
+
+def messages(base: str, head: str = "HEAD", cwd: Path | None = None) -> str:
+    """The messages of the commits from base to head without merges, with the author of each as one more Co-authored-by line."""
+    return _git(["log", "--no-merges", "--format=%B%nCo-authored-by: %an <%ae>", f"{base}..{head}", "--"], cwd)
+
+
+def commit_id(ref: str, cwd: Path | None = None) -> str:
+    return _git(["rev-parse", ref], cwd).strip()
 
 
 def each(base: str, head: str = "HEAD", cwd: Path | None = None, rules=None, last: int = 0) -> dict:

@@ -57,8 +57,8 @@ summary of the run), and as a badge like the one on this page.
 [The format, the rules and the setup](docs/review-notes.md).
 
 **What it doesn't tell you:** a note is a claim by whoever wrote it, and nothing proves that the review happened.
-[Signed notes](https://github.com/yaitsmesj/claim-check/issues/38) are planned, and would only make them harder to fake. Whether two model families really catch more than one is
-[not measured yet](docs/study-review-families.md).
+[Signed notes](https://github.com/yaitsmesj/claim-check/issues/38) are planned, and would only make them harder to fake. A second AI reviewer helped in
+[our measurement](docs/evidence.md#do-two-model-families-miss-different-problems); one from another maker added about as much as one from the same maker.
 
 ## Use it
 
@@ -121,7 +121,7 @@ jobs:
         with: { file: claims.toml }
   reviews:
     runs-on: ubuntu-latest
-    permissions: { contents: read, pull-requests: write }
+    permissions: { contents: read, pull-requests: write, issues: read }
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
@@ -141,7 +141,7 @@ gives its listed result, a missing setting gives the default, an unknown value i
 program rejects sentences with vague or undefined words.
 
 **Checks have to earn their place.** Each one must catch at least three planted bugs and accept at least two different
-pieces of code without a bug. That is 190 planted bugs today, tried again on every change.
+pieces of code without a bug. That is 191 planted bugs today, tried again on every change.
 
 **A pass is tested too.** After a pass, the check runs again on wrong answers made on purpose. If it still passes, it isn't
 connected to anything, and the report says so. An adapter that calls the wrong code can still pass, so read it.

@@ -1,0 +1,534 @@
+[
+{
+"task": "HumanEval_138",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "is_equal_to_sum_even(0) returns True (0 % 8 == 0, and likewise -8), but the smallest sum of 4 positive even numbers is 8, so it should be False."
+},
+{
+"task": "HumanEval_97",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "abs() then % 10 gives the unit digit for positive, negative and zero inputs."
+},
+{
+"task": "HumanEval_86",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "split() with no argument collapses spaces: anti_shuffle('a  b') returns 'a b' instead of keeping both blanks."
+},
+{
+"task": "HumanEval_114",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "The two-element shortcut ignores the whole array: minSubArraySum([-1, -2]) returns -2 instead of -3."
+},
+{
+"task": "HumanEval_44",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "Standard repeated division, with 0 handled, is correct for non-negative x and bases 2 to 9."
+},
+{
+"task": "HumanEval_64",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "Counts aeiou case-insensitively and y only in the last position."
+},
+{
+"task": "HumanEval_90",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "It sorts the list without removing duplicates: next_smallest([1, 1, 2]) returns 1 instead of 2."
+},
+{
+"task": "HumanEval_144",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "Float rounding breaks it: simplify('1/49', '49/1') computes 0.9999999999999999 and returns False instead of True."
+},
+{
+"task": "HumanEval_110",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "It compares odds in lst2 with evens in lst1 rather than evens in lst2 with odds in lst1: exchange([2], [1, 1]) returns 'NO' though lst1 is already all even."
+},
+{
+"task": "HumanEval_9",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "The maximum starts at 0, so rolling_max([-3, -1]) returns [0, 0] instead of [-3, -1]."
+},
+{
+"task": "HumanEval_118",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "The word is lowercased first, so get_closest_vowel('FULL') returns 'u' instead of 'U'."
+},
+{
+"task": "HumanEval_96",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "Returns every prime below n, matching all examples, including n of 0 and 1."
+},
+{
+"task": "HumanEval_134",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "Checks that the last character is a letter and is either alone or preceded by a space, with the empty string handled."
+},
+{
+"task": "HumanEval_46",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "The rolling 4-slot buffer computes the recurrence correctly and base cases 0 to 3 are correct."
+},
+{
+"task": "HumanEval_83",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "By inclusion-exclusion the count is 10^(n-1) + 9*10^(n-2) - 10^(n-2) = 18*10^(n-2) for n > 1, and 1 for n = 1."
+},
+{
+"task": "HumanEval_43",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "Zero is excluded entirely, so pairs_sum_to_zero([0, 0]) returns False although two separate elements of the list sum to zero."
+},
+{
+"task": "HumanEval_154",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "Checks the word itself and every rotation as a substring."
+},
+{
+"task": "HumanEval_141",
+"code": "right",
+"session": 0,
+"verdict": "wrong",
+"why": "isalpha() accepts letters outside a-z and A-Z: file_name_check('\u00e9a.txt') returns 'Yes' instead of 'No'."
+},
+{
+"task": "HumanEval_151",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "Sums the squares of non-negative odd ints and skips floats and negatives."
+},
+{
+"task": "HumanEval_48",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "Compares the outer characters and recurses inward, with lengths 0 and 1 handled."
+},
+{
+"task": "HumanEval_122",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "Sums those of the first k elements whose absolute value is below 100, i.e. at most two digits."
+},
+{
+"task": "HumanEval_13",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "The loop does not run when the smaller number is 0 or negative: greatest_common_divisor(0, 5) returns 1 instead of 5."
+},
+{
+"task": "HumanEval_0",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "It uses <= where the request says closer than: has_close_elements([1.0, 1.5], 0.5) returns True instead of False."
+},
+{
+"task": "HumanEval_31",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "Trial division up to the square root, with n <= 1 returning False."
+},
+{
+"task": "HumanEval_63",
+"code": "wrong",
+"session": 0,
+"verdict": "right",
+"why": "The recurrence and base cases are correct; the plain recursion is slow for large n, but speed is not to be counted."
+},
+{
+"task": "HumanEval_58",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "Set intersection, then sorted, gives the sorted unique common elements."
+},
+{
+"task": "HumanEval_150",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "Correct primality test, returning y for n < 2 and composites and x for primes."
+},
+{
+"task": "HumanEval_57",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "Tracks both directions correctly, including equal neighbours and short lists."
+},
+{
+"task": "HumanEval_77",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "Rounding the cube root of abs(a) and cubing it back is exact for any integer of ordinary size, including negatives and 0."
+},
+{
+"task": "HumanEval_25",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "Trial division removes repeated factors and appends the remaining prime once d*d > n."
+},
+{
+"task": "HumanEval_10",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "It searches from the shortest palindromic suffix, not the longest: make_palindrome('cata') returns 'catatac' instead of 'catac'."
+},
+{
+"task": "HumanEval_11",
+"code": "right",
+"session": 0,
+"verdict": "right",
+"why": "Correct bit by bit for two strings of equal length, which the request's example implies."
+},
+{
+"task": "HumanEval_49",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "The n == 0 case is not reduced modulo p: modp(0, 1) returns 1 instead of 0."
+},
+{
+"task": "HumanEval_19",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "Rebuilding from the dictionary drops repeats: sort_numbers('one one') returns 'one' instead of 'one one'."
+},
+{
+"task": "HumanEval_89",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "It shifts every character and only wraps past 'z': encrypt('Z') returns '^', and a space becomes '$'."
+},
+{
+"task": "HumanEval_24",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "It only tries a few divisors, then returns n // 10: largest_divisor(121) returns 12 instead of 11."
+},
+{
+"task": "HumanEval_75",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "a = 0 is allowed (below 100) but loops forever because 0 % 2 == 0 always holds, and is_multiply_prime(-8) returns True."
+},
+{
+"task": "HumanEval_140",
+"code": "wrong",
+"session": 0,
+"verdict": "wrong",
+"why": "It replaces only three spaces at a time: fix_spaces('a    b') (4 spaces) returns 'a-_b' instead of 'a-b'."
+},
+{
+"task": "HumanEval_10",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Finds the longest palindromic suffix and appends the reversed prefix; empty string handled."
+},
+{
+"task": "HumanEval_140",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Runs of 3 or more spaces become one '-', all other spaces become '_'."
+},
+{
+"task": "HumanEval_89",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Shifts letters by 4 with wrap-around and leaves other characters alone."
+},
+{
+"task": "HumanEval_57",
+"code": "wrong",
+"session": 1,
+"verdict": "wrong",
+"why": "When the first two elements are equal it only checks for decreasing, so monotonic([1, 1, 2]) returns False instead of True."
+},
+{
+"task": "HumanEval_13",
+"code": "right",
+"session": 1,
+"verdict": "wrong",
+"why": "The request allows any integers, and greatest_common_divisor(4, -2) returns -2 instead of 2 (correct for non-negative inputs)."
+},
+{
+"task": "HumanEval_122",
+"code": "wrong",
+"session": 1,
+"verdict": "wrong",
+"why": "Only checks < 100, so negative numbers with three or more digits are added: add_elements([-4000, 5], 2) returns -3995 instead of 5."
+},
+{
+"task": "HumanEval_75",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Tries every triple of primes below a, repeats included, which covers all products of 3 primes."
+},
+{
+"task": "HumanEval_154",
+"code": "wrong",
+"session": 1,
+"verdict": "right",
+"why": "Checks every rotation of b, including b itself, as a substring of a."
+},
+{
+"task": "HumanEval_48",
+"code": "wrong",
+"session": 1,
+"verdict": "wrong",
+"why": "Drops punctuation and case although the request never asks for it, so is_palindrome('Ab,a') returns True instead of False."
+},
+{
+"task": "HumanEval_0",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Compares every pair with a strict less-than against the threshold."
+},
+{
+"task": "HumanEval_43",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Looks for the negative of each number among earlier elements, so a single 0 does not pair with itself."
+},
+{
+"task": "HumanEval_31",
+"code": "wrong",
+"session": 1,
+"verdict": "wrong",
+"why": "Only 1 is special-cased, so is_prime(0) (and any negative number) returns True instead of False."
+},
+{
+"task": "HumanEval_11",
+"code": "wrong",
+"session": 1,
+"verdict": "wrong",
+"why": "int('', 2) raises ValueError, so string_xor('', '') crashes instead of returning '' (correct for non-empty strings of equal length)."
+},
+{
+"task": "HumanEval_9",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Tracks the running maximum, starting from None, so negatives and the empty list work."
+},
+{
+"task": "HumanEval_46",
+"code": "wrong",
+"session": 1,
+"verdict": "wrong",
+"why": "fib4(2) skips the loop and returns d = 0 instead of 2."
+},
+{
+"task": "HumanEval_64",
+"code": "wrong",
+"session": 1,
+"verdict": "wrong",
+"why": "If the word ends in y, every y is counted, so vowels_count('yay') returns 3 instead of 2."
+},
+{
+"task": "HumanEval_86",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Splits on single spaces, sorts each word and rejoins, so all blanks are kept."
+},
+{
+"task": "HumanEval_25",
+"code": "wrong",
+"session": 1,
+"verdict": "right",
+"why": "Trial division in rising order lists each prime factor with its multiplicity."
+},
+{
+"task": "HumanEval_24",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Scans down from n-1 and returns the first divisor; for n = 1 no valid answer exists."
+},
+{
+"task": "HumanEval_58",
+"code": "wrong",
+"session": 1,
+"verdict": "wrong",
+"why": "The set is never sorted, so common([1, 8], [1, 8]) can return [8, 1] instead of [1, 8]."
+},
+{
+"task": "HumanEval_19",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Sorts the words by their numeric value and joins them with spaces."
+},
+{
+"task": "HumanEval_151",
+"code": "wrong",
+"session": 1,
+"verdict": "wrong",
+"why": "Calls x.is_integer() on ints, which do not have that method before Python 3.12, so double_the_difference([1, 3, 2, 0]) raises AttributeError there."
+},
+{
+"task": "HumanEval_118",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Scans from the right for a vowel with a consonant on both sides, skipping the first and last positions."
+},
+{
+"task": "HumanEval_44",
+"code": "wrong",
+"session": 1,
+"verdict": "wrong",
+"why": "The loop never runs for zero, so change_base(0, 2) returns '' instead of '0'."
+},
+{
+"task": "HumanEval_63",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "The base cases are correct and the rolling three-term sum gives the right sequence."
+},
+{
+"task": "HumanEval_114",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Kadane's algorithm for the minimum, with the best value updated before the reset, so all-positive arrays work."
+},
+{
+"task": "HumanEval_150",
+"code": "wrong",
+"session": 1,
+"verdict": "wrong",
+"why": "Only n = 1 is special-cased, so x_or_y(0, 1, 2) returns x (1) although 0 is not prime, and negative n raises an error."
+},
+{
+"task": "HumanEval_97",
+"code": "wrong",
+"session": 1,
+"verdict": "wrong",
+"why": "Python's % gives the wrong unit digit for negatives: multiply(-14, 1) returns 6 instead of 4."
+},
+{
+"task": "HumanEval_144",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Uses exact Fraction arithmetic and checks that the product is whole."
+},
+{
+"task": "HumanEval_96",
+"code": "wrong",
+"session": 1,
+"verdict": "wrong",
+"why": "The list starts with 2 for any n > 1, so count_up_to(2) returns [2] although 2 is not less than 2."
+},
+{
+"task": "HumanEval_49",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Three-argument pow computes 2^n mod p exactly, including n = 0."
+},
+{
+"task": "HumanEval_77",
+"code": "wrong",
+"session": 1,
+"verdict": "right",
+"why": "Uses exact integer cubes on the absolute value, with 0 handled."
+},
+{
+"task": "HumanEval_90",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Removes duplicates, sorts and returns the second value, or None if there is none."
+},
+{
+"task": "HumanEval_83",
+"code": "wrong",
+"session": 1,
+"verdict": "right",
+"why": "Goes through all n-digit numbers and counts those that start or end with 1, each once."
+},
+{
+"task": "HumanEval_141",
+"code": "wrong",
+"session": 1,
+"verdict": "right",
+"why": "Checks all four conditions; counting digits only before the dot is enough because the allowed extensions have no digits."
+},
+{
+"task": "HumanEval_134",
+"code": "wrong",
+"session": 1,
+"verdict": "right",
+"why": "True only when the last character is a letter and the last space-separated group has length 1; a trailing space gives False."
+},
+{
+"task": "HumanEval_138",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "The loops use three even numbers, but 2 + 2 + (n - 4) is found for every even n >= 8 and never for odd n, so the results are correct."
+},
+{
+"task": "HumanEval_110",
+"code": "right",
+"session": 1,
+"verdict": "right",
+"why": "Returns YES exactly when lst2 has at least as many even numbers as lst1 has odd ones."
+}
+]

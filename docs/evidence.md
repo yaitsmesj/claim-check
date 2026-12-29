@@ -1,6 +1,8 @@
 # What we measured
 
-Small experiments, done while building version 0.1. The first three used the 32 intents that existed then; there are 48 now. They guided the design. They don't prove that the idea works for you.
+Small experiments. The first three used the 32 intents that existed while building version 0.1; there are 48 now. They guided the design. They don't prove that the idea works for you.
+
+**In short:** on data by others, the claims notice some real bugs and few of the subtle ones in small functions, where ordinary tests do much better. Use them next to your tests, not instead.
 
 ## Do requests repeat?
 
@@ -58,15 +60,95 @@ not the bug or the fix. It chose claims and wrote an adapter. We then ran them o
 | The fixed code was still flagged for something | **15** |
 | Noticed the bug, and nothing flagged after the fix | 9 |
 
-So most bugs were missed, and half of the fixed versions still raised an alarm. We have not sorted out how many of those 15
-are false alarms and how many are other real problems. An earlier try on 10 bugs that we picked caught 7, with 4 fixed versions
-flagged. Picked bugs flatter, so use the 30.
+So most bugs were missed. An earlier try on 10 bugs that we picked caught 7, with 4 fixed versions flagged. Picked bugs flatter,
+so use the 30.
 
-*Limits: one AI, one try for each bug, only Python, December 2026.*
+**On 2026-12-30 we ran the same claims again** on the newest code (`d588afa`) and on the first version. All 30 results are the same.
+The fixes since then were about other things.
+
+**What the 15 flags are.** Two AI sessions looked at each flag without seeing each other's answer. They agreed on all 15. They
+are the same model, so that is less than two opinions; we repeated 8 of the 9 real problems by hand.
+
+| Why the fixed version was flagged | Of 15 |
+|---|---|
+| Another real problem in that code, such as `--retries 0`, which breaks the command | **9** |
+| A mistake in the claim or the adapter | 4 |
+| Old code on a newer Python | 1 |
+| People could disagree | 1 |
+
+So 4 to 6 of the 30 fixed versions (13% to 20%) got a false alarm, not 15.
+*Limits: one AI, one try for each bug, only Python. [All labels with reasons](../experiments/outside/results/bugsinpy_flags.json).*
+
+## Do they catch AI code that looks done but is wrong?
+
+Rarely, for small functions that compute an answer. [HumanEval+](https://github.com/evalplus/evalplus) has small tasks, many test
+inputs, and code that AI models wrote. We took the 38 tasks where a published answer passes the original tests and is still wrong.
+Fresh AI sessions saw only the request, never the code.
+
+| Way to check | Wrong code noticed, of 38 | Right AI code flagged, of 38 |
+|---|---|---|
+| Claims, ready-made intents only | **6** (16%, range 7 to 30) | 1 |
+| Ordinary tests, written by the same AI | **26** (68%, range 53 to 81) | 3 |
+| The same AI reads the code | **31** (82%, range 67 to 91) | 2 |
+
+The claims noticed nothing that the other two missed. The reason is a gap that we knew
+([#19](https://github.com/yaitsmesj/claim-check/issues/19)): no intent says "for this input, the answer is that". For 12 tasks
+nothing fitted, and for 14 the claims could only say "it gives an answer". Where a claim looked at the answer itself, 6 of 12 were
+noticed. (That last split was made after seeing the results.)
+*Limits: small, well-known tasks that the AI may have seen in training, one try for each, older AI models wrote the code.*
+
+**What to take from it:** for code that computes something, write ordinary tests. These tasks have no payments, sign-in or cache, where most intents
+are. We found no public set of such bugs, so for those there is no outside number yet.
+
+## Does the same claim work in another language?
+
+Yes, with care. [QuixBugs](https://github.com/jkoppel/QuixBugs) has the same small programs with the same bug in Python and in
+Java. We drew 20, and used the same claims for both.
+
+| | Python | Java |
+|---|---|---|
+| Bug noticed, of 20 | **14** (range 48% to 85%) | **11** (range 34% to 74%) |
+| Right program flagged | 0 | 4 |
+
+Two of the four flags in Java are numbers too big for a Java `int`: our inputs were wrong for that language. The other two are real:
+QuixBugs' own corrected `shunting_yard` in Java gets `1 - 8 / 4 * 2` wrong, and its `wrap` never ends for some texts.
+*Limits: well-known programs, and most of these bugs crash or never end, which is the easy kind. The AI had probably seen them.*
+
+## Do two model families miss different problems?
+
+We see no sign of it. [Code Review Bench](https://github.com/withmartian/code-review-benchmark) has 50 real pull requests and what
+many AI reviewers said about them. We used 158 known problems and the six reviewers whose maker is clear.
+
+- A second reviewer helps: together, two find about 15 more of every 100 problems than the better one alone.
+- It doesn't matter much whose model it is: 14 more with the same maker, 15 more with another one. Problems missed by both, compared with
+  what chance gives: 0.98 times as many across makers as within one (range 0.92 to 1.04).
+
+By the limits in [our own plan](study-review-families.md), that speaks for asking for two *reviewers*, not two *families*. A study with more data
+points the same way: three runs of one model found 68.0% and 53.6% of the bugs in its two tests, three different models 66.8% and 52.8%
+([arXiv 2610.13668](https://arxiv.org/abs/2610.13668), table 3).
+*Limits: six reviewers, and those of one maker are different tools, not two runs of the same one. For two of them the maker is known only
+from the name. AI judges decided what counts as found.*
+
+## Is the project itself looked after?
+
+[OpenSSF Scorecard](https://github.com/ossf/scorecard) 5.7.0 gives **7.6 of 10** for the 11 checks that it can do on a copy of the code
+(`d588afa`). Lowest: no fuzzing (0), no static analysis (0), security policy (3). It says nothing about whether the checks are good.
+
+## Repeat it
+
+The [method](../experiments/outside/PROTOCOL.md) was written and pushed before the first score. One command for each test downloads the public data and prints the table:
+
+```bash
+python experiments/outside/repeat.py ai-code     # or: languages, old-bugs, reviewers
+```
+
+It runs code by AI models and strangers, so use a computer or container that you can throw away.
 
 ## Not measured yet
 
+- The packs for payments, sign-in, caches and uploads on real bugs by others. That is where the tool should be strongest.
+- Claims written by people. All of the above were written by one AI.
 - Whether people decide better with this report than with a normal review.
 - Whether people read "passed" as more than it says.
 
-These matter more than anything above. If you can help with one, please do.
+The last two matter more than anything above. If you can help with one, please do.

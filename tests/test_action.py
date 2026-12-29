@@ -26,9 +26,14 @@ class Action(unittest.TestCase):
             folder.mkdir(parents=True)
         (self.temp / "bin" / "python").symlink_to(sys.executable)
         gh = self.temp / "bin" / "gh"
-        gh.write_text('#!/bin/sh\ncat "$RUNNER_TEMP/comments.json"\n')
+        gh.write_text('#!/bin/sh\nfor a; do case "$a" in */pulls/*/reviews) cat "$RUNNER_TEMP/pressed.json"; exit;; '
+                      '*/pulls/*/commits) echo bob; exit;; '
+                      '*/issues/[0-9]*/comments) cat "$RUNNER_TEMP/comments.json"; exit;; '
+                      '*/issues/[0-9]*) echo "$a" >> "$RUNNER_TEMP/asked"; cat "$RUNNER_TEMP/issue.json"; exit;; esac; done\n')
         gh.chmod(0o755)
         (self.temp / "comments.json").write_text("[]")
+        (self.temp / "pressed.json").write_text("[]")
+        (self.temp / "event.json").write_text('{"pull_request": {"body": null}}')
         self.env = {**os.environ, "PATH": f"{self.temp / 'bin'}{os.pathsep}{os.environ['PATH']}", "CODE": str(ROOT),
                     "RUNNER_TEMP": str(self.temp), "GITHUB_STEP_SUMMARY": str(self.temp / "summary.md"),
                     "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@x", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@x",
@@ -60,7 +65,7 @@ class Action(unittest.TestCase):
         calls = re.findall(r"\bpython (?=-)(.*)", "\n".join(STEPS))
         self.assertGreaterEqual(len(calls), 3)
         for call in calls:
-            self.assertTrue(call.startswith("-P "), call)
+            self.assertTrue(call.startswith(("-P ", "-I ")), call)
 
     def test_the_token_and_the_code_of_the_project_stay_apart(self):
         self.assertIn("GH_TOKEN", TEXT)
@@ -69,7 +74,8 @@ class Action(unittest.TestCase):
 
     def reviews(self, base, head, **env):
         return self.bash(REVIEWS, **{"BASE_SHA": base, "HEAD_SHA": head, "PR": "1", "REPO": "o/r", "HEAD_REPO": "fork/r",
-                                     "RULES": "", "STRICT": "true", "COMMENT": "false", "BOTS": "github-actions[bot]", **env})
+                                     "RULES": "", "STRICT": "true", "COMMENT": "false", "BOTS": "github-actions[bot]",
+                                     "OPENED_BY": "ann", "GITHUB_EVENT_PATH": str(self.temp / "event.json"), **env})
 
     def test_a_change_is_judged_by_the_rules_it_goes_into(self):
         self.git("init", "-q", "-b", "main")
@@ -89,6 +95,38 @@ class Action(unittest.TestCase):
             with self.subTest(login):
                 done = self.reviews(base, head)
                 self.assertEqual(done.returncode, code, done.stderr)
+
+    def test_what_an_issue_asks_for_and_a_review_by_button(self):
+        self.git("init", "-q", "-b", "main")
+        base = self.commit("start", b_dot_py="x\n")
+        head = self.commit("change", a_dot_py="x\n")
+        (self.temp / "issue.json").write_text(json.dumps(
+            {"number": 7, "body": "### Who this suits\n- **Review by:** person: knows caches"}))
+        text = "Closes #7, fixes: #8, closes #7. Not #9; $(touch hacked) `touch hacked` closes #1234567890123" + "é" * 200_000
+        (self.temp / "event.json").write_text(json.dumps({"pull_request": {"body": text}}))
+        self.assertEqual(self.reviews(base, head).returncode, 1)
+        self.assertEqual((self.temp / "asked").read_text().split(), ["repos/o/r/issues/7", "repos/o/r/issues/8"])
+        self.assertFalse((self.root / "hacked").exists())
+        self.assertIn("asks for a review by person: knows caches", (self.temp / "summary.md").read_text())
+        (self.temp / "pressed.json").write_text(json.dumps([[{
+            "state": "APPROVED", "body": "Ran it twice, a.py is fine", "commit_id": head, "submitted_at": "2026-12-29T10:00:00Z",
+            "user": {"login": "Bea", "type": "User"}, "author_association": "MEMBER"}]]))
+        self.assertNotIn("bob reads it", (self.temp / "summary.md").read_text())
+        (self.temp / "event.json").write_text(json.dumps({"pull_request": {"body": "Closes #7"}}))
+        done = self.reviews(base, head)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("Review breadth: 3 of 5", (self.temp / "summary.md").read_text())
+
+    def test_it_says_what_it_could_not_read(self):
+        self.git("init", "-q", "-b", "main")
+        base = self.commit("start", b_dot_py="x\n")
+        head = self.commit("change\n\nCo-authored-by: Claude <noreply@anthropic.com>", a_dot_py="x\n")
+        (self.temp / "bin" / "gh").write_text("#!/bin/sh\necho '{\"message\": \"rate limit\"}'\nexit 1\n")
+        (self.root / "json.py").write_text("print('hacked')\n")
+        self.reviews(base, head, PYTHONPATH=str(self.root))
+        self.assertNotIn("limit", (self.temp / "summary.md").read_text())
+        self.assertNotIn("hacked", (self.temp / "summary.md").read_text())
+        self.assertIn("**Could not read:** comments, reviews, authors, so", (self.temp / "summary.md").read_text())
 
     def test_run_keeps_the_exit_code(self):
         (self.root / "claims.toml").write_text('no_check = ["x"]\n')

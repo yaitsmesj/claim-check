@@ -14,7 +14,12 @@ def check(ctx, reset, sign_up, sign_in, save, read):
         back = read.call(sessions[owner], saved.value)
         if not back.ok or not equal(back.value, text):
             ctx.fail(f"{owner} can't read their own text: {back.describe()}")
-        for who, session in ((other, sessions[other]), ("a visitor", "made-up-session")):
+        visitors = (
+            ("a visitor", "made-up-session"),
+            ("a visitor with no session", None),
+            ("a visitor with an empty text session", ""),
+        )
+        for who, session in ((other, sessions[other]), *visitors):
             ctx.case()
             seen = read.call(session, saved.value)
             if not refused(seen):

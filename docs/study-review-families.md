@@ -93,6 +93,12 @@ real study needs bugs of kind 2 and 3 above, and the 4 mistakes that no claim no
 Data: [pilot-2026-12-29.json](../experiments/review_families/pilot-2026-12-29.json). To make the same changes:
 `python experiments/review_families/make_pilot.py OUT_FOLDER`.
 
+## A look at data by others, 2026-12-30
+
+In a public benchmark, reviewers of different makers did not miss more *different* problems than reviewers of the same maker: 0.98 times, range 0.92 to
+1.04. By the limits above that is "clearly near 1". It is not the controlled study: the reviewers are different tools, not runs of one
+prompt. [Numbers and limits](evidence.md#do-two-model-families-miss-different-problems).
+
 ## What it costs
 
 | Part | Cost | Who |
