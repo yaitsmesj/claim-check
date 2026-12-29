@@ -78,18 +78,21 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
 
+def _print(text: str) -> None:
+    try:
+        print(text, end="")
+    except UnicodeEncodeError:
+        # Escape only unprintable characters without changing the caller's stream.
+        encoding = sys.stdout.encoding
+        print(text.encode(encoding, "backslashreplace").decode(encoding), end="")
+
+
 def _run(a) -> int:
     result = run_file(a.file, a.timeout)
     if a.format == "json":
         print(json.dumps(result, indent=2))
     else:
-        text = (report.as_markdown if a.format == "markdown" else report.as_text)(result)
-        try:
-            print(text, end="")
-        except UnicodeEncodeError:
-            # Escape only unprintable characters without changing the caller's stream.
-            encoding = sys.stdout.encoding
-            print(text.encode(encoding, "backslashreplace").decode(encoding), end="")
+        _print((report.as_markdown if a.format == "markdown" else report.as_text)(result))
     return report.exit_code(result, a.strict)
 
 
@@ -218,7 +221,7 @@ def _reviews(a) -> int:
         d = reviews.each(a.base, a.head, rules=rules, last=max(a.last, 0))
         out = {"text": reviews.each_as_text, "markdown": reviews.each_as_markdown, "badge": reviews.each_as_badge,
                "json": lambda d: json.dumps(d, indent=2) + "\n"}[a.format](d)
-        print(out, end="")
+        _print(out)
         return 1 if a.strict and d["without_gaps"] < len(d["changes"]) else 0
     changes, found, problems, history = reviews.from_git(a.base, a.head, trailers=not a.no_trailers)
     for path in a.notes:
@@ -234,7 +237,7 @@ def _reviews(a) -> int:
     result = reviews.score(changes, found, rules, history, problems).to_dict()
     out = {"text": reviews.as_text, "markdown": reviews.as_markdown, "badge": reviews.as_badge,
            "json": lambda d: json.dumps(d, indent=2) + "\n"}[a.format](result)
-    print(out, end="")
+    _print(out)
     return 1 if a.strict and result["gaps"] else 0
 
 
@@ -242,5 +245,5 @@ def _note(a) -> int:
     saw = tuple(p.strip().removeprefix("./") for p in a.saw.split(","))
     family = a.family.lower() or reviews.maker(a.model)
     note = reviews.Note(family, saw, a.verdict, a.model, a.reviewer.lower(), a.commit.lower())
-    print(reviews.format_note(note))
+    _print(reviews.format_note(note) + "\n")
     return 0
