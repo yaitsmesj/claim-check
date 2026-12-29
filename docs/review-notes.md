@@ -44,7 +44,7 @@ the squashed one. A note in a commit covers the change up to that commit. Files 
 looks as fresh as the merge.
 
 Whoever writes a commit writes its notes. In a pull request from a fork, that is a stranger, so use `--no-trailers`
-there: the notes are shown and not counted. The action does this for you.
+there: the notes are shown and not counted.
 
 **In a pull request comment.** Write the same line, with `commit=`. Only comments by maintainers (owner, member,
 collaborator) and bots count. Others are listed as *not counted*. Comments are lost when the pull request is merged, so
@@ -68,7 +68,7 @@ When one reviewer left several notes, the newest decides: the one about the late
   `claude-sonnet-5` are one reviewer. Each person is one.
 - **Coverage:** which changed files each reviewer saw, and which changed after the review.
 - **Risk:** files about sign-in, sessions, tokens, secrets, payments, permissions and admin, and workflows, lock files,
-  requirements, Dockerfiles and migrations, want 2. Docs and `.md` files want none. Everything else wants 1. A word counts
+  requirements, Dockerfiles and migrations, want 2, even in `docs/`. Other docs and `.md` files want none. Everything else wants 1. A word counts
   only as a whole word of the path: `src/auth/api.py` and `authService.ts` are high risk, `author.py` and
   `tokenizer.py` are not.
 

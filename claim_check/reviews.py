@@ -179,14 +179,17 @@ class Rule:
 
 def words_of(path: str) -> set[str]:
     """The words in a path: src/authService/sign_in.py has src, auth, service, sign, in and py."""
-    return set(re.split(r"[^a-z0-9]+", re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", path).lower())) - {""}
+    path = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", path)
+    path = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1 \2", path)  # JWTToken: JWT, Token
+    path = re.sub(r"([A-Za-z])([0-9])|([0-9])([A-Za-z])", r"\1\3 \2\4", path)  # oauth2: oauth, 2
+    return set(re.split(r"[^a-z0-9]+", path.lower())) - {""}
 
 
 DEFAULT_RULES = (
-    Rule("low", 0, ("docs/**", "**/*.md", "**/LICENSE", "**/NOTICE")),
     Rule("high", 2, (".github/**", "**/action.yml", "**/action.yaml", "**/Dockerfile", "**/requirements*.txt",
-                     "**/*.lock", "**/package-lock.json", "**/pnpm-lock.yaml", "**/go.sum", "**/migrations/**"),
-         ("auth", "oauth", "login", "logout", "signin", "signup", "sign", "token", "tokens", "jwt", "session", "sessions", "password", "passwords",
+                     "**/*.lock", "**/package-lock.json", "**/pnpm-lock.yaml", "**/go.sum", "**/migrations/**")),
+    Rule("low", 0, ("docs/**", "**/*.md", "**/LICENSE", "**/NOTICE")),
+    Rule("high", 2, (), ("auth", "oauth", "login", "logout", "signin", "signup", "sign", "token", "tokens", "jwt", "session", "sessions", "password", "passwords",
           "secret", "secrets", "credential", "credentials", "crypto", "encrypt", "decrypt", "payment", "payments",
           "billing", "checkout", "refund", "refunds", "permission", "permissions", "acl", "sudo", "admin")),
 )
@@ -311,7 +314,7 @@ def score(changes: list[Change], found: list[Found], rules: tuple[tuple[Rule, ..
                              f"commit {f.note.commit} is too short: more than one commit starts with it")
             else:
                 f.note = replace(f.note, commit=hits[0])
-    for family in sorted({f.note.family for f in found} - KNOWN_FAMILIES):
+    for family in sorted({f.note.family for f in found if f.counted} - KNOWN_FAMILIES):
         s.problems.append(f"family {family} is not one we know. It still counts; check the spelling.")
     # Oldest first, so the last note of a reviewer is the newest. A note without a commit is about the last commit.
     counted = sorted((f for f in found if f.counted),
@@ -375,7 +378,7 @@ def as_text(d: dict) -> str:
             why = "" if n["counted"] else f"  NOT COUNTED: {n['why_not']}"
             lines.append(f"  {n['who']} {n['model']} said {n['verdict']}, saw {','.join(n['saw'])}; {n['source']}{why}")
     if d["problems"]:
-        lines += ["", "Notes that could not be read:", *(f"- {p}" for p in d["problems"])]
+        lines += ["", "Problems:", *(f"- {p}" for p in d["problems"])]
     lines += ["", "A note is a claim by whoever wrote it. Nothing here checks that the review happened."]
     return "\n".join(lines) + "\n"
 
@@ -384,7 +387,8 @@ def as_markdown(d: dict) -> str:
     def cell(text) -> str:
         # Paths and notes come from whoever wrote them: no HTML, links, pictures, @-mentions or broken tables.
         text = re.sub(r"[\r\n\t\x00-\x1f]", " ", str(text)).replace("&", "&amp;").replace("<", "&lt;")
-        return re.sub(r"([\\`*_{}\[\]()#!|~>])", r"\\\1", text).replace("@", "@&#8203;")
+        text = re.sub(r"([\\`*_{}\[\]()#!|~>])", r"\\\1", text).replace("@", "@&#8203;")
+        return re.sub(r"(?i)(://|www\.)", lambda m: m.group(1)[0] + "&#8203;" + m.group(1)[1:], text)  # no bare links
 
     lines = ["<!-- claim-check reviews -->", f"**Reviews: {headline(d)}**", ""]
     if d["gaps"]:
@@ -404,7 +408,7 @@ def as_markdown(d: dict) -> str:
                          f"{cell(n['source'])} | {counted} |")
         lines += ["", "</details>", ""]
     if d["problems"]:
-        lines += ["Notes that could not be read:", *(f"- {cell(p)}" for p in d["problems"]), ""]
+        lines += ["Problems:", *(f"- {cell(p)}" for p in d["problems"]), ""]
     lines.append("_A note is a claim by whoever wrote it. [How review notes work](https://github.com/yaitsmesj/claim-check/blob/main/docs/review-notes.md)_")
     return "\n".join(lines) + "\n"
 

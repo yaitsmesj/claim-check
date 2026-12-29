@@ -219,11 +219,13 @@ class Scoring(unittest.TestCase):
         level = {c["path"]: c["level"] for c in score([Change(p) for p in [
             "src/auth/handlers.py", "src/authService.ts", "lib/sign_in.py", "tokenizer.py", "author.py", "AUTHORS.md",
             "docs/auth.md", "requirements.txt", "requirements-dev.txt", ".github/workflows/ci.yml", "uv.lock",
-            "payments/api.py", "src/cart.py", "db/migrations/001.sql"]], []).files}
+            "payments/api.py", "src/cart.py", "db/migrations/001.sql", "oauth2/cb.py", "JWTToken.ts",
+            "OAuth2Client.java", "docs/requirements.txt"]], []).files}
         self.assertEqual({p for p, l in level.items() if l == "high"},
                          {"src/auth/handlers.py", "src/authService.ts", "lib/sign_in.py", "requirements.txt",
                           "requirements-dev.txt", ".github/workflows/ci.yml", "uv.lock", "payments/api.py",
-                          "db/migrations/001.sql"})
+                          "db/migrations/001.sql", "oauth2/cb.py", "JWTToken.ts", "OAuth2Client.java",
+                          "docs/requirements.txt"})
         self.assertEqual({p for p, l in level.items() if l == "low"}, {"AUTHORS.md", "docs/auth.md"})
 
     def test_spelling(self):
@@ -285,6 +287,10 @@ class Scoring(unittest.TestCase):
             False, "x")]).to_dict())
         self.assertNotIn("![x](", md)
         self.assertNotIn("[ok](", md)
+        md = reviews.as_markdown(score([Change("a.py")], [found("family=human; reviewer=x; model=https://e.example; "
+                                                                "saw=all; verdict=approve; see=www.e.example")]).to_dict())
+        self.assertNotIn("https://e.example", md)
+        self.assertNotIn("www.e", md)
         self.assertNotIn("\r", md)
 
 
