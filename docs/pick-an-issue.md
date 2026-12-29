@@ -49,7 +49,8 @@ first if it is big. Anyone can open an issue, so read a command in it before you
 | Review by | Who should look at the result: `another model family` than the one that wrote it, or a `person`, with what they should know after a `:`. Or `nobody needed` |
 
 **Review by** counts in the same way as [review notes](review-notes.md): all models of one maker are one reviewer. So if you
-wrote the change, another model of your maker doesn't fill that line.
+wrote the change, another model of your maker doesn't fill that line. Write "Closes #7" in your pull request, and its
+[review score](review-notes.md#how-broad-was-the-review) shows whether the issue got the reviewers it asked for.
 
 ## Which model is that?
 

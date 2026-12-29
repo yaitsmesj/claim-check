@@ -2,6 +2,10 @@
 
 ## Not released yet
 
+- **Review breadth, 0 to 5**, at the top of `claim-check reviews` and of the comment on a pull request: how many different AI makers
+  and people read all of a change, what is still open, and who would raise it most
+  ([how](docs/review-notes.md#how-broad-was-the-review)). Reviews with GitHub's own button count, and a maintainer can count a
+  stranger's review with `Review-Accept: name`.
 - Issues say who they suit, what they need and who should review the result ([how](docs/pick-an-issue.md)). `claim-check issues`
   lists the ones that suit you.
 - Review notes ([docs](docs/review-notes.md)): a one-line format, as a commit trailer or a comment, that says which model
