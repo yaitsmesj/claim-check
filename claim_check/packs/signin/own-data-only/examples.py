@@ -28,3 +28,10 @@ class Quiet(Accounts):
 def bugs():
     for bug in ['any user can read', 'anyone can read', 'nobody can read']:
         yield bug, Accounts(bug).args(*NAMES)
+
+    class NoSession(Accounts):
+        def read(self, session, note):
+            owner, text = self.notes[note]
+            return text if not session or self.sessions.get(session) == owner else None
+
+    yield "an empty session may read everything", NoSession().args(*NAMES)
