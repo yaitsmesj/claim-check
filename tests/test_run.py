@@ -218,7 +218,7 @@ class Commands(Files):
         self.assertLessEqual(set(shown["claims"][0]), set(row))
         for name in set(row) - set(shown["claims"][0]):
             self.assertIn(f"`{name}`", page)
-        for name in re.findall(r"`([a-z]+/[a-z-]+)`", page):
+        for name in set(re.findall(r"`([a-z]+/[a-z-]+)`", page)) - {"yaitsmesj/claim-check"}:
             self.assertEqual(call("show", name)[0], 0, name)
         for line in re.findall(r"^ *(claim-check start .*)$", page, re.M):
             os.chdir(self.folder)

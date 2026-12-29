@@ -9,20 +9,15 @@ claim-check is a set of tools for that question. It shows what holds, who looked
 
 ![Two parts. Claim checks: does it do what I asked? Multi-model review: who looked at it? Both show what nobody checked or reviewed.](docs/images/two-parts.svg)
 
-| Part | Your question | What it does |
-|---|---|---|
-| **[Claim checks](#claim-checks)** | Does it do what I asked? | Splits the request into small, exact claims and tests each one with ordinary code, not with another AI |
-| **[Multi-model review](#multi-model-review)** | Who looked at it? | Shows which AI model families and people reviewed a change, which files nobody saw, and which risky files need another look |
+| Part | What it does | Use it for | Not for |
+|---|---|---|---|
+| **[Claim checks](#claim-checks)** | Splits the request into small, exact claims and tests each one with ordinary code, not with another AI | Payments, sign-in, caches, uploads, retries, settings, lists: code that a program can call | How a page looks, a static site, speed, a security audit |
+| **[Multi-model review](#multi-model-review)** | Shows which AI model families and people reviewed a change, which files nobody saw, and which risky ones need another look | Changes in git that AIs write or review | Proof that a review happened. It reads notes and runs no model |
 
-| | Use it for | Not for |
-|---|---|---|
-| **Claim checks** | Payments, sign-in, caches, uploads, retries, settings, lists: code that a program can call | How a page looks, a static site, speed, a security audit |
-| **Multi-model review** | Changes in git that AIs write or review | Proof that a review happened: a note is a claim. It reads notes and runs no model |
+Use one or both. More tools for the same question can join: [roadmap](docs/roadmap.md).
 
 **How good is it?** On 30 random bugs from real projects, claim checks noticed 12, and still flagged 15 of the 30 fixed versions.
 Use it next to your own tests. [Everything we measured](docs/evidence.md).
-
-Use one or both. More tools for the same question can join: [roadmap](docs/roadmap.md).
 
 **Are you an AI agent?** [The guide for agents](docs/for-agents.md) says when each part fits, when it doesn't, and how to set it
 up.
