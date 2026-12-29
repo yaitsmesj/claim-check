@@ -14,6 +14,14 @@ claim-check is a set of tools for that question. It shows what holds, who looked
 | **[Claim checks](#claim-checks)** | Does it do what I asked? | Splits the request into small, exact claims and tests each one with ordinary code, not with another AI |
 | **[Multi-model review](#multi-model-review)** | Who looked at it? | Shows which AI model families and people reviewed a change, which files nobody saw, and which risky files need another look |
 
+| | Use it for | Not for |
+|---|---|---|
+| **Claim checks** | Payments, sign-in, caches, uploads, retries, settings, lists: code that a program can call | How a page looks, a static site, speed, a security audit |
+| **Multi-model review** | Changes in git that AIs write or review | Proof that a review happened: a note is a claim. It reads notes and runs no model |
+
+**How good is it?** On 30 random bugs from real projects, claim checks noticed 12, and still flagged 15 of the 30 fixed versions.
+Use it next to your own tests. [Everything we measured](docs/evidence.md).
+
 Use one or both. More tools for the same question can join: [roadmap](docs/roadmap.md).
 
 **Are you an AI agent?** [The guide for agents](docs/for-agents.md) says when each part fits, when it doesn't, and how to set it
@@ -38,22 +46,23 @@ Two walkthroughs with pictures: **[a refund that pays out too much](docs/walkthr
 ## Multi-model review
 
 One AI often reviews what another AI wrote. Two reviews by the same model can share a blind spot, and a file that no reviewer
-opened looks just like one that passed. A one-line *review note* in a commit or a comment records who reviewed what:
+opened looks just like one that passed. A one-line *review note* in the commit message records who reviewed what:
 
 ```text
 Review-Note: family=openai; model=gpt-6; saw=src/prices.py; verdict=changes
 ```
 
-`claim-check reviews` reads the notes and shows the gaps. Your own reviewers write them, AI or human: it works with any model
-and asks no AI itself.
+`claim-check reviews` reads the notes and shows the gaps. Your own reviewers write them, AI or human. Without notes, all it can
+say is that nothing is known.
 
 ![The report. 2 independent reviewers. The login file is high risk and only one model family saw it. Nobody saw the search file. One reviewer asks for changes.](docs/images/reviews-gaps.svg)
 
-It also works on every pull request, as one comment, and as a badge like the one on this page.
+It also works on every pull request, where it reads notes in comments too and answers with one comment (from a fork, only in the
+summary of the run), and as a badge like the one on this page.
 [The format, the rules and the setup](docs/review-notes.md).
 
-**What it doesn't tell you:** a note is a claim by whoever wrote it, and nobody checks that the review really happened until
-[notes can be signed](https://github.com/yaitsmesj/claim-check/issues/38). Whether two model families really catch more than one is
+**What it doesn't tell you:** a note is a claim by whoever wrote it, and nothing proves that the review happened.
+[Signed notes](https://github.com/yaitsmesj/claim-check/issues/38) are planned, and would only make them harder to fake. Whether two model families really catch more than one is
 [not measured yet](docs/study-review-families.md).
 
 ## Use it
@@ -91,7 +100,7 @@ claim-check reviews --base origin/main
 | `claim-check compare` | Two people or AIs split the same request: where do they differ? |
 | `claim-check new`, `gate` | Making your own checks, and testing the checks themselves |
 | `claim-check reviews`, `note` | Seeing who reviewed a change and what is left, and writing a review note |
-| [GitHub action](docs/get-started.md#6-run-it-on-every-pull-request) | Both parts on every pull request |
+| [GitHub action](docs/get-started.md#6-run-it-on-every-pull-request) | Claim checks on every pull request. [For reviews](docs/review-notes.md#on-every-pull-request) |
 | [Guide for AI agents](docs/for-agents.md) | Fit, setup without questions, exit codes and JSON |
 | [Skill for coding assistants](skills/claim-check/SKILL.md) | Letting your AI choose claims and write the adapter |
 
@@ -106,8 +115,8 @@ program rejects sentences with vague or undefined words.
 **Checks have to earn their place.** Each one must catch at least three planted bugs and accept at least two different
 pieces of code without a bug. That is 176 planted bugs today, tried again on every change.
 
-**Checks can't pass by accident.** After a pass, the check runs again on wrong answers made on purpose. If it still passes,
-it isn't connected to your code, and the report says so.
+**A pass is tested too.** After a pass, the check runs again on wrong answers made on purpose. If it still passes, it isn't
+connected to anything, and the report says so. An adapter that calls the wrong code can still pass, so read it.
 
 **Gaps are part of the answer.** Looks, wording and product choices are yours, and are listed as yours. Things a program
 could check, but doesn't yet, are listed as unchecked.
@@ -131,5 +140,6 @@ one folder: a sentence, a check and a few planted bugs. [Ways to help](CONTRIBUT
 [Does it check itself?](docs/self-check.md) · [Roadmap](docs/roadmap.md) · [Who decides](GOVERNANCE.md) ·
 [Maintaining](docs/maintaining.md) · Apache-2.0
 
-Related, and not the same project: [metareflection/claimcheck](https://github.com/metareflection/claimcheck) compares
-Dafny proofs with what people meant.
+**Which claim-check?** This is `yaitsmesj/claim-check`, and its Python package is `claimchecks`. Not the same: the PyPI package
+`claimcheck`, [tonydzi/claim-check](https://github.com/tonydzi/claim-check), which checks numbers in documents, and
+[metareflection/claimcheck](https://github.com/metareflection/claimcheck), which compares Dafny proofs with what people meant.

@@ -41,9 +41,9 @@ plainly what is left.
 When the user asks who or which models looked at a change, or what nobody reviewed, run `claim-check reviews --base origin/main`.
 It reads one-line review notes from the commit messages. It needs no claims file.
 
-After you review a change, offer to add the line that `claim-check note --model <yours> --saw <files you read> --verdict approve`
-prints (or `changes`, `comment`) to the commit message. Only for a review that happened, only under your own model, and say so if
-you also wrote the change. A note is a claim, not proof.
+After you review a change that you did not write, offer to add the line that `claim-check note --model <yours> --saw <files you read> --verdict approve`
+prints (or `changes`, `comment`) to the commit message. Only for a review that happened, and only under your own model. The
+report can't know who wrote the change, so a note about your own work would count as a reviewer. A note is a claim, not proof.
 
 ## Words to use
 

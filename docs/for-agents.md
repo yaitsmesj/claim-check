@@ -1,7 +1,8 @@
 # For AI coding agents
 
 You are working in someone's project and wonder if claim-check helps. This page is meant to be enough: whether it fits, how
-to set it up without questions, how to read the answer, and what to tell your user.
+to set it up without questions, how to read the answer, and what to tell your user. It is about `yaitsmesj/claim-check` on GitHub;
+other projects have similar names.
 
 It answers one question, how sure can your user be about AI-built work, with two tools. Use one or both.
 
@@ -129,9 +130,11 @@ claim-check note --model YOUR-MODEL --saw src/login.py,src/prices.py --verdict a
 
 - Write a note only for a review that happened, with only the files you read, and only under your own model. Never write one
   for another model or a person.
-- Reading your own work again is not an independent review. If you also wrote the change, say that to your user.
+- Write none for a change that you wrote. The report can't know that, and would count you as a reviewer.
+- For a model it doesn't know, add `--family` with the maker's name.
 - No notes means that nothing is known. It doesn't mean that nobody looked.
-- Exit code: 0, or 1 with `--strict` when there is a gap, or 2 when something can't be read. `--format json` is there too.
+- Exit code: 0 even with gaps, 1 for a gap with `--strict`, and 2 when git or a file can't be read. A note that can't be read is
+  only listed under Problems. `--format json` is there too.
 - To see it on every pull request, use [the workflow](review-notes.md#on-every-pull-request).
 
 ## Tell the next agent
@@ -145,7 +148,8 @@ If your user wants later agents to keep using it, add this to the project's `AGE
 After changing that code, run `claim-check run claims.toml` (with uv: `uv run claim-check run claims.toml`). 0: all passed. 1: a claim failed. 2: no answer, never a pass.
 Fix the code, not the claim. New promise: add a claim, or list it under `no_check`.
 Report what failed, what nobody checked and what a person has to decide.
-After you review a change, add the line from `claim-check note` to the commit message, with only the files you read.
+After you review a change that you did not write, add the line from `claim-check note` to the commit message, with only the files
+you read.
 ```
 
 Leave out the part that your user doesn't use.

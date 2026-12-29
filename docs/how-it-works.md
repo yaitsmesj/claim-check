@@ -1,11 +1,6 @@
-# How it works
+# How the claim checks work
 
-```text
-request ──► small claims ──► checks (no AI) ──► report
-            │                                    ├─ passed / failed / could not run
-            ├─ no_check: nobody has a check yet  ├─ listed as unchecked
-            └─ left_to_you: needs a person       └─ listed as yours
-```
+![A request becomes small claims. An adapter connects them to your code. Checks without AI give one report with three parts: passed or failed, no check yet, and left to you.](images/how-it-works.svg)
 
 - An **intent** is a reusable definition: one exact sentence, a check, and planted bugs.
 - A **claim** is an intent pointed at your code. Claims live in a `claims.toml` file.
