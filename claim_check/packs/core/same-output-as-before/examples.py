@@ -21,3 +21,5 @@ def bugs():
     yield "only handles spaces", {"before": old, "after": lambda s: " ".join(p for p in s.split(" ") if p), "inputs": TEXT}
     yield "error became none", {"before": int, "after": lambda s: int(s) if s.isdigit() else None, "inputs": TEXT}
     yield "whole number became decimal", {"before": lambda n: n * 2, "after": lambda n: n * 2.0, "inputs": [1, 2]}
+    yield "both change the list itself", {"before": lambda v: v.sort() or v, "after": lambda v: v.reverse() or v,
+                                          "inputs": [[1, 2, 3]]}

@@ -109,7 +109,7 @@ gives its listed result, a missing setting gives the default, an unknown value i
 program rejects sentences with vague or undefined words.
 
 **Checks have to earn their place.** Each one must catch at least three planted bugs and accept at least two different
-pieces of code without a bug. That is 176 planted bugs today, tried again on every change.
+pieces of code without a bug. That is 189 planted bugs today, tried again on every change.
 
 **A pass is tested too.** After a pass, the check runs again on wrong answers made on purpose. If it still passes, it isn't
 connected to anything, and the report says so. An adapter that calls the wrong code can still pass, so read it.

@@ -93,6 +93,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with: { persist-credentials: false }
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
       # install your project here
@@ -103,10 +104,14 @@ jobs:
 ## 7. Let your AI use it too
 
 [skills/claim-check/SKILL.md](../skills/claim-check/SKILL.md) tells a coding assistant how to choose claims, write the
-adapter and report gaps honestly. Copy that folder to where your assistant keeps its skills. For Claude Code:
+adapter and report gaps honestly. In Claude Code 2.1.275 or newer, this adds it as a plugin:
 
-```bash
-mkdir -p ~/.claude/skills && cp -r skills/claim-check ~/.claude/skills/
+```text
+/plugin install claim-check --marketplace yaitsmesj/claim-check
 ```
+
+For other assistants, copy the folder `skills/claim-check` to where the assistant keeps its skills. For a whole team, put it in
+the project: `.agents/skills/` works for several assistants, `.claude/skills/` for Claude Code. The skill still needs the
+command from step 1.
 
 **Next:** [walk through a payment mistake](walkthrough-payments.md), or [a whole shop](walkthrough-shop.md).

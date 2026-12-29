@@ -14,8 +14,13 @@ jobs:
         with: { python-version: "3.13" }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
+      - name: Full addresses in the README, because PyPI shows it on its own
+        run: python tools/readme_for_pypi.py "$GITHUB_REF_NAME" > README.pypi && mv README.pypi README.md
       # The tools that make the package are locked too: exact versions and file hashes.
-      - run: pip install --require-hashes -r .github/build-tools.txt && python -m build --no-isolation
+      - run: |
+          pip install --require-hashes -r .github/build-tools.txt
+          python -m build --no-isolation
+          git checkout README.md
       - name: Test the package that people will install
         run: |
           pip install dist/*.whl
