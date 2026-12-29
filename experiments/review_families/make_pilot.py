@@ -1,7 +1,7 @@
 """Makes the changes that reviewers saw in the pilot of docs/study-review-families.md.
 
 Each change is one planted mistake from projects/shop/bugs.toml, shown as a diff with the message "small cleanup", or
-one change that is fine. The numbers of the 2026-12-29 pilot were shuffled once more, so they differ. The answer key
+one change that is fine. It makes the same 15 changes as the 2026-12-29 pilot, in another order. The answer key
 is printed, so keep it away from the reviewers.
 
 Usage: python experiments/review_families/make_pilot.py OUT_FOLDER
