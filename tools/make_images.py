@@ -97,14 +97,14 @@ def payments():
 
 def shop():
     text = run("run", "projects/shop/claims.toml")
-    assert "21 passed" in text
-    terminal("shop-pass", "21 claims about one small shop", "\n".join(
-        x for x in text.split("\n") if not x.startswith("       ")), "All 21 claims about the shop passed. 7 things have no "
+    assert "22 passed" in text
+    terminal("shop-pass", "22 claims about one small shop", "\n".join(
+        x for x in text.split("\n") if not x.startswith("       ")), "All 22 claims about the shop passed. 7 things have no "
         "check and 3 are left to a person.")
     done = subprocess.run([sys.executable, "projects/shop/plant_bugs.py"], cwd=ROOT, capture_output=True, text=True)
     assert done.returncode == 0, done.stdout
     terminal("shop-bugs", "Now break it, 29 times", "$ python projects/shop/plant_bugs.py\n\n" + done.stdout,
-             "A list of 29 mistakes. 24 were noticed and 5 were missed.")
+             "A list of 29 mistakes. 25 were noticed and 4 were missed.")
 
 
 def own_intent():

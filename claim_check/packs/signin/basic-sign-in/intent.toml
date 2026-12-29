@@ -9,6 +9,7 @@ whole = "signin/accounts-match-table"
 not_checked = [
     "Everything listed under no_check in this pack.",
     "Whether one user can read the data of another: use signin/own-data-only.",
+    "A second sign-up with a name that is taken: use signin/taken-name-kept.",
     "How passwords are stored: use signin/password-not-stored.",
 ]
 suggest_when = ["login", "log in", "sign in", "signed in", "sign up", "auth", "authentication", "account", "accounts", "password", "session", "users"]

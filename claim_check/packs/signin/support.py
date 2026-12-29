@@ -51,6 +51,8 @@ class Accounts:
         return hashlib.sha256(f"{name}:{password}".encode()).hexdigest()
 
     def sign_up(self, name, password):
+        if name in self.people:
+            raise PermissionError("this name is taken")
         self.people[name] = self._hash(name, password)
 
     def sign_in(self, name, password):

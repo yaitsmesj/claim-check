@@ -1,6 +1,8 @@
 # Terms used by this pack, on top of the ones in core.
 
 name = "The text a user signs in with, such as an email address."
+"taken name" = "A name that someone signed up with before. The check uses ann."
+spelling = "The name with other capital letters, with a space before or after it, in full-width letters, or with 300 spaces and a letter after it, or a text in {same_name}."
 password = "The text given when the account was made, or the newest one given with a reset code."
 "other password" = "One of: an empty text, the password in capital letters, with a space after it, without its last character, with another last character, or the password of another user. One password has 100 characters."
 session = "The text that {sign_in} returns and that proves who is asking."

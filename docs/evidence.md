@@ -1,6 +1,6 @@
 # What we measured
 
-Small experiments, done while building version 0.1. The first three used the 32 intents that existed then; there are 47 now. They guided the design. They don't prove that the idea works for you.
+Small experiments, done while building version 0.1. The first three used the 32 intents that existed then; there are 48 now. They guided the design. They don't prove that the idea works for you.
 
 ## Do requests repeat?
 
@@ -38,8 +38,8 @@ adapter. Expect to check a failure before you believe it.
 
 ## Do the claims notice mistakes in a whole project?
 
-We chose 29 mistakes for the [shop](../projects/shop). Its 21 claims noticed 24. We wrote the shop, the mistakes and the
-checks, so that number is flattering.
+We chose 29 mistakes for the [shop](../projects/shop). Its 21 claims noticed 24; a 22nd claim, added later, makes that 25. We
+wrote the shop, the mistakes and the checks, so that number is flattering.
 
 Then a program made 80 random small changes to the code of the shop, one at a time, such as `<` to `<=` or 4 to 5. The
 claims noticed **49 of 80**. Some of the other 31 change nothing that was promised, such as the wording of a page or the

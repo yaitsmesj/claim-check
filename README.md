@@ -12,7 +12,7 @@ settings: [see the map](docs/map.md).
 
 ![A request becomes small claims. An adapter connects them to your code. Checks without AI give one report with three parts: passed or failed, no check yet, and left to you.](docs/images/how-it-works.svg)
 
-> **Version 0.1, an early experiment.** 47 intents, and no outside reviewers yet. Come and make it something people can
+> **Version 0.1, an early experiment.** 48 intents, and no outside reviewers yet. Come and make it something people can
 > lean on: [ways to help, from ten minutes](CONTRIBUTING.md).
 
 ## See it work

@@ -33,6 +33,14 @@ send_code = "python:adapter:send_code"
 use_code = "python:adapter:use_code"
 
 [[claim]]
+intent = "signin/taken-name-kept"
+about = "Nobody can take over an account by signing up with its name"
+reset = "python:adapter:accounts_reset"
+sign_up = "python:adapter:sign_up"
+sign_in = "python:adapter:sign_in"
+who = "python:adapter:who"
+
+[[claim]]
 intent = "signin/own-data-only"
 about = "A note on an order can only be read by the person who wrote it"
 reset = "python:adapter:accounts_reset"

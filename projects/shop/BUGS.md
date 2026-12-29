@@ -2,7 +2,7 @@
 
 Made by `python projects/shop/plant_bugs.py --write`. Don't edit it by hand.
 
-**24 of 29 noticed.** We chose these mistakes ourselves, so this is not a measure of how many real bugs the checks find.
+**25 of 29 noticed.** We chose these mistakes ourselves, so this is not a measure of how many real bugs the checks find.
 
 | Mistake | Noticed by | What the report says |
 |---|---|---|
@@ -30,8 +30,8 @@ Made by `python projects/shop/plant_bugs.py --write`. Don't edit it by hand.
 | The whole card number is in the log | `core/secret-not-in-output` | input 'SECRET 1234': the secret is in the printed or logged text, as it is |
 | An unknown currency quietly becomes a dollar | `core/setting-defined` | core/setting-unknown-refused: SHOP_CURRENCY = 'euro' gave '$' instead of an error or '€' |
 | The order form accepts 0 pieces | `core/listed-input-refused` | '0' was accepted and returned 0 |
+| Someone who signs up with a name that is taken gets the account | `signin/taken-name-kept` | after a second sign-up with 'ann', signing in as ann with the first password was refused: Refused: wrong name or password |
 | Reset codes are short enough to guess | **nobody** | Nothing. Can you write a check? |
 | The session cookie can be read by scripts on the page | **nobody** | Nothing. Can you write a check? |
-| Someone who signs up with a name that is taken gets the account | **nobody** | Nothing. Can you write a check? |
 | The password form has no label for its field | **nobody** | Nothing. Can you write a check? |
 | The cost of guessing passwords is almost nothing | **nobody** | Nothing. Can you write a check? |

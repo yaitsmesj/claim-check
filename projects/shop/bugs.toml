@@ -149,6 +149,12 @@ file = "settings.py"
 find = "1 <= int(text)"
 put = "0 <= int(text)"
 
+[[bug]]
+what = "Someone who signs up with a name that is taken gets the account"
+file = "accounts.py"
+find = 'raise Refused("this name is taken")'
+put = "pass"
+
 # --- not noticed yet ---
 
 [[bug]]
@@ -163,13 +169,6 @@ what = "The session cookie can be read by scripts on the page"
 file = "web.py"
 find = "; HttpOnly"
 put = ""
-missed = true
-
-[[bug]]
-what = "Someone who signs up with a name that is taken gets the account"
-file = "accounts.py"
-find = 'raise Refused("this name is taken")'
-put = "pass"
 missed = true
 
 [[bug]]

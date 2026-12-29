@@ -1,0 +1,41 @@
+id = "signin/taken-name-kept"
+version = 1
+sentence = "After a second {sign_up} with a taken name or another spelling of it, and another password, {sign_in} with the taken name accepts the first password and not the second, {who} never returns the taken name for a session from the second password, and {sign_in} with the second password and a spelling in {same_name} is refused."
+why = "Code that saves an account without looking first gives it to the next person who signs up with that name."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Whether another spelling, such as ANN for ann, counts as the same name, unless you list it in same_name.",
+    "Spellings that were not tried, such as letters of another alphabet that look the same.",
+    "Whether a reset code for another spelling changes the first account.",
+    "Whether the second person is told that the name is taken, or gets a session at once.",
+    "Whether other data of the first account, such as a profile, is still there.",
+    "Two people who sign up with one name at the same moment.",
+]
+suggest_when = ["sign up", "signup", "register", "registration", "create account", "username", "account", "accounts", "users"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+sign_in = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Starts again with no accounts. Called with no input."
+
+[args.sign_up]
+kind = "target"
+meaning = "Makes an account. Called with a name and a password. A name that is taken may end with an error or not. If names must be email addresses, let your adapter add the rest."
+
+[args.sign_in]
+kind = "target"
+meaning = "Called with a name and a password. Returns the session: a text or a number."
+
+[args.who]
+kind = "target"
+meaning = "Called with a session. Returns the name it belongs to."
+
+[args.same_name]
+kind = "list"
+default = []
+meaning = "Other spellings that your system must treat as the name ann, such as [\"ANN\", \" ann\"]. Leave it out if ANN and ann may be two accounts."
