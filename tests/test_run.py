@@ -15,6 +15,7 @@ from pathlib import Path
 
 from claim_check.cli import main
 from claim_check.inputs import BadInputs, make_inputs
+from claim_check.steps import last
 from claim_check.targets import BadTarget, make_target
 
 ROOT = Path(__file__).parent.parent
@@ -305,6 +306,136 @@ class Commands(Files):
 
     def test_self(self):
         self.assertEqual(call("run", ROOT / "self/claims.toml")[0], 0)
+
+    def start(self, what, language):
+        here = os.getcwd()
+        os.chdir(self.folder)
+        try:
+            return call("start", what, "--adapter", language)
+        finally:
+            os.chdir(here)
+
+    def test_start_writes_an_adapter_that_cannot_pass_unfinished(self):
+        languages = {"python": "my_adapter.py", **({"node": "my_adapter.mjs"} if shutil.which("node") else {})}
+        for language, name in languages.items():
+            for what in ["cache", "payments", "failures", "core/listed-input-refused"]:
+                with self.subTest(what, language=language):
+                    code, out, _ = self.start(what, language)
+                    self.assertEqual(code, 0)
+                    self.assertIn(name, out)
+                    file = self.folder / "claims.toml"
+                    # A refusal is a good answer here, so an unfinished function must not look like one.
+                    file.write_text(file.read_text("utf-8").replace(" = []", ' = ["a", "b"]'), "utf-8")
+                    code, out, _ = call("run", file, "--format", "json")
+                    self.assertEqual(code, 2)
+                    self.assertEqual({c["verdict"] for c in json.loads(out)["claims"]}, {"could not run"})
+                    self.assertIn("is not filled in yet", out)
+                    self.assertNotIn("the check itself broke", out)
+                    file.unlink()
+                    (self.folder / name).unlink()
+
+    def test_the_guide_for_agents_is_true(self):
+        page = (ROOT / "docs/for-agents.md").read_text("utf-8")
+        shown = json.loads(re.search(r"```json\n(.*?)```", page, re.S)[1])
+        _, out, _ = call("run", ROOT / "examples/python-cache/claims.toml", "--format", "json")
+        real = json.loads(out)
+        self.assertEqual(set(shown), set(real))
+        row = real["claims"][0]
+        self.assertLessEqual(set(shown["claims"][0]), set(row))
+        for name in set(row) - set(shown["claims"][0]):
+            self.assertIn(f"`{name}`", page)
+        for name in set(re.findall(r"`([a-z]+/[a-z-]+)`", page)) - {"yaitsmesj/claim-check"}:
+            self.assertEqual(call("show", name)[0], 0, name)
+        for line in re.findall(r"^ *(claim-check start .*)$", page, re.M):
+            os.chdir(self.folder)
+            self.addCleanup(os.chdir, ROOT)
+            self.assertEqual(call(*line.split()[1:])[0], 0, line)
+
+    def test_start_refuses_what_a_node_adapter_cannot_show(self):
+        for what in ["core/input-unchanged", "core/secret-not-in-output", "core/login-required"]:
+            code, _, err = self.start(what, "node")
+            self.assertEqual(code, 2)
+            self.assertIn("can't use a node adapter", err)
+        self.assertEqual(self.start("core/setting-defined", "node")[0], 0)
+        self.assertIn('\ngiven_as = "argument"', (self.folder / "claims.toml").read_text("utf-8"))
+
+    def test_an_answer_that_a_program_cannot_give_is_not_a_pass(self):
+        echo = self.folder / "echo.py"
+        echo.write_text("import json, sys\nfor line in sys.stdin: print(json.dumps({'value': None}), flush=True)\n")
+        target = json.dumps([sys.executable, str(echo)])
+        for intent, inputs in [("input-unchanged", "[[2, 1]]"), ("secret-not-in-output", '["SECRET"]')]:
+            file = self.claims(f'[[claim]]\nintent = "core/{intent}"\nabout = "x"\n'
+                               f'target = {{ session = {target}, call = "x" }}\ninputs = {inputs}\n')
+            self.assertEqual(call("run", file)[0], 2)
+
+    def test_a_mistake_in_the_adapter_is_not_a_refusal(self):
+        (self.folder / "broken.py").write_text("def f(*a): return not_there(*a)\ndef g(*a): return not_there(*a)\n")
+        head = '[[claim]]\nabout = "x"\n'
+        for text in ['intent = "core/setting-unknown-refused"\nread = "python:broken:f"\nname = "A"\nunknown = ["x"]\n'
+                     'fallback = "off"\n',
+                     'intent = "core/same-output-as-before"\nbefore = "python:broken:f"\nafter = "python:broken:g"\n'
+                     'inputs = ["a"]\n']:
+            code, out, _ = call("run", self.claims(head + text))
+            self.assertEqual(code, 2, out)
+            self.assertIn("is the adapter right?", out)
+
+    def test_start_names_the_extra_pack(self):
+        # A copy with its own name, because the example itself may be installed.
+        pack = shutil.copytree(ROOT / "examples/own-pack/claim_check_web_text", self.folder / "mine")
+        for file in pack.rglob("*.toml"):
+            file.write_text(file.read_text("utf-8").replace("web-text", "my-text"), "utf-8")
+        out = call("--pack", pack, "start", "my-text/slug-plain-characters")[1]
+        self.assertIn(f'packs = ["{pack.as_posix()}"]', out)
+
+    def test_start_shares_a_function_only_for_the_same_job(self):
+        out = call("start", "cache", "signin", "core/sorted-by", "core/filter-exact")[1]
+        names = re.findall(r'= "python:my_adapter:(\w+)"', out)
+        self.assertEqual((names.count("cache_read"), names.count("signin_read"), names.count("read")), (1, 1, 0))
+        self.assertEqual({n for n in names if n.endswith("target")}, {"sorted_by_target", "filter_exact_target"})
+        self.assertGreater(names.count("sign_up"), 1)
+        self.assertTrue(out.isascii())
+        self.assertNotIn("signin_", call("start", "signin")[1])
+
+    def test_code_that_refuses_with_unusual_errors_still_passes(self):
+        (self.folder / "strict.py").write_text(
+            "import ast, os\nclass Mode: safe = 1\ndef mode(): return getattr(Mode, os.environ['A'])\n"
+            "def old(s): return ast.dump(ast.parse(s))\nnew = old\n")
+        head = '[[claim]]\nabout = "x"\n'
+        for text in ['intent = "core/setting-unknown-refused"\nread = "python:strict:mode"\nname = "A"\n'
+                     'unknown = ["sfae"]\nfallback = "off"\n',
+                     'intent = "core/same-output-as-before"\nbefore = "python:strict:old"\nafter = "python:strict:new"\n'
+                     'inputs = ["a b"]\n']:
+            code, out, _ = call("run", self.claims(head + text))
+            self.assertEqual(code, 0, out)
+
+    def test_show_explains_the_words_of_the_pack(self):
+        self.assertNotIn("\n  request:", call("show", "payments/retry-charges-once")[1])
+        self.assertIn("\n  request key:", call("show", "payments/retry-charges-once")[1])
+        self.assertIn("\n  ends:", call("show", "signin/basic-sign-in")[1])
+
+    def test_start_never_replaces_a_file(self):
+        (self.folder / "my_adapter.py").write_text("mine")
+        code, _, err = self.start("cache", "python")
+        self.assertEqual((code, (self.folder / "my_adapter.py").read_text()), (2, "mine"))
+        self.assertIn("already exists", err)
+        self.assertFalse((self.folder / "claims.toml").exists())
+
+    def test_suggest_reads_a_file_and_says_when_nothing_fits(self):
+        request = self.folder / "REQUEST.md"
+        request.write_text("Add a cache", "utf-8")
+        self.assertIn("cache/basic-cache", call("suggest", request)[1])
+        self.assertIn("use ordinary tests", call("suggest", "Make the logo bigger")[1])
+        self.assertEqual(call("suggest", "a cache " * 5000 + "\0")[0], 0)
+        for name in ("payments.md", "a request.MD"):
+            self.assertIn("no file called", call("suggest", self.folder / name)[2])
+        for words in ("import/export", "sign in/out"):
+            self.assertEqual(call("suggest", words)[0], 0)
+        # The parts of a bigger intent are named with it, not listed again.
+        self.assertNotIn("\ncache/value-expires ", call("suggest", "Add a cache")[1])
+
+    def test_a_message_says_when_steps_are_left_out(self):
+        self.assertEqual(last(["a", "b"]), "a; b")
+        self.assertIn("b; c (the last 2 of 3 steps", last(["a", "b", "c"], 2))
 
     def test_start_list_show_suggest(self):
         self.assertIn('intent = "cache/basic-cache"', call("start", "cache")[1])

@@ -1,5 +1,5 @@
 name: claim-check
-description: Check what an AI built against small, exact claims, and see which AI model families reviewed each change.
+description: How sure can you be about AI-built work? Check it against the request, and see which AI models reviewed it.
 author: claim-check contributors
 branding: { icon: check-square, color: green }
 inputs:
@@ -31,6 +31,9 @@ inputs:
   token:
     description: The token used to read and write comments.
     default: ${{ github.token }}
+  review-bots:
+    description: Bots whose comments count as review notes, with commas between them. Others can be asked to repeat any text.
+    default: github-actions[bot]
   comment-author:
     description: Who writes the comment with that token. Change it when the token is not the default one.
     default: github-actions[bot]
@@ -38,24 +41,33 @@ runs:
   using: composite
   steps:
     # Nothing is installed: claim-check has no dependencies. It uses the python of your job (3.11 or newer).
-    - if: inputs.file != ''
+    # A typing mistake must not turn a check off, so anything but true or false stops here.
+    - id: given
       shell: bash
       env:
         FILE: ${{ inputs.file }}
         STRICT: ${{ inputs.strict }}
-        TIMEOUT: ${{ inputs.timeout }}
-        CODE: ${{ github.action_path }}
+        REVIEWS: ${{ inputs.reviews }}
+        REVIEW_STRICT: ${{ inputs.review-strict }}
+        COMMENT: ${{ inputs.comment }}
       run: |
-        options=()
-        if [ "$STRICT" = "true" ]; then options+=(--strict); fi
-        PYTHONPATH="$CODE${PYTHONPATH:+:$PYTHONPATH}" python -m claim_check run "$FILE" --format markdown \
-          --timeout "$TIMEOUT" "${options[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+        for pair in "strict=$STRICT" "reviews=$REVIEWS" "review-strict=$REVIEW_STRICT" "comment=$COMMENT"; do
+          case "${pair#*=}" in
+            true|false) ;;
+            *) echo "claim-check: ${pair%%=*} must be true or false"; exit 2 ;;
+          esac
+        done
+        if [ -z "$FILE" ] && [ "$REVIEWS" != "true" ]; then
+          echo "claim-check: there is nothing to check. Give file, or set reviews to true."; exit 2
+        fi
 
+    # Reviews come first, because this step holds a token and the next one runs the code of the project.
     - if: inputs.reviews == 'true'
       shell: bash
       env:
         CODE: ${{ github.action_path }}
         RULES: ${{ inputs.review-rules }}
+        BOTS: ${{ inputs.review-bots }}
         STRICT: ${{ inputs.review-strict }}
         COMMENT: ${{ inputs.comment }}
         GH_TOKEN: ${{ inputs.token }}
@@ -74,7 +86,12 @@ runs:
         if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
           git fetch --quiet --unshallow origin || git fetch --quiet origin "$BASE_SHA" "$HEAD_SHA"
         fi
-        options=(--base "$BASE_SHA" --head "$HEAD_SHA" --format markdown)
+        options=(--base "$BASE_SHA" --head "$HEAD_SHA" --format markdown --bots "$BOTS")
+        # The rules of the branch it goes into, so that a pull request is not judged by its own changes to them.
+        if [ -n "$RULES" ] && git cat-file -e "$BASE_SHA:$RULES" 2>/dev/null; then
+          git show "$BASE_SHA:$RULES" > "$RUNNER_TEMP/claim-check-rules.toml"
+          RULES="$RUNNER_TEMP/claim-check-rules.toml"
+        fi
         if [ -n "$RULES" ]; then options+=(--rules "$RULES"); fi
         if [ "$STRICT" = "true" ]; then options+=(--strict); fi
         # In a pull request from a fork, a stranger wrote the commit messages, so their notes are shown, not counted.
@@ -85,10 +102,10 @@ runs:
         fi
         report="$RUNNER_TEMP/claim-check-reviews.md"
         code=0
-        PYTHONPATH="$CODE${PYTHONPATH:+:$PYTHONPATH}" python -m claim_check reviews "${options[@]}" > "$report" || code=$?
+        PYTHONPATH="$CODE${PYTHONPATH:+:$PYTHONPATH}" python -P -m claim_check reviews "${options[@]}" > "$report" || code=$?
         cat "$report" >> "$GITHUB_STEP_SUMMARY"
         # A comment can hold 65536 letters. A long report is cut, and the summary of the run keeps all of it.
-        python -c 'import sys; t = open(sys.argv[1], encoding="utf-8").read(); n = 60000
+        python -P -c 'import sys; t = open(sys.argv[1], encoding="utf-8").read(); n = 60000
         open(sys.argv[1], "w", encoding="utf-8").write(t if len(t) <= n else t[:n] + "\n\n_Cut short: the summary of the run has all of it._\n")' "$report"
         if [ "$COMMENT" = "true" ] && [ "$HEAD_REPO" = "$REPO" ] && [ -s "$report" ]; then
           old=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
@@ -99,3 +116,17 @@ runs:
           fi
         fi
         exit "$code"
+
+    # Also when the reviews have a gap, so one problem doesn't hide the other.
+    - if: ${{ !cancelled() && steps.given.outcome == 'success' && inputs.file != '' }}
+      shell: bash
+      env:
+        FILE: ${{ inputs.file }}
+        STRICT: ${{ inputs.strict }}
+        TIMEOUT: ${{ inputs.timeout }}
+        CODE: ${{ github.action_path }}
+      run: |
+        options=()
+        if [ "$STRICT" = "true" ]; then options+=(--strict); fi
+        PYTHONPATH="$CODE${PYTHONPATH:+:$PYTHONPATH}" python -P -m claim_check run "$FILE" --format markdown \
+          --timeout "$TIMEOUT" "${options[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

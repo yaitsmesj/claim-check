@@ -6,13 +6,17 @@ import os
 import random
 import string
 import subprocess
+import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
 from claim_check import reviews
 from claim_check.cli import main
 from claim_check.reviews import Change, Found, Note, NoteError, find_notes, format_note, parse_note, score
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def note(**kw):
@@ -93,6 +97,11 @@ class Reading(unittest.TestCase):
                 parse_note(text)
             except NoteError:
                 pass
+
+    def test_a_long_line_is_read_quickly(self):
+        started = time.monotonic()
+        find_notes("Review-Note: a" + " " * 200_000 + "b", "x")
+        self.assertLess(time.monotonic() - started, 5)
 
     def test_notes_in_a_message(self):
         message = ("Fix the refund\n\nSome text. Review-Note: in the middle is not a note.\n\n"
@@ -259,8 +268,11 @@ class Scoring(unittest.TestCase):
             {"body": 3}, "junk",
         ]
         got = reviews.notes_from_comments(comments, problems)
-        self.assertEqual([f.counted for f in got], [True, True, False, False])
+        self.assertEqual([f.counted for f in got], [True, False, False, False])
+        self.assertIn("--bots", got[1].why_not)
         self.assertIn("maintainer", got[2].why_not)
+        got = reviews.notes_from_comments(comments, [], ["Review-Bot[bot]", "stranger"])
+        self.assertEqual([f.counted for f in got], [True, True, False, False])
         self.assertIn("commit=", got[3].why_not)
         self.assertEqual(len(problems), 2)
         self.assertEqual(reviews.notes_from_comments({"a": 1}, problems), [])
@@ -378,6 +390,26 @@ class FromGit(unittest.TestCase):
         comments.write_text("{")
         self.assertEqual(self.run_reviews("--comments", comments)[0], 2)
 
+    def test_settings_do_not_hide_a_changed_file(self):
+        self.git("config", "diff.relative", "true")
+        self.commit({"src/a.py": "x\n", "docs/a.md": "x\n"}, "Add a")
+        done = reviews.from_git("base", cwd=self.root / "docs")[0]
+        self.assertEqual([c.path for c in done], ["docs/a.md", "src/a.py"])
+
+    def test_a_change_can_not_hide_its_own_submodule(self):
+        one, two = self.git("rev-parse", "HEAD"), self.commit({"a.txt": "x"}, "second")
+        entry = '[submodule "lib"]\n\tpath = lib\n\turl = ./lib\n'
+        (self.root / ".gitmodules").write_text(entry)
+        self.git("add", ".gitmodules")
+        self.git("update-index", "--add", "--cacheinfo", f"160000,{one},lib")
+        self.git("commit", "-q", "-m", "submodule")
+        self.git("branch", "-f", "base")
+        (self.root / ".gitmodules").write_text(entry + "\tignore = all\n")
+        self.git("add", ".gitmodules")
+        self.git("update-index", "--cacheinfo", f"160000,{two},lib")
+        self.git("commit", "-q", "-m", "newer submodule")
+        self.assertEqual([c.path for c in reviews.from_git("base", cwd=self.root)[0]], [".gitmodules", "lib"])
+
     def test_no_trailers(self):
         self.commit({"a.py": "x\n"}, "Add a\n\nReview-Note: model=gpt-6; saw=all; verdict=approve")
         d = json.loads(self.run_reviews("--no-trailers")[1])
@@ -400,6 +432,30 @@ class FromGit(unittest.TestCase):
     def test_bad_refs(self):
         self.assertEqual(self.run_reviews("--head=--output=x")[0], 2)
         self.assertEqual(self.run_reviews("--head", "no-such-branch")[0], 2)
+        code, _, err = self.run_reviews("--base", "no-such-branch")
+        self.assertEqual((code, len(err.splitlines())), (2, 1))
+        self.assertIn("--base", err)
+
+    def test_outside_a_repository(self):
+        with tempfile.TemporaryDirectory() as folder:
+            env = {**self.env, "GIT_CEILING_DIRECTORIES": str(Path(folder).parent), "PYTHONPATH": str(ROOT)}
+            for more in ([], ["--each"]):
+                p = subprocess.run([sys.executable, "-m", "claim_check", "reviews", *more], cwd=folder, env=env,
+                                   capture_output=True, text=True)
+                with self.subTest(more):
+                    self.assertEqual((p.returncode, len(p.stderr.splitlines())), (2, 1))
+                    self.assertIn("not a git repository", p.stderr)
+
+    def test_names_that_the_terminal_cant_show(self):
+        self.commit({"\u00e9\u65e5.py": "x\n"}, "Add \u65e5\n\nReview-Note: family=human; reviewer=ann; run=\u65e5; "
+                                               "saw=all; verdict=approve")
+        env = {**self.env, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0", "PYTHONPATH": str(ROOT)}
+        for more in (["--format=text"], ["--format=markdown"], ["--each"], ["--each", "--format=markdown"]):
+            p = subprocess.run([sys.executable, "-m", "claim_check", "reviews", "--base", "base", *more],
+                               cwd=self.root, env=env, capture_output=True)
+            with self.subTest(more):
+                self.assertEqual((p.returncode, p.stderr), (0, b""))
+                self.assertIn("\\u65e5", p.stdout.decode("cp1252"))
 
 
 if __name__ == "__main__":
