@@ -25,7 +25,8 @@ def check(ctx, upload, folder):
         ctx.cannot_run("uploading plain.txt put no file in the upload folder, so this can't tell where files go")
     before = outside(place)
     for number, name in enumerate(["../climb.txt", "a/../../climb.txt", "....//climb.txt", "./../climb.txt",
-                                   "..\\climb.txt", str(place.parent / "climb.txt"), "%2e%2e/climb.txt"], 1):
+                                   "..\\climb.txt", str(place.parent / "climb.txt"),
+                                   "%2e%2e/climb.txt", "..%2fclimb.txt"], 1):
         ctx.case()
         upload.call(name, b64(b"x" * number))
         if outside(place) != before:

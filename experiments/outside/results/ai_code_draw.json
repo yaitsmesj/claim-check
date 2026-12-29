@@ -1,0 +1,1028 @@
+{
+"HumanEval_0": {
+"entry": "has_close_elements",
+"wrong": {
+"who": "chatgpt_temp_0.8/18",
+"sha": "79df602b24f56f73"
+},
+"right": {
+"who": "chatgpt_temp_0.0/0",
+"sha": "1309e2d8145390c2"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/18",
+"sha": "79df602b24f56f73"
+}
+]
+},
+"HumanEval_9": {
+"entry": "rolling_max",
+"wrong": {
+"who": "chatgpt_temp_0.8/12",
+"sha": "cf3abcdf63319405"
+},
+"right": {
+"who": "chatgpt_temp_0.8/15",
+"sha": "b1b904ad7690222c"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/12",
+"sha": "cf3abcdf63319405"
+}
+]
+},
+"HumanEval_10": {
+"entry": "make_palindrome",
+"wrong": {
+"who": "chatgpt_temp_0.0/0",
+"sha": "3b0a75ff976252c3"
+},
+"right": {
+"who": "chatgpt_temp_0.8/12",
+"sha": "90b5f98ab1b56d19"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.0/0",
+"sha": "3b0a75ff976252c3"
+},
+{
+"who": "chatgpt_temp_0.8/1",
+"sha": "a960cdcb1f32020a"
+},
+{
+"who": "chatgpt_temp_0.8/19",
+"sha": "2895756f56369625"
+},
+{
+"who": "gpt-4_temp_0.0/0",
+"sha": "7fc4fd476e6a9eb9"
+}
+]
+},
+"HumanEval_11": {
+"entry": "string_xor",
+"wrong": {
+"who": "chatgpt_temp_0.8/2",
+"sha": "3cee9c42654156ef"
+},
+"right": {
+"who": "chatgpt_temp_0.8/17",
+"sha": "feead58b0a80d8e5"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/2",
+"sha": "3cee9c42654156ef"
+}
+]
+},
+"HumanEval_13": {
+"entry": "greatest_common_divisor",
+"wrong": {
+"who": "chatgpt_temp_0.8/17",
+"sha": "425ef3751527f3b2"
+},
+"right": {
+"who": "chatgpt_temp_0.8/0",
+"sha": "98516b5a3551ebcd"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/17",
+"sha": "425ef3751527f3b2"
+},
+{
+"who": "mistral-7b_temp_0.0/0",
+"sha": "143b70b077b08cd5"
+}
+]
+},
+"HumanEval_19": {
+"entry": "sort_numbers",
+"wrong": {
+"who": "chatgpt_temp_0.8/6",
+"sha": "0ecca898868d0011"
+},
+"right": {
+"who": "chatgpt_temp_0.8/19",
+"sha": "e88f72ace6986795"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/10",
+"sha": "5f53819735b54a54"
+},
+{
+"who": "chatgpt_temp_0.8/6",
+"sha": "0ecca898868d0011"
+},
+{
+"who": "chatgpt_temp_0.8/9",
+"sha": "edbc15a5dba6314f"
+}
+]
+},
+"HumanEval_24": {
+"entry": "largest_divisor",
+"wrong": {
+"who": "gptneo-2b_temp_0.0/0",
+"sha": "16cb0935961f9637"
+},
+"right": {
+"who": "chatgpt_temp_0.8/13",
+"sha": "c5b8306539744fbc"
+},
+"all_wrong": [
+{
+"who": "gptneo-2b_temp_0.0/0",
+"sha": "16cb0935961f9637"
+}
+]
+},
+"HumanEval_25": {
+"entry": "factorize",
+"wrong": {
+"who": "chatgpt_temp_0.8/13",
+"sha": "e06e519a0792a650"
+},
+"right": {
+"who": "chatgpt_temp_0.8/16",
+"sha": "421a4b583facf307"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.0/0",
+"sha": "d3f92ed2c2157248"
+},
+{
+"who": "chatgpt_temp_0.8/10",
+"sha": "3cbcfc6771c56e7b"
+},
+{
+"who": "chatgpt_temp_0.8/13",
+"sha": "e06e519a0792a650"
+},
+{
+"who": "chatgpt_temp_0.8/17",
+"sha": "ba7f0ed85bb5690a"
+},
+{
+"who": "chatgpt_temp_0.8/18",
+"sha": "f55199ec89ff1321"
+},
+{
+"who": "chatgpt_temp_0.8/2",
+"sha": "0ce122294eb4f125"
+},
+{
+"who": "chatgpt_temp_0.8/4",
+"sha": "068a44129b676efe"
+},
+{
+"who": "chatgpt_temp_0.8/5",
+"sha": "ea458a82aea4c1d5"
+}
+]
+},
+"HumanEval_31": {
+"entry": "is_prime",
+"wrong": {
+"who": "mistral-7b_temp_0.0/0",
+"sha": "743bd8373af09f5a"
+},
+"right": {
+"who": "chatgpt_temp_0.8/11",
+"sha": "0c2fcc3887c3a112"
+},
+"all_wrong": [
+{
+"who": "codegen-16b_temp_0.0/0",
+"sha": "b21379f78b656741"
+},
+{
+"who": "mistral-7b_temp_0.0/0",
+"sha": "743bd8373af09f5a"
+}
+]
+},
+"HumanEval_43": {
+"entry": "pairs_sum_to_zero",
+"wrong": {
+"who": "chatgpt_temp_0.8/6",
+"sha": "a4663400f8867cc3"
+},
+"right": {
+"who": "chatgpt_temp_0.8/10",
+"sha": "442ec6360171fb51"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/0",
+"sha": "ee34078d3f490feb"
+},
+{
+"who": "chatgpt_temp_0.8/1",
+"sha": "0a2def4a62715230"
+},
+{
+"who": "chatgpt_temp_0.8/6",
+"sha": "a4663400f8867cc3"
+},
+{
+"who": "gpt-4_temp_0.0/0",
+"sha": "7ee4a7a8c261c380"
+},
+{
+"who": "incoder-6b_temp_0.0/0",
+"sha": "9fd06f53b8e4ca10"
+}
+]
+},
+"HumanEval_44": {
+"entry": "change_base",
+"wrong": {
+"who": "chatgpt_temp_0.8/16",
+"sha": "c88f6476277fde77"
+},
+"right": {
+"who": "chatgpt_temp_0.8/19",
+"sha": "6c2c7a76fe1d1989"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.0/0",
+"sha": "622a6880a899be6f"
+},
+{
+"who": "chatgpt_temp_0.8/11",
+"sha": "aa37a7244f69c047"
+},
+{
+"who": "chatgpt_temp_0.8/12",
+"sha": "c3546374b71de4d9"
+},
+{
+"who": "chatgpt_temp_0.8/13",
+"sha": "0c8803786bdfcaf8"
+},
+{
+"who": "chatgpt_temp_0.8/14",
+"sha": "3c87ca8aec9d9ba6"
+},
+{
+"who": "chatgpt_temp_0.8/16",
+"sha": "c88f6476277fde77"
+},
+{
+"who": "chatgpt_temp_0.8/17",
+"sha": "f658a3354893cb3b"
+},
+{
+"who": "chatgpt_temp_0.8/18",
+"sha": "5982d0b7f339fc22"
+},
+{
+"who": "chatgpt_temp_0.8/2",
+"sha": "9a2c9fe23aeb3688"
+},
+{
+"who": "chatgpt_temp_0.8/6",
+"sha": "3ac3ff78140bd9a1"
+},
+{
+"who": "chatgpt_temp_0.8/9",
+"sha": "cee1e0c0920275e4"
+},
+{
+"who": "incoder-6b_temp_0.0/0",
+"sha": "f7d4eeaca238857a"
+}
+]
+},
+"HumanEval_46": {
+"entry": "fib4",
+"wrong": {
+"who": "chatgpt_temp_0.8/5",
+"sha": "92c852d453a3e083"
+},
+"right": {
+"who": "chatgpt_temp_0.8/2",
+"sha": "f14472240a23f5a1"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/13",
+"sha": "10151fc665d0a9e4"
+},
+{
+"who": "chatgpt_temp_0.8/5",
+"sha": "92c852d453a3e083"
+},
+{
+"who": "codegen-16b_temp_0.0/0",
+"sha": "dc39994744caed78"
+}
+]
+},
+"HumanEval_48": {
+"entry": "is_palindrome",
+"wrong": {
+"who": "gpt-4_temp_0.0/0",
+"sha": "d886af6406fc3e60"
+},
+"right": {
+"who": "chatgpt_temp_0.8/17",
+"sha": "117799d025d6a33a"
+},
+"all_wrong": [
+{
+"who": "gpt-4_temp_0.0/0",
+"sha": "d886af6406fc3e60"
+}
+]
+},
+"HumanEval_49": {
+"entry": "modp",
+"wrong": {
+"who": "chatgpt_temp_0.8/13",
+"sha": "accde0c8cf38873b"
+},
+"right": {
+"who": "gpt-4_temp_0.0/0",
+"sha": "f7f418fb33e49cad"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.0/0",
+"sha": "9c34108bcfcae147"
+},
+{
+"who": "chatgpt_temp_0.8/0",
+"sha": "a9e27a51b0fa34e3"
+},
+{
+"who": "chatgpt_temp_0.8/10",
+"sha": "d417d58acd2dda90"
+},
+{
+"who": "chatgpt_temp_0.8/11",
+"sha": "1d9b1591289b9e72"
+},
+{
+"who": "chatgpt_temp_0.8/13",
+"sha": "accde0c8cf38873b"
+},
+{
+"who": "chatgpt_temp_0.8/15",
+"sha": "1b45547f4b2df546"
+},
+{
+"who": "chatgpt_temp_0.8/3",
+"sha": "cf9fa78fc66fdd53"
+},
+{
+"who": "chatgpt_temp_0.8/4",
+"sha": "9d2fd6cc654a84b4"
+},
+{
+"who": "chatgpt_temp_0.8/6",
+"sha": "3bdfdb1b9fc59bd9"
+},
+{
+"who": "chatgpt_temp_0.8/7",
+"sha": "c2871609f976df7e"
+},
+{
+"who": "chatgpt_temp_0.8/8",
+"sha": "d1dffb9a1eaed052"
+}
+]
+},
+"HumanEval_57": {
+"entry": "monotonic",
+"wrong": {
+"who": "codegen-16b_temp_0.0/0",
+"sha": "18a95b9db9b5dcdf"
+},
+"right": {
+"who": "chatgpt_temp_0.0/0",
+"sha": "589e8c0496d58d49"
+},
+"all_wrong": [
+{
+"who": "codegen-16b_temp_0.0/0",
+"sha": "18a95b9db9b5dcdf"
+}
+]
+},
+"HumanEval_58": {
+"entry": "common",
+"wrong": {
+"who": "incoder-6b_temp_0.0/0",
+"sha": "fc1c1bf86da893a3"
+},
+"right": {
+"who": "chatgpt_temp_0.8/13",
+"sha": "e558eac6d6c1422e"
+},
+"all_wrong": [
+{
+"who": "incoder-6b_temp_0.0/0",
+"sha": "fc1c1bf86da893a3"
+}
+]
+},
+"HumanEval_63": {
+"entry": "fibfib",
+"wrong": {
+"who": "codegen-16b_temp_0.0/0",
+"sha": "bd99deeebfdc6e98"
+},
+"right": {
+"who": "chatgpt_temp_0.8/2",
+"sha": "8dabb9dba664915f"
+},
+"all_wrong": [
+{
+"who": "codegen-16b_temp_0.0/0",
+"sha": "bd99deeebfdc6e98"
+},
+{
+"who": "mistral-7b_temp_0.0/0",
+"sha": "7281314555306188"
+},
+{
+"who": "vicuna-13b_temp_0.0/0",
+"sha": "4a642669fb783332"
+}
+]
+},
+"HumanEval_64": {
+"entry": "vowels_count",
+"wrong": {
+"who": "chatgpt_temp_0.8/11",
+"sha": "e98a5b302aef8ae1"
+},
+"right": {
+"who": "chatgpt_temp_0.8/13",
+"sha": "c912ad58793c1f89"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/11",
+"sha": "e98a5b302aef8ae1"
+},
+{
+"who": "chatgpt_temp_0.8/18",
+"sha": "643f43dbbef60927"
+},
+{
+"who": "chatgpt_temp_0.8/2",
+"sha": "22fb90d2216bddb8"
+},
+{
+"who": "chatgpt_temp_0.8/4",
+"sha": "74a7be913105eae4"
+},
+{
+"who": "chatgpt_temp_0.8/7",
+"sha": "0950ab50d21f4604"
+},
+{
+"who": "chatgpt_temp_0.8/9",
+"sha": "5d252be93ba118c3"
+},
+{
+"who": "gpt-4_temp_0.0/0",
+"sha": "685091ffedf11fc5"
+}
+]
+},
+"HumanEval_75": {
+"entry": "is_multiply_prime",
+"wrong": {
+"who": "chatgpt_temp_0.8/14",
+"sha": "c3f1804af535477e"
+},
+"right": {
+"who": "chatgpt_temp_0.8/17",
+"sha": "e74c8511516a7147"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/10",
+"sha": "86faa57fba94ccc0"
+},
+{
+"who": "chatgpt_temp_0.8/14",
+"sha": "c3f1804af535477e"
+},
+{
+"who": "chatgpt_temp_0.8/15",
+"sha": "2b7ecddd11310b92"
+},
+{
+"who": "chatgpt_temp_0.8/19",
+"sha": "624ff4eca0c69d6d"
+}
+]
+},
+"HumanEval_77": {
+"entry": "iscube",
+"wrong": {
+"who": "chatgpt_temp_0.8/3",
+"sha": "ee6dadc5a9e4c143"
+},
+"right": {
+"who": "chatgpt_temp_0.8/11",
+"sha": "edc5f1980a3c0f5a"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.0/0",
+"sha": "a079f1095b521d61"
+},
+{
+"who": "chatgpt_temp_0.8/3",
+"sha": "ee6dadc5a9e4c143"
+}
+]
+},
+"HumanEval_83": {
+"entry": "starts_one_ends",
+"wrong": {
+"who": "chatgpt_temp_0.8/10",
+"sha": "8859fbd69b27922f"
+},
+"right": {
+"who": "chatgpt_temp_0.8/11",
+"sha": "b79305dcf3ff0abe"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.0/0",
+"sha": "fa8a12f3fce6630d"
+},
+{
+"who": "chatgpt_temp_0.8/10",
+"sha": "8859fbd69b27922f"
+},
+{
+"who": "chatgpt_temp_0.8/15",
+"sha": "0bb6b3a1a92e71a2"
+}
+]
+},
+"HumanEval_86": {
+"entry": "anti_shuffle",
+"wrong": {
+"who": "chatgpt_temp_0.8/13",
+"sha": "c9e8cd1dbcd02cbd"
+},
+"right": {
+"who": "chatgpt_temp_0.8/3",
+"sha": "8496a5ff127074f9"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.0/0",
+"sha": "85b4efd0bb15e869"
+},
+{
+"who": "chatgpt_temp_0.8/0",
+"sha": "68425d12a7e21fb7"
+},
+{
+"who": "chatgpt_temp_0.8/12",
+"sha": "f43457ad870e70a5"
+},
+{
+"who": "chatgpt_temp_0.8/13",
+"sha": "c9e8cd1dbcd02cbd"
+},
+{
+"who": "chatgpt_temp_0.8/14",
+"sha": "64d45ae9a4f9fc5f"
+},
+{
+"who": "chatgpt_temp_0.8/15",
+"sha": "e139f7b2ad57dedb"
+},
+{
+"who": "chatgpt_temp_0.8/16",
+"sha": "48d7b230b563cbf6"
+},
+{
+"who": "chatgpt_temp_0.8/17",
+"sha": "bd86d93a8563276f"
+},
+{
+"who": "chatgpt_temp_0.8/18",
+"sha": "7a7b05cef82e79f4"
+},
+{
+"who": "chatgpt_temp_0.8/2",
+"sha": "476a5d567055aa25"
+},
+{
+"who": "chatgpt_temp_0.8/4",
+"sha": "a0e929b2a490a539"
+},
+{
+"who": "chatgpt_temp_0.8/5",
+"sha": "60cd01d9eb58ed71"
+},
+{
+"who": "chatgpt_temp_0.8/7",
+"sha": "95939913b0a1578d"
+},
+{
+"who": "chatgpt_temp_0.8/8",
+"sha": "50e6b1fc981d1629"
+}
+]
+},
+"HumanEval_89": {
+"entry": "encrypt",
+"wrong": {
+"who": "chatgpt_temp_0.8/5",
+"sha": "de7a22362c8aa6dc"
+},
+"right": {
+"who": "chatgpt_temp_0.8/18",
+"sha": "28565fe0e8782859"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/5",
+"sha": "de7a22362c8aa6dc"
+}
+]
+},
+"HumanEval_90": {
+"entry": "next_smallest",
+"wrong": {
+"who": "chatgpt_temp_0.8/15",
+"sha": "ebfcf95042578b42"
+},
+"right": {
+"who": "chatgpt_temp_0.8/17",
+"sha": "56b0f146463c5ad6"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/15",
+"sha": "ebfcf95042578b42"
+}
+]
+},
+"HumanEval_96": {
+"entry": "count_up_to",
+"wrong": {
+"who": "chatgpt_temp_0.8/2",
+"sha": "11bbdfc750f3d2cb"
+},
+"right": {
+"who": "chatgpt_temp_0.8/7",
+"sha": "24152a66ddb731ba"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/1",
+"sha": "e2135a1e1eacbcb8"
+},
+{
+"who": "chatgpt_temp_0.8/2",
+"sha": "11bbdfc750f3d2cb"
+},
+{
+"who": "chatgpt_temp_0.8/5",
+"sha": "03f7640f867f0875"
+},
+{
+"who": "chatgpt_temp_0.8/6",
+"sha": "2d7e4aea591e0d7c"
+}
+]
+},
+"HumanEval_97": {
+"entry": "multiply",
+"wrong": {
+"who": "mistral-7b_temp_0.0/0",
+"sha": "7d0fd3090138e974"
+},
+"right": {
+"who": "chatgpt_temp_0.8/12",
+"sha": "273d05236b959457"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/7",
+"sha": "f741f7fbbd53aa21"
+},
+{
+"who": "mistral-7b_temp_0.0/0",
+"sha": "7d0fd3090138e974"
+},
+{
+"who": "starcoder_temp_0.0/0",
+"sha": "933be296689614ab"
+}
+]
+},
+"HumanEval_110": {
+"entry": "exchange",
+"wrong": {
+"who": "chatgpt_temp_0.8/18",
+"sha": "4052cb68e5dbe653"
+},
+"right": {
+"who": "chatgpt_temp_0.8/17",
+"sha": "2d315b419005f3b9"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/18",
+"sha": "4052cb68e5dbe653"
+},
+{
+"who": "mistral-7b_temp_0.0/0",
+"sha": "d6a5b6bf225dcf9d"
+}
+]
+},
+"HumanEval_114": {
+"entry": "minSubArraySum",
+"wrong": {
+"who": "codegen-16b_temp_0.0/0",
+"sha": "858c18184e60ac2d"
+},
+"right": {
+"who": "chatgpt_temp_0.8/0",
+"sha": "29d6455c5509e2d1"
+},
+"all_wrong": [
+{
+"who": "codegen-16b_temp_0.0/0",
+"sha": "858c18184e60ac2d"
+}
+]
+},
+"HumanEval_118": {
+"entry": "get_closest_vowel",
+"wrong": {
+"who": "chatgpt_temp_0.8/14",
+"sha": "65a8aeb3fb164b05"
+},
+"right": {
+"who": "gpt-4_temp_0.0/0",
+"sha": "0f364524ccd2244d"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.0/0",
+"sha": "a78d36313a43a16b"
+},
+{
+"who": "chatgpt_temp_0.8/14",
+"sha": "65a8aeb3fb164b05"
+}
+]
+},
+"HumanEval_122": {
+"entry": "add_elements",
+"wrong": {
+"who": "chatgpt_temp_0.8/19",
+"sha": "6707bca6f7c2e2f1"
+},
+"right": {
+"who": "chatgpt_temp_0.8/0",
+"sha": "fbdb64e474dea65c"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/1",
+"sha": "363f42d3be6c2c56"
+},
+{
+"who": "chatgpt_temp_0.8/15",
+"sha": "e8d65cd035f666d2"
+},
+{
+"who": "chatgpt_temp_0.8/19",
+"sha": "6707bca6f7c2e2f1"
+},
+{
+"who": "codegen-16b_temp_0.0/0",
+"sha": "3c77fc5f5a631d8d"
+}
+]
+},
+"HumanEval_134": {
+"entry": "check_if_last_char_is_a_letter",
+"wrong": {
+"who": "chatgpt_temp_0.8/10",
+"sha": "5ec1884f96f5def1"
+},
+"right": {
+"who": "gpt-4_temp_0.0/0",
+"sha": "2c2f9bb0284df220"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.0/0",
+"sha": "d06c3f096702c728"
+},
+{
+"who": "chatgpt_temp_0.8/0",
+"sha": "24f602e058494363"
+},
+{
+"who": "chatgpt_temp_0.8/10",
+"sha": "5ec1884f96f5def1"
+},
+{
+"who": "chatgpt_temp_0.8/15",
+"sha": "5a816077d348429a"
+},
+{
+"who": "chatgpt_temp_0.8/4",
+"sha": "c2c76442310aa414"
+},
+{
+"who": "chatgpt_temp_0.8/8",
+"sha": "a8bc0dfbf4ae0ddf"
+},
+{
+"who": "chatgpt_temp_0.8/9",
+"sha": "3305e7414bc3e6ca"
+}
+]
+},
+"HumanEval_138": {
+"entry": "is_equal_to_sum_even",
+"wrong": {
+"who": "chatgpt_temp_0.8/2",
+"sha": "c483ad0fbb2a16c6"
+},
+"right": {
+"who": "chatgpt_temp_0.8/16",
+"sha": "c2452a61dc6e613d"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/2",
+"sha": "c483ad0fbb2a16c6"
+}
+]
+},
+"HumanEval_140": {
+"entry": "fix_spaces",
+"wrong": {
+"who": "chatgpt_temp_0.0/0",
+"sha": "2d8f990019020f57"
+},
+"right": {
+"who": "gpt-4_temp_0.0/0",
+"sha": "a666603bb439be68"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.0/0",
+"sha": "2d8f990019020f57"
+},
+{
+"who": "chatgpt_temp_0.8/8",
+"sha": "4f14549eef70d161"
+}
+]
+},
+"HumanEval_141": {
+"entry": "file_name_check",
+"wrong": {
+"who": "chatgpt_temp_0.8/11",
+"sha": "6fd90feb305e5894"
+},
+"right": {
+"who": "chatgpt_temp_0.8/7",
+"sha": "ce0b965fe18b6ef9"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/11",
+"sha": "6fd90feb305e5894"
+},
+{
+"who": "chatgpt_temp_0.8/6",
+"sha": "0e36d0c37b97c071"
+},
+{
+"who": "gpt-4_temp_0.0/0",
+"sha": "20fcdac38d5a9bba"
+}
+]
+},
+"HumanEval_144": {
+"entry": "simplify",
+"wrong": {
+"who": "chatgpt_temp_0.8/16",
+"sha": "ed3acca384276af8"
+},
+"right": {
+"who": "chatgpt_temp_0.8/11",
+"sha": "01f0bd2d86b4763d"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/16",
+"sha": "ed3acca384276af8"
+},
+{
+"who": "chatgpt_temp_0.8/3",
+"sha": "328f4add558e6567"
+},
+{
+"who": "gpt-4_temp_0.0/0",
+"sha": "ea1f4e5401f4e6b8"
+},
+{
+"who": "starcoder_temp_0.0/0",
+"sha": "812e15a521ba4ab4"
+}
+]
+},
+"HumanEval_150": {
+"entry": "x_or_y",
+"wrong": {
+"who": "chatgpt_temp_0.8/19",
+"sha": "74cf89c17e237333"
+},
+"right": {
+"who": "chatgpt_temp_0.8/14",
+"sha": "63fdfaf24d386e66"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.8/19",
+"sha": "74cf89c17e237333"
+}
+]
+},
+"HumanEval_151": {
+"entry": "double_the_difference",
+"wrong": {
+"who": "vicuna-13b_temp_0.0/0",
+"sha": "45e247525197f45e"
+},
+"right": {
+"who": "gpt-4_temp_0.0/0",
+"sha": "a4024ddb47d75315"
+},
+"all_wrong": [
+{
+"who": "vicuna-13b_temp_0.0/0",
+"sha": "45e247525197f45e"
+}
+]
+},
+"HumanEval_154": {
+"entry": "cycpattern_check",
+"wrong": {
+"who": "chatgpt_temp_0.8/18",
+"sha": "46d5510a0930ca69"
+},
+"right": {
+"who": "chatgpt_temp_0.8/3",
+"sha": "5b5e4152690b4200"
+},
+"all_wrong": [
+{
+"who": "chatgpt_temp_0.0/0",
+"sha": "e6133c1430e8f758"
+},
+{
+"who": "chatgpt_temp_0.8/16",
+"sha": "d06d12c5a9b44bb2"
+},
+{
+"who": "chatgpt_temp_0.8/18",
+"sha": "46d5510a0930ca69"
+},
+{
+"who": "chatgpt_temp_0.8/6",
+"sha": "91b7e81763206806"
+},
+{
+"who": "chatgpt_temp_0.8/7",
+"sha": "9318f8f0ba63d2da"
+},
+{
+"who": "gpt-4_temp_0.0/0",
+"sha": "6ee468b64f8eff3b"
+}
+]
+}
+}

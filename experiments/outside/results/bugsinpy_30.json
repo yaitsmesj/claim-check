@@ -1,0 +1,122 @@
+{
+"black-1": {
+"caught": false,
+"flagged": false
+},
+"black-18": {
+"caught": true,
+"flagged": true
+},
+"black-20": {
+"caught": false,
+"flagged": false
+},
+"black-21": {
+"caught": true,
+"flagged": false
+},
+"httpie-4": {
+"caught": false,
+"flagged": true
+},
+"luigi-12": {
+"caught": false,
+"flagged": true
+},
+"luigi-17": {
+"caught": false,
+"flagged": true
+},
+"luigi-18": {
+"caught": false,
+"flagged": false
+},
+"luigi-31": {
+"caught": false,
+"flagged": false
+},
+"scrapy-5": {
+"caught": true,
+"flagged": false
+},
+"scrapy-10": {
+"caught": true,
+"flagged": false
+},
+"scrapy-13": {
+"caught": true,
+"flagged": false
+},
+"scrapy-18": {
+"caught": true,
+"flagged": false
+},
+"scrapy-23": {
+"caught": false,
+"flagged": true
+},
+"scrapy-27": {
+"caught": false,
+"flagged": true
+},
+"scrapy-28": {
+"caught": true,
+"flagged": false
+},
+"scrapy-30": {
+"caught": false,
+"flagged": true
+},
+"thefuck-4": {
+"caught": true,
+"flagged": false
+},
+"thefuck-5": {
+"caught": true,
+"flagged": false
+},
+"thefuck-10": {
+"caught": false,
+"flagged": true
+},
+"thefuck-20": {
+"caught": true,
+"flagged": false
+},
+"tornado-2": {
+"caught": false,
+"flagged": true
+},
+"youtube-dl-4": {
+"caught": false,
+"flagged": false
+},
+"youtube-dl-8": {
+"caught": false,
+"flagged": true
+},
+"youtube-dl-12": {
+"caught": true,
+"flagged": true
+},
+"youtube-dl-15": {
+"caught": true,
+"flagged": true
+},
+"youtube-dl-17": {
+"caught": false,
+"flagged": true
+},
+"youtube-dl-20": {
+"caught": false,
+"flagged": true
+},
+"youtube-dl-22": {
+"caught": false,
+"flagged": false
+},
+"youtube-dl-33": {
+"caught": false,
+"flagged": true
+}
+}
