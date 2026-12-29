@@ -54,7 +54,17 @@ def _claim(intent: Intent, language: str) -> list[str]:
     return lines + [""]
 
 
-def _chosen(what: str, catalog: Catalog) -> tuple[list[Intent], Pack | None]:
+def _chosen(names: list[str], catalog: Catalog) -> tuple[list[Intent], list[Pack]]:
+    """The intents behind these names, each one once, and the packs that were named as a whole."""
+    intents, packs = {}, []
+    for name in names:
+        found, pack = _one(name, catalog)
+        intents.update({i.id: i for i in found})
+        packs += [pack] if pack and pack not in packs else []
+    return list(intents.values()), packs
+
+
+def _one(what: str, catalog: Catalog) -> tuple[list[Intent], Pack | None]:
     """One intent, or those of a pack that are not already part of a bigger one."""
     if what in catalog:
         return [catalog[what]], None
@@ -66,18 +76,18 @@ def _chosen(what: str, catalog: Catalog) -> tuple[list[Intent], Pack | None]:
                      "or an intent from: claim-check list")
 
 
-def template(what: str, catalog: Catalog, language: str = "python", packs: list[str] = []) -> str:
+def template(what: list[str], catalog: Catalog, language: str = "python", packs: list[str] = []) -> str:
     """A claims file to fill in. `packs` are the folders of extra packs that it needs."""
-    intents, pack = _chosen(what, catalog)
+    intents, whole = _chosen(what, catalog)
     for intent in intents:
         if language == "node" and intent.id in NODE_CANNOT:
             raise ClaimError(f"{intent.id} can't use a node adapter: {NODE_CANNOT[intent.id]}")
     lines = ['request = "TODO: paste what you asked for"', ""]
     if packs:
         lines += [f"packs = {_toml(packs)}", ""]
-    if pack:
-        for key, items in (("no_check", pack.no_check), ("left_to_you", pack.left_to_you)):
-            lines += [f"{key} = [", *(f"    {_toml(i)}," for i in items), "]", ""]
+    for key, about in (("no_check", "Asked for, but no claim below covers it."), ("left_to_you", "A person decides.")):
+        items = [i for pack in whole for i in getattr(pack, key)]
+        lines += [f"# {about}", f"{key} = [", *(f"    {_toml(i)}," for i in items), "]", ""]
     for intent in intents:
         lines += _claim(intent, language)
     return "\n".join(lines)
@@ -102,7 +112,8 @@ def todo(name):
 
 _NODE_ADAPTER = """// Connects claims.toml to the code being checked: one line of JSON in, one line of JSON out.
 //
-// Call the real code here. Don't copy its logic and don't catch its errors: an error is how a check sees a refusal.
+// Call the real code in the actions. Don't copy its logic, and let its errors through: the loop at the end reports them,
+// and an error is how a check sees a refusal.
 // Replace only the outside world, such as the clock, the payment provider or the mail service.
 // Print nothing else on standard output; use console.error for messages.
 import { writeSync } from "node:fs";
@@ -134,13 +145,15 @@ for await (const line of createInterface({ input: process.stdin })) {
 """
 
 
-def adapter(what: str, catalog: Catalog, language: str) -> str:
+def adapter(what: list[str], catalog: Catalog, language: str) -> str:
     """The adapter that goes with template(): one unfinished function for each thing the claims call."""
     calls = {}
     for intent in _chosen(what, catalog)[0]:
         for name, info in intent.args.items():
             if info["kind"] == "target":
-                calls.setdefault(name, info["meaning"].replace("\n", " "))
+                note = info["meaning"].replace("\n", " ")
+                if note not in calls.setdefault(name, note):
+                    calls[name] += f" In {intent.id}: {note}"
     if language == "node":
         return _NODE_ADAPTER.replace("ACTIONS", "\n".join(
             f"  // {note}\n  {name}: (...args) => todo({_toml(name)})," for name, note in calls.items()))
@@ -148,7 +161,7 @@ def adapter(what: str, catalog: Catalog, language: str) -> str:
         f"\n\n# {note}\ndef {name}(*args):\n    todo({_toml(name)})\n" for name, note in calls.items())
 
 
-def start_files(what: str, catalog: Catalog, language: str, folder: Path, packs: list[str] = []) -> list[Path]:
+def start_files(what: list[str], catalog: Catalog, language: str, folder: Path, packs: list[str] = []) -> list[Path]:
     """Write the claims file and its adapter next to each other. Never replaces a file."""
     return _write({folder / "claims.toml": template(what, catalog, language, packs),
                    folder / ADAPTER_FILE[language]: adapter(what, catalog, language)})

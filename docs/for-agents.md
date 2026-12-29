@@ -39,8 +39,8 @@ uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/ref
 
 In a uv project, write `uv run claim-check` wherever this page says `claim-check`.
 
-`main` moves, and a lock file with its hash then stops working. To keep one version, put a commit in the address:
-`.../archive/COMMIT.zip`, with the full commit from `git ls-remote https://github.com/yaitsmesj/claim-check HEAD`.
+`main` moves. A lock file with its hash then stops working, and pip may reuse an older copy (`--no-cache-dir` gets the newest).
+To keep one version, put a commit in the address: `.../archive/COMMIT.zip`, with the full commit from `git ls-remote https://github.com/yaitsmesj/claim-check HEAD`.
 
 ## Set up
 
@@ -53,11 +53,10 @@ In a uv project, write `uv run claim-check` wherever this page says `claim-check
    claim-check start payments --adapter python
    ```
 
-   Use a pack (`cache`, `payments`, `failures`, `signin`, `uploads`) or one intent (`core/sorted-by`), and `python` or
-   `node`. For another language, see [adapters](adapters.md). It never replaces a file, so give a second pack its own
-   folder.
+   Name every pack (`cache`, `payments`, `failures`, `signin`, `uploads`) and intent (`core/sorted-by`) that you need at once,
+   because it never replaces a file. Use `python` or `node`. For another language, see [adapters](adapters.md).
 4. In `claims.toml`, fill in each `TODO` and delete claims nobody asked for. A promise without a check goes in `no_check`.
-   Looks, wording and product choices go in `left_to_you`.
+   Looks, wording and product choices go in `left_to_you`. Something that was never built is a result already: report it first.
 5. In the adapter, call the real code. Replace only the outside world: the clock, the payment provider, the mail service.
    An unfinished adapter can't pass, but a filled-in one that calls the wrong code can. Keep it short enough to read.
 6. Run `claim-check run claims.toml`.

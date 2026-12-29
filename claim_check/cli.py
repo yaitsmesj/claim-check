@@ -36,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--strict", action="store_true", help="exit with 2 when something is listed in no_check")
     sub.add_parser("list", help="show the library")
     start = sub.add_parser("start", help="write a claims file for a common task, such as cache")
-    start.add_argument("what", help="a pack or a single intent")
+    start.add_argument("what", nargs="+", help="packs or single intents")
     start.add_argument("--adapter", choices=sorted(ADAPTER_FILE),
                        help="write claims.toml and an adapter to fill in to this folder, instead of printing the claims")
     new = sub.add_parser("new", help="make the files for your own pack or intent")

@@ -258,6 +258,12 @@ class Commands(Files):
         out = call("--pack", pack, "start", "web-text/slug-plain-characters")[1]
         self.assertIn(f'packs = ["{pack.as_posix()}"]', out)
 
+    def test_start_takes_several(self):
+        out = call("start", "cache", "core/run-twice-same-state", "cache/basic-cache")[1]
+        self.assertEqual(out.count("[[claim]]"), 3)
+        self.assertIn("Two programs using the cache", out)
+        self.assertIn("left_to_you = [\n]", call("start", "core/sorted-by")[1])
+
     def test_start_never_replaces_a_file(self):
         (self.folder / "my_adapter.py").write_text("mine")
         code, _, err = self.start("cache", "python")

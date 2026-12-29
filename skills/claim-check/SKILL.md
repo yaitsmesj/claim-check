@@ -10,25 +10,29 @@ plainly what is left.
 
 ## Steps
 
-1. **Find the tool.** Run `claim-check --version`. If it is missing, install it only if the user asked for it or says yes. It
+1. **See if it applies.** It checks code that a program can call. If the whole request is about looks, wording or documents, stop
+   here, check it by hand and report as in step 8.
+2. **List the promises** in the user's request in your own words. Include the ones they would be upset to miss. Something that
+   was never built is a result already: report it first.
+3. **Find the tool.** Run `claim-check --version`. If it is missing, install it only if the user asked for it or says yes. It
    needs Python 3.11 or newer and no other packages. The package is called `claimchecks`:
    - pip: `pip install "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/heads/main.zip"`
    - uv: `uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/heads/main.zip"`
-2. **List the promises** in the user's request in your own words first. Include the ones they would be upset to miss.
-3. **Match them.** Use `claim-check list`, `claim-check suggest "<request or file>"` and `claim-check show <intent>`. Read the
+4. **Match them.** Use `claim-check list`, `claim-check suggest "<request or file>"` and `claim-check show <intent>`. Read the
    exact sentence. Use an intent only if its sentence is what the user meant. If none is, stop here, say so, and write
    ordinary tests.
-4. **Write `claims.toml`.** `claim-check start <pack or intent> --adapter python` (or `node`) writes it, with an adapter to
-   fill in. Delete claims nobody asked for.
+5. **Write `claims.toml`.** `claim-check start <packs and intents> --adapter python` (or `node`) writes it, with an adapter to
+   fill in. Name all you need at once. Delete claims nobody asked for.
    - A promise with no fitting intent goes in `no_check`. Never leave it out, and never bend an intent to cover it.
    - Looks, wording and product choices go in `left_to_you`.
-5. **Fill in the adapter** so that it calls the user's real code. Do not copy logic into it, and do not catch errors in it.
+6. **Fill in the adapter** so that it calls the user's real code. Do not copy logic into it, and do not catch errors in it.
    Replace only the outside world: the clock, the payment provider, the mail service.
-6. **Run** `claim-check run claims.toml`. Exit code 0: all passed. 1: a claim failed. 2: something has no answer, which is
+7. **Run** `claim-check run claims.toml`. Exit code 0: all passed. 1: a claim failed. 2: something has no answer, which is
    never a pass. `--format json` is there for scripts.
-7. **If something fails,** find out whether the code or the adapter is wrong, and say which. Fix the code. Never change the
-   claim, the inputs or the adapter just to get a pass.
-8. **Report** in this order: what failed or could not run, what nobody checked, what the user has to decide, what passed.
+   If something fails, find out whether the code or the adapter is wrong, and say which. Fix the code, unless you were only
+   asked to check. Never change the claim, the inputs or the adapter just to get a pass.
+8. **Report** in this order: what is missing, what failed or could not run, what nobody checked, what the user has to decide,
+   what passed.
 
 ## Words to use
 
