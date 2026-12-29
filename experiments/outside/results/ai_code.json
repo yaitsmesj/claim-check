@@ -1,0 +1,2709 @@
+[
+{
+"way": "claims",
+"task": "HumanEval_0",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_0",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_0",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_0",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_distance_equal_to_threshold_is_not_closer"
+],
+[
+"FAILED test_subject.py::test_zero_threshold"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_0",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_0",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_9",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_9",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_9",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_9",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_all_negative_numbers"
+],
+[
+"FAILED test_subject.py::test_matches_prefix_maximum"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_9",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_9",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_10",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_10",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_10",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_10",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_known_results[cata-catac]"
+],
+[
+"FAILED test_subject.py::test_known_results[abb-abba]"
+],
+[
+"FAILED test_subject.py::test_longest_palindromic_suffix_is_used"
+],
+[
+"FAILED test_subject.py::test_shortest_for_all_small_strings"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_10",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_10",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_11",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+],
+[
+"core/round-trip-equal",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_11",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_11",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+],
+[
+"core/round-trip-equal",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_11",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_empty_strings"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_11",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+],
+[
+"core/round-trip-equal",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_11",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_13",
+"kind": "official",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_13",
+"kind": "official",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_negative_numbers_give_the_positive_divisor[12--18]"
+],
+[
+"FAILED test_subject.py::test_negative_numbers_give_the_positive_divisor[-12--18]"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_13",
+"kind": "wrong",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_13",
+"kind": "wrong",
+"n": 0,
+"verdict": "could not run",
+"claims": [
+[
+"no answer in time"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_13",
+"kind": "right",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_13",
+"kind": "right",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_negative_numbers_give_the_positive_divisor[12--18]"
+],
+[
+"FAILED test_subject.py::test_negative_numbers_give_the_positive_divisor[-12--18]"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_19",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/sorted-by",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_19",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_19",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/sorted-by",
+"failed",
+"[2, 2, 1, 2, 1] came back without 2"
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_19",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_duplicates_kept"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_19",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/sorted-by",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_19",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_24",
+"kind": "official",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_24",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_24",
+"kind": "wrong",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_24",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_prime_gives_one[97]"
+],
+[
+"FAILED test_subject.py::test_matches_brute_force"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_24",
+"kind": "right",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_24",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_25",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+],
+[
+"core/sorted-by",
+"passed",
+""
+],
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_25",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_25",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+],
+[
+"core/sorted-by",
+"passed",
+""
+],
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_25",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_25",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+],
+[
+"core/sorted-by",
+"passed",
+""
+],
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_25",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_31",
+"kind": "official",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_31",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_31",
+"kind": "wrong",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_31",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_numbers_below_two_are_not_prime[0]"
+],
+[
+"FAILED test_subject.py::test_numbers_below_two_are_not_prime[-1]"
+],
+[
+"FAILED test_subject.py::test_numbers_below_two_are_not_prime[-7]"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_31",
+"kind": "right",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_31",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_43",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_43",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_43",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_43",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_43",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_43",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_44",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+],
+[
+"core/round-trip-equal",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_44",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_44",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+],
+[
+"core/round-trip-equal",
+"failed",
+"reading back [0, 2] ended with ValueError: invalid literal for int() with base 2: ''"
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_44",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_zero[2]"
+],
+[
+"FAILED test_subject.py::test_zero[3]"
+],
+[
+"FAILED test_subject.py::test_zero[4]"
+],
+[
+"FAILED test_subject.py::test_zero[5]"
+],
+[
+"FAILED test_subject.py::test_zero[6]"
+],
+[
+"FAILED test_subject.py::test_zero[7]"
+],
+[
+"FAILED test_subject.py::test_zero[8]"
+],
+[
+"FAILED test_subject.py::test_zero[9]"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_44",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+],
+[
+"core/round-trip-equal",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_44",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_46",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+],
+[
+"core/same-output-as-before",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_46",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_46",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+],
+[
+"core/same-output-as-before",
+"failed",
+"input 4: before 0, after 2"
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_46",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_starting_values[2-2]"
+],
+[
+"FAILED test_subject.py::test_each_value_is_the_sum_of_the_previous_four"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_46",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+],
+[
+"core/same-output-as-before",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_46",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_48",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_48",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_48",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_48",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_48",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_48",
+"kind": "right",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_long_strings"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_49",
+"kind": "official",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_49",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_49",
+"kind": "wrong",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_49",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_modulus_one_is_always_zero"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_49",
+"kind": "right",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_49",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_57",
+"kind": "official",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_57",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_57",
+"kind": "wrong",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_57",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_repeated_values_are_still_monotonic[l1]"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_57",
+"kind": "right",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_57",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_58",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/filter-exact",
+"passed",
+""
+],
+[
+"core/sorted-by",
+"passed",
+""
+],
+[
+"core/sorted-by",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_58",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_58",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/filter-exact",
+"passed",
+""
+],
+[
+"core/sorted-by",
+"failed",
+"8 came before 2"
+],
+[
+"core/sorted-by",
+"failed",
+"8 came before 2"
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_58",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_common[l19-l29-expected9]"
+],
+[
+"FAILED test_subject.py::test_common[l110-l210-expected10]"
+],
+[
+"FAILED test_subject.py::test_common[l111-l211-expected11]"
+],
+[
+"FAILED test_subject.py::test_sorted_with_many_elements"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_58",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/filter-exact",
+"passed",
+""
+],
+[
+"core/sorted-by",
+"passed",
+""
+],
+[
+"core/sorted-by",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_58",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_63",
+"kind": "official",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_63",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_63",
+"kind": "wrong",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_63",
+"kind": "wrong",
+"n": 0,
+"verdict": "could not run",
+"claims": [
+[
+"no answer in time"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_63",
+"kind": "right",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_63",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_64",
+"kind": "official",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_64",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_64",
+"kind": "wrong",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_64",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_y_counts_only_at_end[yearly-3]"
+],
+[
+"FAILED test_subject.py::test_y_counts_only_at_end[syzygy-1]"
+],
+[
+"FAILED test_subject.py::test_empty_string"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_64",
+"kind": "right",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_64",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_75",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_75",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_75",
+"kind": "wrong",
+"n": 0,
+"verdict": "could not run",
+"claims": [
+[
+"core/only-listed-errors",
+"could not run",
+"the process ended early: Python was stopped because it couldn't allocate memory. Programs in this sandbox can't catch that as a MemoryError. Reduce the program's memory use. If the program was reading"
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_75",
+"kind": "wrong",
+"n": 0,
+"verdict": "could not run",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_75",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_75",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_77",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_77",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_77",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_77",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_77",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_77",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_83",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_83",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_83",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_83",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_83",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_83",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_86",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/sorted-by",
+"passed",
+""
+],
+[
+"core/sorted-by",
+"passed",
+""
+],
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_86",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_86",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/sorted-by",
+"passed",
+""
+],
+[
+"core/sorted-by",
+"failed",
+"['h', 'e', 'l', 'l', 'o'] ended with IndexError: list index out of range"
+],
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_86",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_blank_spaces_kept[ba  dc-ab  cd]"
+],
+[
+"FAILED test_subject.py::test_blank_spaces_kept[ba   dc fe-ab   cd ef]"
+],
+[
+"FAILED test_subject.py::test_blank_spaces_kept[ ba- ab]"
+],
+[
+"FAILED test_subject.py::test_blank_spaces_kept[ba -ab ]"
+],
+[
+"FAILED test_subject.py::test_blank_spaces_kept[  ba "
+],
+[
+"FAILED test_subject.py::test_blank_spaces_kept["
+],
+[
+"FAILED test_subject.py::test_blank_spaces_kept[  "
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_86",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/sorted-by",
+"passed",
+""
+],
+[
+"core/sorted-by",
+"passed",
+""
+],
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_86",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_89",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_89",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_89",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_89",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_spaces_are_not_rotated"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_89",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_89",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_90",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_90",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_90",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_90",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_second_smallest[lst3-2]"
+],
+[
+"FAILED test_subject.py::test_second_smallest[lst4-2]"
+],
+[
+"FAILED test_subject.py::test_second_smallest[lst5-9]"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_90",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_90",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_96",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/filter-exact",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_96",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_96",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/filter-exact",
+"failed",
+"query 2 also returned 2"
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_96",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_small_limits[2-expected0]"
+],
+[
+"FAILED test_subject.py::test_matches_brute_force"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_96",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/filter-exact",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_96",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_97",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_97",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_97",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_97",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_negative_numbers_use_their_unit_digit[-14-15-20]"
+],
+[
+"FAILED test_subject.py::test_negative_numbers_use_their_unit_digit[-14--15-20]"
+],
+[
+"FAILED test_subject.py::test_negative_numbers_use_their_unit_digit[-3-7-21]"
+],
+[
+"FAILED test_subject.py::test_negative_numbers_use_their_unit_digit[-12--13-6]"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_97",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_97",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_110",
+"kind": "official",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_110",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_110",
+"kind": "wrong",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_110",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_yes[lst17-lst27]"
+],
+[
+"FAILED test_subject.py::test_no[lst15-lst25]"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_110",
+"kind": "right",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_110",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_114",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_114",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_114",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_114",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_matches_checking_every_sub_array"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_114",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_114",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_118",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_118",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_118",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_118",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_single_match[FULL-U]"
+],
+[
+"FAILED test_subject.py::test_single_match[BAD-A]"
+],
+[
+"FAILED test_subject.py::test_single_match[bAd-A]"
+],
+[
+"FAILED test_subject.py::test_rightmost_match_wins[batUmEn-E]"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_118",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_118",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_122",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_122",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_122",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_122",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_negative_numbers_with_more_digits_are_left_out[-100]"
+],
+[
+"FAILED test_subject.py::test_negative_numbers_with_more_digits_are_left_out[-4000]"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_122",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_122",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_134",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+],
+[
+"core/filter-exact",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_134",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_134",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+],
+[
+"core/filter-exact",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_134",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_134",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+],
+[
+"core/filter-exact",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_134",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_138",
+"kind": "official",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_138",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_138",
+"kind": "wrong",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_138",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_odd_numbers[1000001]"
+],
+[
+"FAILED test_subject.py::test_too_small_for_four_positive_evens[0]"
+],
+[
+"FAILED test_subject.py::test_too_small_for_four_positive_evens[-8]"
+],
+[
+"FAILED test_subject.py::test_matches_brute_force"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_138",
+"kind": "right",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_138",
+"kind": "right",
+"n": 0,
+"verdict": "could not run",
+"claims": [
+[
+"no answer in time"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_140",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+],
+[
+"core/same-output-as-before",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_140",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_140",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+],
+[
+"core/same-output-as-before",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_140",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_more_than_two_spaces_become_one_dash[4]"
+],
+[
+"FAILED test_subject.py::test_more_than_two_spaces_become_one_dash[5]"
+],
+[
+"FAILED test_subject.py::test_more_than_two_spaces_become_one_dash[10]"
+],
+[
+"FAILED test_subject.py::test_spaces_at_the_edges[a    -a-]"
+],
+[
+"FAILED test_subject.py::test_each_run_is_handled_separately"
+],
+[
+"FAILED test_subject.py::test_existing_dashes_and_underscores_stay"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_140",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+],
+[
+"core/same-output-as-before",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_140",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_141",
+"kind": "official",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/filter-exact",
+"failed",
+"query 'Yes' also returned {'name': '\u00e9a.txt', 'answer': 'No'}"
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_141",
+"kind": "official",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_must_start_with_latin_letter[\\xe9file.txt]"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_141",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/filter-exact",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_141",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_141",
+"kind": "right",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/filter-exact",
+"failed",
+"query 'Yes' also returned {'name': '\u00e9a.txt', 'answer': 'No'}"
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_141",
+"kind": "right",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_must_start_with_latin_letter[\\xe9file.txt]"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_144",
+"kind": "official",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_144",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_144",
+"kind": "wrong",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_144",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_large_numbers_are_exact"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_144",
+"kind": "right",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_144",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_150",
+"kind": "official",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_150",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_150",
+"kind": "wrong",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_150",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_numbers_below_two_are_not_prime[0]"
+],
+[
+"FAILED test_subject.py::test_numbers_below_two_are_not_prime[-1]"
+],
+[
+"FAILED test_subject.py::test_numbers_below_two_are_not_prime[-7]"
+]
+]
+},
+{
+"way": "claims",
+"task": "HumanEval_150",
+"kind": "right",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_150",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_151",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_151",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_151",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_151",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_151",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "HumanEval_151",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_154",
+"kind": "official",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_154",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_154",
+"kind": "wrong",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_154",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "HumanEval_154",
+"kind": "right",
+"n": 0,
+"verdict": "nothing fits"
+},
+{
+"way": "tests",
+"task": "HumanEval_154",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+}
+]

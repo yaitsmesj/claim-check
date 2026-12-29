@@ -64,3 +64,20 @@ drops it, anything else is not enough to tell. Also: what `mra-mix` finds next t
 ## Ranges
 
 95% Wilson ranges for a share. For differences between two ways to check the same tasks: exact McNemar.
+
+## What changed after this was written
+
+- **Test 2:** eight requests showed a solution, because our script copied the wrong part of the file. We made them again and a new session wrote
+  new claims, before any of them was scored.
+- **Test 2, Java:** our bridge stopped on numbers beyond 32 bits. It now passes them on, and Java refuses them. The three programs that this
+  touched were run again.
+- **Test 1:** some of the AI code fills the memory. Each run got a limit of 2 GB, and the scoring started again. A second full run gave the same result.
+- **Test 3:** two programs had no answer at first: one needed a file that its build makes, the other got a package from claim-check's own
+  environment. Both setups were fixed, and all 30 were run again.
+- **Test 3, labels:** one person's reading turned out not to be independent, so two fresh AI sessions gave the labels.
+- **Test 4:** nothing changed. Two other ways to compare (correlation of misses, and problems gained by the second reviewer) were added after the
+  result. They say the same.
+- Not planned, so read with care: the split of test 1 by kind of claim.
+
+Data by others, with their licences: HumanEval and QuixBugs (MIT), HumanEval+ (Apache-2.0), Code Review Bench (MIT), BugsInPy (its projects have
+their own). `blind.json` holds the requests of the first two.

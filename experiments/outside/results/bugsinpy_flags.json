@@ -1,0 +1,92 @@
+{
+ "black-18": {
+  "label": "opinion",
+  "first": "format_str('x = (\\n') raises TokenError('EOF in multi-line statement') because lib2to3_parse only turns ParseError into ValueError('Cannot parse: ...') (black.py:636-643). No doc or docstring promises ValueError for all bad code, and the command line reports it cleanly ('error: cannot format a.py: (...)', exit 123), so it is a less helpful, inconsistent error rather than a crash.",
+  "second_label": "opinion",
+  "second": "`x = (` leaks the tokenizer's TokenError because lib2to3_parse only catches ParseError (black.py:636). No docstring or README promises ValueError, and the black command handles it: it prints \"cannot format a.py: ('EOF in multi-line statement', (2, 0))\" and exits 123, so it is a less helpful message and not a crash."
+ },
+ "httpie-4": {
+  "label": "real",
+  "first": "The real command line prints \"Host: b'other.example'\" and even \"User-Agent: b'HTTPie/0.9.0-dev'\" on Python 3, which setup.py supports: encode_headers makes values bytes and HTTPRequest.headers formats them with '%s: %s' without decoding. The installed requests 2.0.0 is older than the required 2.3.0, but a current requests also leaves the values as bytes, so that is not the cause.",
+  "second_label": "real",
+  "second": "encode_headers turns header values into bytes and HTTPRequest.headers prints them with '%s: %s' without decoding, so on Python 3 (listed as supported in setup.py) `http -v ... Host:other.example` really prints \"Host: b'other.example'\" and \"User-Agent: b'HTTPie/0.9.0-dev'\". I ran the command and saw it."
+ },
+ "luigi-12": {
+  "label": "claim",
+  "first": "The adapter clears luigi's Register cache but not the client cache: get_autoconfig_client keeps the first client in the thread-local _AUTOCONFIG_CLIENT on purpose, so every later setting returned the first HdfsClient. With that cache cleared before each call, every value in both failing claims gives the expected client or refusal.",
+  "second_label": "claim",
+  "second": "get_autoconfig_client keeps the first client in the thread-local _AUTOCONFIG_CLIENT on purpose (test_get_autoconfig_client_cached), and the bridge never clears it between settings. With that cache cleared, every value, default and unknown name in both failing claims gives the expected result."
+ },
+ "luigi-17": {
+  "label": "real",
+  "first": "doc/configuration.rst gives 'http+unix://%2Fvar%2Frun%2Fluigid%2Fluigid.sock/' as the example for default-scheduler-url, but putting it in luigi.cfg as written fails with InterpolationSyntaxError; only '%%2F' works and the docs never say so. LuigiConfigParser uses the interpolating Python 3 ConfigParser, and setup.py lists Python 3.3-3.5, so this is not just a newer Python.",
+  "second_label": "real",
+  "second": "doc/configuration.rst gives `http+unix://%2Fvar%2Frun%2Fluigid%2Fluigid.sock/` as the example for default-scheduler-url, but putting it in luigi.cfg ends in InterpolationSyntaxError on Python 3, because LuigiConfigParser uses ConfigParser's normal % interpolation. setup.py lists Python 3.3-3.5, which have the same interpolation, and the docs never say to write %%."
+ },
+ "scrapy-23": {
+  "label": "claim",
+  "first": "The adapter clears only ten named proxy variables, but getproxies() reads every *_proxy variable and this machine has others (npm_config_https_proxy, YARN_HTTPS_PROXY and more), so the 'no proxies' case was not empty. With those removed the middleware raises NotConfigured as expected; the other 8 cases already matched.",
+  "second_label": "claim",
+  "second": "The bridge clears only ten proxy variables, but getproxies() reads every name ending in _proxy, and this machine sets others (npm_config_https_proxy, YARN_HTTPS_PROXY, DOCKER_HTTPS_PROXY and more). With those removed the middleware raises NotConfigured as expected."
+ },
+ "scrapy-27": {
+  "label": "environment",
+  "first": "docs/faq.rst says 'Scrapy is supported under Python 2.7 only' and lists Python 3 as planned, but the check runs on Python 3.8, where urljoin(request.url, response.headers['location']) mixes str and bytes. With only that value decoded, the cases tried for the first claim (12 of its 15) and all four of the second match. Both failures have this one cause.",
+  "second_label": "environment",
+  "second": "The code is Python 2.7 only (setup.py; docs/faq.rst: \"Scrapy is supported under Python 2.7 only\") and its redirect tests are in tests/py3-ignores.txt. On Python 3.8 urljoin gets a str and a bytes header; with that one mix decoded, the 13 of 15 redirect cases I retried and all four hop counts behave as claimed, so the second [FAIL] has the same cause."
+ },
+ "scrapy-30": {
+  "label": "real",
+  "first": "The command list shows a bogus, blank 'commands' entry that commands.rst does not have, and 'scrapy commands' ends in a NotImplementedError traceback: _iter_command_classes also picks up the base class ScrapyCommand itself. The claim is wrong too, about genspider (docs: 'Requires project: yes'), but correcting that would still leave this failure.",
+  "second_label": "real",
+  "second": "`scrapy` lists a blank command named \"commands\": _iter_command_classes also yields the ScrapyCommand base class, and running `scrapy commands` ends in NotImplementedError. The other difference is the claim's mistake: docs/topics/commands.rst says genspider requires a project, so it is rightly missing outside one."
+ },
+ "thefuck-10": {
+  "label": "claim",
+  "first": "The reported failure is only the order for 'man read': the rule returns [man 3, man 2, --help], and the code comment says to 'suggest `--help` after suggesting other man page sections'; the README sets no order. A real bug sits behind it that the report never reached: replace('2', '3') turns 'man 2 sha256sum' into 'man 3 sha356sum' and 'man python3' into 'man python2'.",
+  "second_label": "claim",
+  "second": "The failing case only differs in order: the code comment says to suggest --help after the other man sections, and tests/rules/test_man.py expects ['man 3 read', 'man 2 read', 'read --help']. The same claim would next hit a real bug it did not report: every 2 or 3 is replaced, so `man 2 sha256sum` becomes `man 3 sha356sum` and `man python3` becomes `man python2`."
+ },
+ "tornado-2": {
+  "label": "real",
+  "first": "After a 100 response the client reads the real response inside the nested _read_message, but skip_body is not set for 1xx, so it then calls _read_body for the 100 itself and reads until the connection closes. The docstring says read_response resolves 'after the full response has been read'; here the 200 and its body arrive but it never resolves on an open connection, and finish() is called a second time when the server closes.",
+  "second_label": "real",
+  "second": "After a 100 response, _read_message awaits itself to read the real response and then falls through to read a body for the 100 until the connection closes. So the client's read_response never resolves on a keep-alive connection, though its docstring says it resolves after the full response is read; it hung at http1connection.py:257 even when the client read the 100 before sending the body."
+ },
+ "youtube-dl-12": {
+  "label": "real",
+  "first": "Specs such as '][' or ']best[' end in 'TypeError: expected string or bytes-like object' instead of the parser's own 'Invalid format specification' error: _parse_filter returns None when no ']' follows '[', and the tokenizer does not catch it because the bracket count balances. The input is nonsense, so the harm is small, but the code and its tests clearly mean to raise SyntaxError for malformed specs.",
+  "second_label": "real",
+  "second": "`_parse_filter` returns None when no ] follows, and nothing checks it, so a spec with out-of-order brackets such as `best]height<=720[` ends in \"TypeError: expected string or bytes-like object\". Other bad specs, such as `best[`, get the code's own \"Invalid format specification\" error."
+ },
+ "youtube-dl-15": {
+  "label": "claim",
+  "first": "The adapter's own JavaScript writer is wrong: its _IDENT pattern ends in $, which also matches before a final newline, so the key 'y\\n' was written bare as 'y' plus whitespace and js_to_json read it correctly as 'y'. With the pattern fixed the reported value comes back equal. Separate real bug the check missed: js_to_json changes 414.04 to 414.4 and the string '00' to 0.",
+  "second_label": "claim",
+  "second": "The bridge's _IDENT regex ends in $, which also matches before a final newline, so the key 'y\\n' was written as a bare y plus a line break. js_to_json read that correctly as \"y\"; with \\Z in the regex the reported value comes back equal. Not reported here, but a real bug I found while trying things: js_to_json('[1.07]') gives '[1.7]', because the digits after the dot are read as octal."
+ },
+ "youtube-dl-17": {
+  "label": "real",
+  "first": "cli_option uses 'if param:' before converting to text, so 0 stays an int: ['--retries', 0]. With '--retries 0 --external-downloader curl' the built command holds '--retry', 0 and subprocess.Popen raises 'TypeError: expected str, bytes or os.PathLike object, not int'.",
+  "second_label": "real",
+  "second": "cli_option converts with `if param:` and not `if param is not None:`, so 0 stays an int. This is reachable: retries=0 with the curl downloader makes encodeArgument fail with \"AttributeError: 'int' object has no attribute 'decode'\"."
+ },
+ "youtube-dl-20": {
+  "label": "real",
+  "first": "get_elements_by_class promises 'the content of all tags with the specified class', but its pattern uses \\b around the name, and a hyphen is a word boundary, so class 'a' also returns class=\"x-a\" and 'foo' returns class=\"foo-bar\".",
+  "second_label": "real",
+  "second": "get_elements_by_class matches with \\b...\\b, and a hyphen counts as a word edge, so class \"a\" also returns <div class=\"x-a\"> and \"foo\" returns \"foo-bar\". Its docstring says tags with the specified class."
+ },
+ "youtube-dl-33": {
+  "label": "real",
+  "first": "parse_iso8601 accepts a date with no zone and accepts fractions with a zone ('...31.727Z'), but '2015-09-29T08:27:31.727' raises 'ValueError: unconverted data remains: .727', because the fraction is only stripped when Z or an offset follows. It is a valid ISO 8601 date, and it is the only one of the 74 inputs that differs.",
+  "second_label": "real",
+  "second": "parse_iso8601 strips fractional seconds only when a zone follows (the regex needs Z or an offset), so '2015-09-29T08:27:31.727' raises ValueError while the same text with Z, or without the fraction, parses."
+ },
+ "youtube-dl-8": {
+  "label": "real",
+  "first": "'-f 3gp' fails with 'requested format not available' although the code lists '3gp' as an extension: the tokenizer splits it into '3' and 'gp' and the parser keeps only 'gp' (the README list omits 3gp). Behind it, 'best[height>2000]/worst' fails with IndexError. The second failing claim is also real: '+', '/' and ',' end in AttributeError on None instead of a format error.",
+  "second_label": "real",
+  "second": "build_format_selector lists '3gp' as a selectable extension and the project's own test uses '3gp/40/mp4', but Python's tokenizer splits it into '3' and 'gp', so `-f 3gp` says \"requested format not available\" when a 3gp format exists. The README's list leaves 3gp out, which weakens it a little; the second [FAIL] is also real: `-f +`, `/` or `,` ends in AttributeError on None."
+ }
+}
