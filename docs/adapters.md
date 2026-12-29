@@ -26,6 +26,8 @@ nothing else on standard output; use standard error for logging.
 
 ## Tips
 
+- **Code you don't fully trust** needs a throwaway container or virtual machine with no network and no keys in it. claim-check
+  has a time limit and ends every program that a claim started, but it is no sandbox.
 - **Use a fake clock** for anything with a lifetime, and make sure the code really uses it. Ours didn't once, and the
   check rightly reported that nothing expired.
 - **Read results from the outside.** Let `total` ask the pretend payment provider, not your own code, or your code is
