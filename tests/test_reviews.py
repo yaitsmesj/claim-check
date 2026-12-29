@@ -194,10 +194,16 @@ class Scoring(unittest.TestCase):
                                 "src/auth.py changed after the review by openai."])
 
     def test_older_review_of_a_file_that_needs_none(self):
+        class DocsChanged(Fake):
+            def changed_after(self, commit):
+                return {"docs/how.md"} if commit == "aaaaaaa1" else set()
+
         changes = [Change("src/auth.py"), Change("docs/how.md")]
-        gaps = self.gaps(found("model=claude-opus-5; saw=all; verdict=approve; commit=bbbbbbb"),
-                         found("model=gpt-6; saw=all; verdict=approve; commit=bbbbbbb"), history=Fake(), changes=changes)
-        self.assertEqual(gaps, [])
+        notes = [found("model=claude-opus-5; saw=all; verdict=approve; commit=aaaaaaa"),
+                 found("model=gpt-6; saw=all; verdict=approve; commit=aaaaaaa")]
+        d = score(changes, notes, history=DocsChanged()).to_dict()
+        self.assertEqual(d["gaps"], [])
+        self.assertEqual(d["files"][0]["older_review_by"], ["anthropic", "openai"])
 
     def test_commit_from_elsewhere_not_counted(self):
         d = score(self.changes, [found("model=gpt-6; saw=all; verdict=approve; commit=ccccccc"),
