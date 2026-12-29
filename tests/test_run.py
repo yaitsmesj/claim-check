@@ -2,7 +2,9 @@
 import contextlib
 import io
 import json
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -57,6 +59,21 @@ class Run(Files):
                 got, row = self.run_one(f'"python:code_under_test:{name}"')
                 self.assertEqual((got, row["verdict"]), (code, verdict))
         self.assertEqual(self.run_one('"python:code_under_test:upper"')[1]["cases"], 2)
+
+    def test_failing_input_on_different_terminal_encodings(self):
+        path = self.one('"python:code_under_test:crash"')
+        path.write_text(path.read_text().replace('["a", "b"]', '["é日"]'), encoding="utf-8")
+        for style in ("text", "markdown"):
+            for encoding, expected in [("ascii", r"\xe9\u65e5"), ("cp1252", r"é\u65e5"), ("utf-8", "é日")]:
+                with self.subTest(style=style, encoding=encoding):
+                    env = dict(os.environ, LC_ALL="C", PYTHONUTF8="0", PYTHONCOERCECLOCALE="0",
+                               PYTHONIOENCODING=encoding)
+                    p = subprocess.run([sys.executable, "-m", "claim_check", "run", str(path),
+                                        "--format", style], capture_output=True, env=env)
+                    self.assertEqual(p.returncode, 1)
+                    self.assertNotIn(b"Traceback", p.stderr)
+                    self.assertIn(expected, p.stdout.decode(encoding))
+                    self.assertIn(b"1 failed", p.stdout)
 
     def test_time_limit(self):
         code, row = self.run_one('"python:code_under_test:slow"', "--timeout", "1")
