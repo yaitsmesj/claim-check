@@ -47,7 +47,8 @@ Whoever writes a commit writes its notes. In a pull request from a fork, that is
 there: the notes are shown and not counted.
 
 **In a pull request comment.** Write the same line, with `commit=`. Only comments by maintainers (owner, member,
-collaborator) and bots count. Others are listed as *not counted*. Comments are lost when the pull request is merged, so
+collaborator) and by `github-actions[bot]` count. Name other bots with `--bots`, but only ones that a stranger can't talk to:
+many bots repeat what they are asked to. Others are listed as *not counted*. Comments are lost when the pull request is merged, so
 prefer trailers for anything you want to keep. Get every comment, not only the first 30:
 
 ```bash
@@ -122,7 +123,7 @@ jobs:
     permissions: { contents: read, pull-requests: write }
     steps:
       - uses: actions/checkout@v7
-        with: { fetch-depth: 0 }
+        with: { fetch-depth: 0, persist-credentials: false }
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
       - uses: yaitsmesj/claim-check@main  # pin a release or commit in real use
@@ -131,8 +132,12 @@ jobs:
 
 The result goes in the summary of the run, and in one comment on the pull request that is changed on each push. In a
 pull request from a fork, notes in commit messages are shown and not counted, and there is no comment, because the
-token can't write. `review-strict: "true"` fails the job on a gap. `review-rules: reviews.toml` uses your own rules.
-Give `file` a claims file to run your claims in the same step.
+token can't write. `review-strict: "true"` fails the job on a gap. `review-rules: reviews.toml` uses your own rules, as
+they are on the branch the pull request goes into, so a pull request can't loosen the rules for itself. `review-bots` names the
+bots whose comments count.
+
+This job can write comments, so don't run the code of a pull request in it: check your claims in
+[a job of their own](get-started.md#6-run-it-on-every-pull-request). Use `pull_request`, not `pull_request_target`.
 
 ## Across many changes, and a badge
 

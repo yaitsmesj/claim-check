@@ -55,6 +55,8 @@ def main(argv: list[str] | None = None) -> int:
     rv.add_argument("--head", default="HEAD", help="where the change ends (default: HEAD)")
     rv.add_argument("--notes", type=Path, action="append", default=[], help="also read notes from this text file")
     rv.add_argument("--comments", type=Path, help="GitHub comments as JSON, from gh api .../issues/N/comments")
+    rv.add_argument("--bots", default="github-actions[bot]",
+                    help="bots whose comments count, with commas between them (default: github-actions[bot])")
     rv.add_argument("--rules", type=Path, help="risk rules in a TOML file (see docs/review-notes.md)")
     rv.add_argument("--format", choices=["text", "markdown", "json", "badge"], default="text")
     rv.add_argument("--strict", action="store_true", help="exit with 1 when there is a gap")
@@ -233,7 +235,7 @@ def _reviews(a) -> int:
             comments = json.loads(a.comments.read_text(encoding="utf-8"))
         except json.JSONDecodeError as e:
             raise reviews.NoteError(f"{a.comments}: not JSON: {e}") from None
-        found += reviews.notes_from_comments(comments, problems)
+        found += reviews.notes_from_comments(comments, problems, a.bots.split(","))
     result = reviews.score(changes, found, rules, history, problems).to_dict()
     out = {"text": reviews.as_text, "markdown": reviews.as_markdown, "badge": reviews.as_badge,
            "json": lambda d: json.dumps(d, indent=2) + "\n"}[a.format](result)
