@@ -96,7 +96,7 @@ jobs:
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
       # install your project here
-      - uses: yaitsmesj/claim-check@v0.1.0
+      - uses: yaitsmesj/claim-check@main   # or a full commit, to keep one version
         with: { file: claims.toml }
 ```
 

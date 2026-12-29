@@ -29,7 +29,8 @@ nothing else on standard output; use standard error for logging.
 - **Use a fake clock** for anything with a lifetime, and make sure the code really uses it. Ours didn't once, and the
   check rightly reported that nothing expired.
 - **Read results from the outside.** Let `total` ask the pretend payment provider, not your own code, or your code is
-  marking its own work.
+  marking its own work. If the code also keeps its own list of payments, that needs a claim of its own: the provider can't
+  show that a declined charge was recorded anyway.
 - **Use a test copy.** Checks call your code hundreds of times, and a passing check runs twice.
 - **Numbers from JavaScript:** 1.0 and 1 are the same there, but they are different values in Python.
 - **The report names the adapter**, because that is what it calls. Check that the adapter calls the real code.

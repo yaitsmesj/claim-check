@@ -104,9 +104,9 @@ def _list(a) -> int:
 def _start(a) -> int:
     catalog = load_catalog(tuple(a.pack))
     if not a.adapter:
-        print(template(a.what, catalog), end="")
+        print(template(a.what, catalog, packs=[p.as_posix() for p in a.pack]), end="")
         return 0
-    made = start_files(a.what, catalog, a.adapter, Path())
+    made = start_files(a.what, catalog, a.adapter, Path(), [p.as_posix() for p in a.pack])
     print("Made:", *made, sep="\n  ")
     print(f"Next: 1. In claims.toml, fill in each TODO and remove claims nobody asked for.\n"
           f"      2. In {made[1]}, call the real code.\n"
@@ -127,8 +127,12 @@ def _show(a) -> int:
         raise ClaimError(f"no intent called {a.intent!r}")
     i, terms = catalog[a.intent], catalog.terms_for(a.intent)
     print(f"{i.id} v{i.version} [{i.status}]\n\n{i.sentence}\n\n{i.why}\n\nWhat the words mean:")
+    text, used = i.sentence.lower(), {}
+    for term in sorted(terms, key=len, reverse=True):  # a "request key" is not a "request"
+        text, count = re.subn(rf"\b{re.escape(term)}\b", " ", text)
+        used[term] = count
     for term, meaning in terms.items():
-        if re.search(rf"\b{re.escape(term)}\b", i.sentence.lower()):
+        if used[term]:
             print(f"  {term}: {meaning}")
     print("\nArguments:")
     for name, info in i.args.items():
@@ -144,8 +148,12 @@ def _show(a) -> int:
 
 def _suggest(a) -> int:
     found = suggest(_request(a.request), load_catalog(tuple(a.pack)))
+    inside = {part for intent, _ in found for part in [*intent.includes, intent.whole]}
+    found = [(intent, hits) for intent, hits in found if intent.id not in inside]
     for intent, hits in found:
         print(f"{intent.id}  (because of: {', '.join(hits)})\n    {intent.sentence}")
+        if intent.includes:
+            print(f"    It is made of {', '.join([*intent.includes, intent.whole])}, which you can also use on their own.")
     if not found:
         print("Nothing fits these words. Look through `claim-check list`. If nothing there is what was asked for, "
               "claim-check can't help with this request: use ordinary tests.")
@@ -162,9 +170,14 @@ def _request(text: str) -> str:
     except (OSError, ValueError):  # too long, or with characters that no file name has
         is_file = False
     if not is_file:
+        if re.fullmatch(r"\S*(/|\\)\S*|\S+\.(md|txt|rst|toml|json|ya?ml)", text):
+            raise ClaimError(f"no file called {text!r}")
         return text
     print(f"Reading the request from {text}\n")
-    return Path(text).read_text("utf-8")
+    try:
+        return Path(text).read_text("utf-8")
+    except UnicodeDecodeError as e:
+        raise ClaimError(f"{text} is not a UTF-8 text file") from e
 
 
 def _compare(a) -> int:

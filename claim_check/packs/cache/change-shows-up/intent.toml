@@ -17,7 +17,7 @@ read = "junk"
 
 [args.write]
 kind = "target"
-meaning = "Changes the original data. Called with a key and a value."
+meaning = "Changes the original data. Called with a key and a value. For a cache with no data behind it, store the value again."
 
 [args.read]
 kind = "target"

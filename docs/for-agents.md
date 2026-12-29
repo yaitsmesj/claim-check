@@ -37,6 +37,8 @@ pip install "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs
 uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/heads/main.zip"
 ```
 
+In a uv project, write `uv run claim-check` wherever this page says `claim-check`.
+
 `main` moves, and a lock file with its hash then stops working. To keep one version, put a commit in the address:
 `.../archive/COMMIT.zip`, with the full commit from `git ls-remote https://github.com/yaitsmesj/claim-check HEAD`.
 
@@ -52,11 +54,12 @@ uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/ref
    ```
 
    Use a pack (`cache`, `payments`, `failures`, `signin`, `uploads`) or one intent (`core/sorted-by`), and `python` or
-   `node`. For another language, see [adapters](adapters.md).
+   `node`. For another language, see [adapters](adapters.md). It never replaces a file, so give a second pack its own
+   folder.
 4. In `claims.toml`, fill in each `TODO` and delete claims nobody asked for. A promise without a check goes in `no_check`.
    Looks, wording and product choices go in `left_to_you`.
 5. In the adapter, call the real code. Replace only the outside world: the clock, the payment provider, the mail service.
-   An unfinished adapter can't pass.
+   An unfinished adapter can't pass, but a filled-in one that calls the wrong code can. Keep it short enough to read.
 6. Run `claim-check run claims.toml`.
 
 A filled-in adapter: [Python](../examples/python-cache/my_adapter.py), [JavaScript](../examples/node-payments/adapter.js).
@@ -66,8 +69,8 @@ A filled-in adapter: [Python](../examples/python-cache/my_adapter.py), [JavaScri
 | Exit code | Meaning | What to do |
 |---|---|---|
 | 0 | Every claim passed | Report it, with what was not checked |
-| 1 | A claim failed | Decide whether the code or the adapter is wrong, and say which. Never change a claim just to get a pass |
-| 2 | Something has no answer | An adapter that doesn't work, a time limit, a mistake in the claims file or in an option. Never a pass |
+| 1 | A claim failed (also when another one has no answer) | Decide whether the code or the adapter is wrong, and say which. Never change a claim just to get a pass |
+| 2 | Something has no answer | A program that stopped, a time limit, a mistake in the claims file or in an option. Never a pass |
 
 For a script, use `claim-check run claims.toml --format json`:
 
@@ -81,7 +84,7 @@ For a script, use `claim-check run claims.toml --format json`:
       "sentence": "the exact sentence that was checked",
       "verdict": "failed",
       "detail": "after a refund of 300 from 500, a refund of 201 was accepted",
-      "cases": 4,
+      "cases": 2,
       "parts": []
     }
   ],
@@ -96,8 +99,15 @@ error.
 
 ## On every pull request
 
-Commit the claims file and the adapter, then use [this workflow](get-started.md#6-run-it-on-every-pull-request), or run the
-same command in the CI you have. A failed claim makes the job fail, so tell your user if it is red from the first day.
+Commit the claims file and the adapter. The simplest way is one more step in the CI that the project has, after it installs
+its packages:
+
+```yaml
+      - run: claim-check run claims.toml   # uv: uv run --locked claim-check run claims.toml
+```
+
+There is also [an action](get-started.md#6-run-it-on-every-pull-request), which writes the report to the summary of the run. Use
+the same version of it as the one you installed. A failed claim makes the job fail, so tell your user if it is red from the first day.
 
 ## Tell the next agent
 
@@ -107,7 +117,7 @@ If your user wants later agents to keep using it, add this to the project's `AGE
 ## Checking behaviour
 
 `claims.toml` lists what was promised, and `my_adapter.py` connects it to the code.
-After changing that code, run `claim-check run claims.toml`. 0: all passed. 1: a claim failed. 2: no answer, never a pass.
+After changing that code, run `claim-check run claims.toml` (with uv: `uv run claim-check run claims.toml`). 0: all passed. 1: a claim failed. 2: no answer, never a pass.
 Fix the code, not the claim. New promise: add a claim, or list it under `no_check`.
 Report what failed, what nobody checked and what a person has to decide.
 ```

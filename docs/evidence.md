@@ -49,7 +49,7 @@ Repeat it with `python experiments/mutate.py shop 80` (about two minutes).
 ## Do they catch bugs that real projects had?
 
 Some. [BugsInPy](https://github.com/soarsmu/BugsInPy) is a public collection of real bugs in Python projects, each with the
-code before and after the fix. We drew 30 at random. For each one, an AI saw the code and the name of the feature, but
+code before and after the fix. We drew 30 at random; they came from 7 projects. For each one, an AI saw the code and the name of the feature, but
 not the bug or the fix. It chose claims and wrote an adapter. We then ran them on both versions.
 
 | | Of 30 |
@@ -62,7 +62,6 @@ So most bugs were missed, and half of the fixed versions still raised an alarm. 
 than the project promises. We have not sorted all 15. An earlier try on 10 bugs that we picked caught 7, with 4 fixed versions
 flagged. Picked bugs flatter, so use the 30.
 
-Crashes and wrong refusals were noticed more often than wrong values, because few of our checks know the right value.
 *Limits: one AI, one try for each bug, only Python, December 2026.*
 
 ## Not measured yet

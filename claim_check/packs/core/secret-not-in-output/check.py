@@ -2,7 +2,7 @@ import base64
 import json
 import urllib.parse
 
-from claim_check.targets import short
+from claim_check.targets import SessionTarget, short
 
 MARKER = "canary/7f3a+secret@example"
 PLACE = "SECRET"
@@ -24,6 +24,8 @@ FORMS = {"as it is": MARKER, "as base64": base64.b64encode(MARKER.encode()).deco
 
 
 def check(ctx, target, inputs):
+    if isinstance(target, SessionTarget):
+        ctx.cannot_run("what a session logs is not seen, so use a Python function or { command = [...], json = true }")
     if PLACE not in repr(inputs):
         ctx.cannot_run("no input contains the text SECRET")
     for value in inputs:

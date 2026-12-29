@@ -21,7 +21,16 @@ def _toml(value) -> str:
 ADAPTER_FILE = {"python": "my_adapter.py", "node": "my_adapter.mjs"}
 
 
+NODE_CANNOT = {
+    "core/input-unchanged": "it works for Python functions only",
+    "core/secret-not-in-output": "what a session logs is not seen; use a command, see docs/adapters.md",
+    "core/login-required": 'it needs a website; write site = "http://localhost:3000" with the address of a test copy',
+}
+
+
 def _target(name: str, language: str) -> str:
+    if name == "site":
+        return '{ start = "python:my_adapter:site" }'
     if language == "node":
         return f'{{ session = ["node", "{ADAPTER_FILE[language]}"], call = "{name}" }}'
     return f'"python:my_adapter:{name}"'
@@ -32,7 +41,10 @@ def _claim(intent: Intent, language: str) -> list[str]:
     for name, info in intent.args.items():
         note = info["meaning"].replace("\n", " ")
         if "default" in info:
-            lines.append(f"# {name} = {_toml(info['default'])}  # optional. {note}")
+            if name == "given_as" and language == "node":  # a running program can't be given environment variables
+                lines.append(f'{name} = "argument"  # {note}')
+            else:
+                lines.append(f"# {name} = {_toml(info['default'])}  # optional, and this is what it is without it. {note}")
         elif info["kind"] == "target":
             lines.append(f"{name} = {_target(name, language)}  # {note}")
         else:
@@ -54,10 +66,15 @@ def _chosen(what: str, catalog: Catalog) -> tuple[list[Intent], Pack | None]:
                      "or an intent from: claim-check list")
 
 
-def template(what: str, catalog: Catalog, language: str = "python") -> str:
-    """A claims file to fill in."""
+def template(what: str, catalog: Catalog, language: str = "python", packs: list[str] = []) -> str:
+    """A claims file to fill in. `packs` are the folders of extra packs that it needs."""
     intents, pack = _chosen(what, catalog)
+    for intent in intents:
+        if language == "node" and intent.id in NODE_CANNOT:
+            raise ClaimError(f"{intent.id} can't use a node adapter: {NODE_CANNOT[intent.id]}")
     lines = ['request = "TODO: paste what you asked for"', ""]
+    if packs:
+        lines += [f"packs = {_toml(packs)}", ""]
     if pack:
         for key, items in (("no_check", pack.no_check), ("left_to_you", pack.left_to_you)):
             lines += [f"{key} = [", *(f"    {_toml(i)}," for i in items), "]", ""]
@@ -105,11 +122,12 @@ ACTIONS
 
 for await (const line of createInterface({ input: process.stdin })) {
   const { call, args } = JSON.parse(line);
+  const action = actions[call] ?? (() => todo(call));
   let answer;
   try {
-    answer = { value: (await actions[call](...args)) ?? null };
+    answer = { value: (await action(...args)) ?? null };
   } catch (e) {
-    answer = { error: e.name, message: e.message };
+    answer = { error: e?.name ?? "Error", message: String(e?.message ?? e) };
   }
   console.log(JSON.stringify(answer));
 }
@@ -130,9 +148,9 @@ def adapter(what: str, catalog: Catalog, language: str) -> str:
         f"\n\n# {note}\ndef {name}(*args):\n    todo({_toml(name)})\n" for name, note in calls.items())
 
 
-def start_files(what: str, catalog: Catalog, language: str, folder: Path) -> list[Path]:
+def start_files(what: str, catalog: Catalog, language: str, folder: Path, packs: list[str] = []) -> list[Path]:
     """Write the claims file and its adapter next to each other. Never replaces a file."""
-    return _write({folder / "claims.toml": template(what, catalog, language),
+    return _write({folder / "claims.toml": template(what, catalog, language, packs),
                    folder / ADAPTER_FILE[language]: adapter(what, catalog, language)})
 
 
