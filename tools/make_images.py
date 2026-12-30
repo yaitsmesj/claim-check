@@ -117,7 +117,8 @@ def reviews():
             "Review-Note: family=openai; saw=src/prices.py; verdict=changes")
         text = run("reviews", "--base", "main", cwd=folder)
     terminal("reviews-gaps", "Two AI models reviewed this change. What did they miss?", text,
-             "The report. 2 independent reviewers. The login file is high risk and only one model family saw it. Nobody saw the "
+             "The report. The review breadth is 0 of 5. 2 independent reviewers. The login file is high risk and only one model "
+             "family saw it. Nobody saw the "
              "search file. One reviewer asks for changes.")
 
 
@@ -145,14 +146,14 @@ def two_parts():
 
 def shop():
     text = run("run", "projects/shop/claims.toml")
-    assert "22 passed" in text
-    terminal("shop-pass", "22 claims about one small shop", "\n".join(
-        x for x in text.split("\n") if not x.startswith("       ")), "All 22 claims about the shop passed. 7 things have no "
+    assert "23 passed" in text
+    terminal("shop-pass", "23 claims about one small shop", "\n".join(
+        x for x in text.split("\n") if not x.startswith("       ")), "All 23 claims about the shop passed. 7 things have no "
         "check and 3 are left to a person.")
     done = subprocess.run([sys.executable, "projects/shop/plant_bugs.py"], cwd=ROOT, capture_output=True, text=True)
     assert done.returncode == 0, done.stdout
     terminal("shop-bugs", "Now break it, 29 times", "$ python projects/shop/plant_bugs.py\n\n" + done.stdout,
-             "A list of 29 mistakes. 25 were noticed and 4 were missed.")
+             "A list of 29 mistakes. 26 were noticed and 3 were missed.")
 
 
 def own_intent():

@@ -1,0 +1,2987 @@
+[
+{
+"way": "claims",
+"task": "Mbpp_11",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_11",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_11",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input ['banana', 'a'] gave 'bnna', not 'bnan' (from the request)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_11",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_remove_Occ[middle occurrence is kept]"
+],
+[
+"FAILED test_subject.py::test_remove_Occ[punctuation is literal]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_11",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_11",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_14",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_14",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_14",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input [1, 1, 1] gave 0.0, not 0.5 (from worked out by hand from the request; the first pair is its example)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_14",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_half_unit_volume_is_kept"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_14",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_14",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_68",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_68",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_68",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input [1, 1, 2, 1] gave True, not False (from worked out by hand from the request; the first pair is its example)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_68",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_not_monotonic[arr2]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_68",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_68",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_69",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_69",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_69",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_69",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_is_sublist[empty sublist]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_69",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_69",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_102",
+"kind": "official",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input '' gave '_', not '' (from worked out by hand from the request; the first pair is its example)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_102",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_102",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_102",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_102",
+"kind": "right",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input '' gave '_', not '' (from worked out by hand from the request; the first pair is its example)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_102",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_129",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_129",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_129",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input [[1, 2, 4], [9, 6, 3], [5, 7, 8]] gave True, not False (from the request and the usual meaning of a magic square)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_129",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_magic_square_test[counting square]"
+],
+[
+"FAILED test_subject.py::test_magic_square_test[2x2]"
+],
+[
+"FAILED test_subject.py::test_magic_square_test[columns and diagonals agree, rows do not]"
+],
+[
+"FAILED test_subject.py::test_magic_square_test[rows and diagonals agree, columns do not]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_129",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_129",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_137",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_137",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_137",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_137",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_137",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_137",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_142",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_142",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_142",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_142",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_142",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_142",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_160",
+"kind": "official",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"failed",
+"input [3, 5, 1] gave TypeError: cannot unpack non-iterable NoneType object, not 1 (from worked out by hand from the request)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_160",
+"kind": "official",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_solution_that_needs_a_negative_integer[3-5-1]"
+],
+[
+"FAILED test_subject.py::test_solution_that_needs_a_negative_integer[4-7-5]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_160",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"failed",
+"input [5, 7, 0] gave TypeError: cannot unpack non-iterable NoneType object, not 0 (from worked out by hand from the request)"
+],
+[
+"core/listed-results",
+"failed",
+"input [3, 5, 1] gave TypeError: cannot unpack non-iterable NoneType object, not 1 (from worked out by hand from the request)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_160",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_n_zero"
+],
+[
+"FAILED test_subject.py::test_solution_that_needs_a_negative_integer[3-5-1]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_160",
+"kind": "right",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"failed",
+"input [3, 5, 1] gave TypeError: cannot unpack non-iterable NoneType object, not 1 (from worked out by hand from the request)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_160",
+"kind": "right",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_solution_that_needs_a_negative_integer[3-5-1]"
+],
+[
+"FAILED test_subject.py::test_solution_that_needs_a_negative_integer[4-7-5]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_161",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_161",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_161",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input [[2, 2, 4, 4, 1], [2, 4]] gave [2, 4, 1], not [1] (from worked out by hand from the request; the first pair is its example)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_161",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_all_occurrences_removed"
+],
+[
+"FAILED test_subject.py::test_no_overlap"
+],
+[
+"FAILED test_subject.py::test_empty_source"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_161",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_161",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_167",
+"kind": "official",
+"n": 0,
+"verdict": "could not run",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"could not run",
+"no answer after 60 seconds"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_167",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_167",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input 1 gave 2, not 1 (from the request)"
+],
+[
+"core/listed-results",
+"failed",
+"input -1 gave 4, not 1 (from the request, and its example that 0 gives 1)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_167",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_next_power_of_2[one]"
+],
+[
+"FAILED test_subject.py::test_next_power_of_2[two]"
+],
+[
+"FAILED test_subject.py::test_next_power_of_2[exact power stays]"
+],
+[
+"FAILED test_subject.py::test_next_power_of_2[larger exact power]"
+],
+[
+"FAILED test_subject.py::test_next_power_of_2[big exact power]"
+],
+[
+"FAILED test_subject.py::test_smallest_power_not_below_n"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_167",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_167",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_230",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_230",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_230",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input ['a  b', '@'] gave 'a@b', not 'a@@b' (from the request)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_230",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_replace_blank[each blank is replaced]"
+],
+[
+"FAILED test_subject.py::test_replace_blank[leading and trailing]"
+],
+[
+"FAILED test_subject.py::test_replace_blank[only blanks]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_230",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_230",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_262",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_262",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_262",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input [[1, 2, 3], 3] gave ['tuple', [], [1, 2, 3]], not ['tuple', [1, 2, 3], []] (from worked out by hand from the request; the first pair is its example)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_262",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_second_part_empty"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_262",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_262",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_264",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_264",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_264",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input 1 gave 10.0, not 10.5 (from the common rule of 10.5 for each of the first two years and 4 after that. The request gives no rule; this one gives its example, 12 is 61)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_264",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_dog_age[1-10.5]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_264",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_264",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_274",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_274",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_274",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input 4 gave 8.0, not 8 (from worked out by hand from the request; the first pair is its example)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_274",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_274",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_274",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_292",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_292",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_292",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input [-10, 3] gave -3, not -4 (from worked out by hand from the request; the first pair is its example)"
+],
+[
+"core/listed-results",
+"failed",
+"input [-7.5, 2] gave -3.0, not -4.0 (from worked out by hand from the request)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_292",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_negative_numbers_round_down[-10-3--4]"
+],
+[
+"FAILED test_subject.py::test_negative_numbers_round_down[10--3--4]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_292",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_292",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_391",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_391",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_391",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_391",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_391",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_391",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_465",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_465",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_465",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_465",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_465",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_465",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_472",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_472",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_472",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_472",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_472",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_472",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_556",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_556",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_556",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_556",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_556",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_556",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_562",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_562",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_562",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input [[7]] gave 0, not 1 (from worked out by hand from the request; the first pair is its example)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_562",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_single_sublist"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_562",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_562",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_564",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_564",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_564",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_564",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_564",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_564",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_583",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_583",
+"kind": "official",
+"n": 0,
+"verdict": "could not run",
+"claims": [
+[
+"no answer in time"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_583",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input 12 gave 430480, not 208012 (from worked out by hand from the request; the first pair is its example)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_583",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_known_values[15-9694845]"
+],
+[
+"FAILED test_subject.py::test_large_value_is_exact"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_583",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_583",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_594",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_594",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_594",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"failed",
+"input [7, 2, 9] gave 5, not -5 (from the request, read as: first even minus first odd, as in its example)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_594",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_diff_even_odd[even minus odd can be negative]"
+],
+[
+"FAILED test_subject.py::test_diff_even_odd[zero is the first even]"
+],
+[
+"FAILED test_subject.py::test_diff_even_odd[negative odd and even]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_594",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_594",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_597",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_597",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_597",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_597",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_597",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_597",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_633",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_633",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_633",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_633",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_633",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_633",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_725",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_725",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_725",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"failed",
+"input 'say \"hi' gave ['hi'], not [] (from the request: the value stands between two quotation marks)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_725",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_725",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_725",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_730",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_730",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_730",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input [] gave IndexError: list index out of range, not [] (from the request)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_730",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_consecutive_duplicates[empty list]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_730",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_730",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_741",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_741",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_741",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_741",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_741",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_741",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_743",
+"kind": "official",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"failed",
+"input [[1, 2, 3], 4] gave [1, 2, 3], not [3, 1, 2] (from worked out by hand from the request)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_743",
+"kind": "official",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_by_more_than_length"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_743",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"failed",
+"input [[], 2] gave ZeroDivisionError: integer modulo by zero, not [] (from worked out by hand from the request)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_743",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_empty_list"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_743",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_743",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_751",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_751",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_751",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input [1, 3, 2, 7, 4, 5] gave False, not True (from the request and the usual meaning of a min heap: the children of place i are at 2i+1 and 2i+2)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_751",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_check_min_heap[heap that is not sorted]"
+],
+[
+"FAILED test_subject.py::test_check_min_heap[equal values]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_751",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_751",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_754",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_754",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_754",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"failed",
+"input [[1, 2, 3], [1, 2], [1, 2, 3]] gave IndexError: list index out of range, not [1, 2] (from the request)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_754",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_extract_index_list[different lengths]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_754",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_754",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_757",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_757",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_757",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_757",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_757",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_757",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_778",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_778",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_778",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input [] gave [[]], not [] (from worked out by hand from the request; the first pair is its example)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_778",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_empty_list"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_778",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_778",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_781",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_781",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_781",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_781",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_781",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_781",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_784",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_784",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_784",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input [0, 5, 2] gave None, not 0 (from worked out by hand from the request; the first pair is its example)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_784",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_zero_is_the_first_even"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_784",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_784",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_785",
+"kind": "official",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input '(7,8,9)' gave ValueError: invalid literal for int() with base 10: '7,8,9', not ['tuple', [7, 8, 9]] (from the request)"
+],
+[
+"core/listed-results",
+"failed",
+"input '(7,)' gave ValueError: invalid literal for int() with base 10: '7,', not ['tuple', [7]] (from the request, with the text that Python itself writes for these tuples)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_785",
+"kind": "official",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_tuple_str_int[no spaces]"
+],
+[
+"FAILED test_subject.py::test_tuple_str_int[one number]"
+],
+[
+"FAILED test_subject.py::test_tuple_str_int[empty tuple]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_785",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"failed",
+"input '()' gave SyntaxError: invalid syntax (<string>, line 0), not ['tuple', []] (from the request, with the text that Python itself writes for these tuples)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_785",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_tuple_str_int[empty tuple]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_785",
+"kind": "right",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+],
+[
+"core/listed-results",
+"failed",
+"input '(7,)' gave ValueError: invalid literal for int() with base 10: '', not ['tuple', [7]] (from the request, with the text that Python itself writes for these tuples)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_785",
+"kind": "right",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_tuple_str_int[one number]"
+],
+[
+"FAILED test_subject.py::test_tuple_str_int[empty tuple]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_788",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_788",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_788",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input [['b', 'a', 'b'], 'a c'] gave ['tuple', ['b', 'a', 'b', 'a', 'c']], not ['tuple', ['b', 'a', 'b', 'a c']] (from the request and its example)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_788",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_new_tuple[empty string is still added]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_788",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_788",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_792",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_792",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_792",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_792",
+"kind": "wrong",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_792",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_792",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_805",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_805",
+"kind": "official",
+"n": 0,
+"verdict": "passed",
+"claims": []
+},
+{
+"way": "claims",
+"task": "Mbpp_805",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"core/listed-results",
+"failed",
+"input [[-5], [-1, -2]] gave [], not [-1, -2] (from the request)"
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_805",
+"kind": "wrong",
+"n": 0,
+"verdict": "failed",
+"claims": [
+[
+"FAILED test_subject.py::test_max_sum_list[all sums negative]"
+],
+[
+"FAILED test_subject.py::test_max_sum_list[highest sum is zero]"
+]
+]
+},
+{
+"way": "claims",
+"task": "Mbpp_805",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": [
+[
+"core/listed-results",
+"passed",
+""
+]
+]
+},
+{
+"way": "tests",
+"task": "Mbpp_805",
+"kind": "right",
+"n": 0,
+"verdict": "passed",
+"claims": []
+}
+]

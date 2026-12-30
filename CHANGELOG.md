@@ -5,10 +5,12 @@
 claim-check now also shows who reviewed a change, and what nobody looked at. It is also stricter: several kinds of broken
 code that could pass before no longer do.
 
-**How well does it work?** It misses more than it finds, so use it next to your own tests, not instead of them:
+**How well does it work?** It misses many bugs, so use it next to your own tests, not instead of them:
 
 - Of 30 real bugs from public Python projects, it noticed 12. After the fix, 4 to 6 of the 30 still got a false alarm.
-- Of 38 AI answers that look done but are wrong, it noticed 6. Ordinary tests noticed 26, and an AI that read the code 31.
+- Of 40 wrong AI answers to small tasks, it noticed 23, as many as ordinary tests. It flagged 3 of 40 right answers, the
+  tests 2. That is with the new `core/listed-results`. Without it, on 38 other tasks, it noticed 6, ordinary tests 26, and an
+  AI that read the code 31.
 
 [How we measured, and more](docs/evidence.md)
 
@@ -32,6 +34,10 @@ code that could pass before no longer do.
 - **For AI agents:** [a guide](docs/for-agents.md), and the skill as a Claude Code plugin:
   `/plugin install claim-check --marketplace yaitsmesj/claim-check`
 - **For people who want to help:** our issues say who they suit, and `claim-check issues` lists the ones that suit you.
+  When a check misses a bug, you can send in just that bug.
+- **A new check for plain wrong answers,** `core/listed-results`: you list inputs, and the answers that the request asks for.
+  The code must give those. It is as good as your list.
+- **A new check for web forms,** `web/form-labels`: each form field has a label with text.
 - **A new check for sign-up,** `signin/taken-name-kept`: signing up with a name that is taken must not give away the account.
 - `payments/charge-and-refund` takes `amounts`, and `cache/basic-cache` takes `keys`.
 
@@ -45,10 +51,11 @@ code that could pass before no longer do.
 - The check of upload names tries one more way out of the folder, and `signin/own-data-only` tries an empty session.
 - A failure after many steps says when earlier steps are left out.
 
-**Thank you** to the first three people from outside who helped:
+**Thank you** to the first four people from outside who helped:
 [@jeremyjpj0916](https://github.com/jeremyjpj0916) ([#27](https://github.com/yaitsmesj/claim-check/pull/27)),
-[@SuNeK9](https://github.com/SuNeK9) ([#71](https://github.com/yaitsmesj/claim-check/pull/71)) and
-[@Fr0styBox](https://github.com/Fr0styBox) ([#73](https://github.com/yaitsmesj/claim-check/pull/73)).
+[@SuNeK9](https://github.com/SuNeK9) ([#71](https://github.com/yaitsmesj/claim-check/pull/71)),
+[@Fr0styBox](https://github.com/Fr0styBox) ([#73](https://github.com/yaitsmesj/claim-check/pull/73)) and
+[@Sinan2114](https://github.com/Sinan2114) ([#78](https://github.com/yaitsmesj/claim-check/pull/78)).
 
 ## 0.1.0
 

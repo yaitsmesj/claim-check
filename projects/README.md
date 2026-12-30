@@ -2,7 +2,7 @@
 
 | Project | What it is for |
 |---|---|
-| [shop](shop) | A small web shop with the parts people ask for most. 22 claims, and 29 mistakes to plant |
+| [shop](shop) | A small web shop with the parts people ask for most. 23 claims, and 29 mistakes to plant |
 
 The same request can have many answers, so more projects help: a booking calendar, a chat, a to-do list with sharing. A
 good one is small, uses few or no packages, and needs at least one check that doesn't exist yet. Any language is welcome.

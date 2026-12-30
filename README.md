@@ -17,7 +17,7 @@ claim-check is a set of tools for that question. It shows what holds, who looked
 Use one or both. More tools for the same question can join: [roadmap](docs/roadmap.md).
 
 **How good is it?** On 30 random bugs from real projects, claim checks noticed 12, and gave 4 to 6 of the 30 fixed versions a
-false alarm. On 38 AI answers that look done but are wrong, they noticed 6, and ordinary tests 26. So use it next to your own
+false alarm. On 40 wrong AI answers to small tasks, they noticed 23, as many as ordinary tests did. So use it next to your own
 tests, not instead of them. [Everything we measured](docs/evidence.md).
 
 **Are you an AI agent?** [The guide for agents](docs/for-agents.md) says when each part fits, when it doesn't, and how to set it
@@ -29,7 +29,7 @@ up.
 ## Claim checks
 
 A library of ready-made checks to verify AI-generated code against the request, for code in any language: logins, payments,
-caches, uploads, error handling, search, paging, settings. [See the map](docs/map.md) of all 48. It is not for how a page
+caches, uploads, error handling, search, paging, settings. [See the map](docs/map.md) of all 50. It is not for how a page
 looks.
 
 This is a small payment service in JavaScript, with a mistake in it that is easy to read past:
@@ -51,7 +51,7 @@ Review-Note: family=openai; model=gpt-6; saw=src/prices.py; verdict=changes
 `claim-check reviews` reads the notes and shows the gaps. Your own reviewers write them, AI or human. Without notes, all it can
 say is that nothing is known.
 
-![The report. 2 independent reviewers. The login file is high risk and only one model family saw it. Nobody saw the search file. One reviewer asks for changes.](docs/images/reviews-gaps.svg)
+![The report. The review breadth is 0 of 5. 2 independent reviewers. The login file is high risk and only one model family saw it. Nobody saw the search file. One reviewer asks for changes.](docs/images/reviews-gaps.svg)
 
 It also works on every pull request, where it reads notes in comments too and answers with one comment (from a fork, only in the
 summary of the run), and as a badge like the one on this page.
@@ -142,7 +142,7 @@ gives its listed result, a missing setting gives the default, an unknown value i
 program rejects sentences with vague or undefined words.
 
 **Checks have to earn their place.** Each one must catch at least three planted bugs and accept at least two different
-pieces of code without a bug. That is 191 planted bugs today, tried again on every change.
+pieces of code without a bug. That is 203 planted bugs today, tried again on every change.
 
 **A pass is tested too.** After a pass, the check runs again on wrong answers made on purpose. If it still passes, it isn't
 connected to anything, and the report says so. An adapter that calls the wrong code can still pass, so read it.

@@ -1,0 +1,29 @@
+id = "core/listed-results"
+version = 1
+sentence = "For each pair in {examples}, {target} returns the second part of the pair when its input is the first part."
+why = "Most bugs that no other intent notices give a wrong answer without an error. Somebody has to write down the answer."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Inputs that are not in the list.",
+    "That the listed results are what you wanted, or where they really came from. A program can't see that, so read them.",
+    "That code was not written to give only the listed results.",
+]
+suggest_when = ["calculate", "calculates", "calculation", "calculator", "compute", "computes", "count the", "convert", "converts", "conversion", "formula", "sum of", "average", "score", "price", "discount", "tax", "for example", "e.g.", "should return", "must return", "expected result", "expected output"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+target = "junk"
+
+[args.target]
+kind = "target"
+meaning = "The code to call. It gets one input, so for code that takes several, let the adapter take a list and pass them on."
+
+[args.examples]
+kind = "list"
+meaning = "Pairs of an input and what {target} must then return, such as [[[3, 4], 7], [[0, 0], 0]]. Work each result out from the request, not from the code. At least two different results. Include the edges: nothing, one, equal, negative, the largest. Write \"<none>\" for None."
+
+[args.source]
+kind = "text"
+setup = true
+meaning = "Where the results come from, such as \"the request\" or \"the price list of May\". Never what the code returns now, because that would keep its mistakes."

@@ -87,8 +87,8 @@ which is too easy too. The prompt and the raw answers were not kept, so this pil
 them.
 
 **What it means:** one-line planted mistakes, seen one at a time, are too easy for review. Every reviewer caught all of
-them, so nothing can be learned about which bugs two reviewers both miss. The claims notice 25 of the 29 too. The
-real study needs bugs of kind 2 and 3 above, and the 4 mistakes that no claim notices yet are a good next try.
+them, so nothing can be learned about which bugs two reviewers both miss. The claims of that time noticed 25 of the 29 too. The
+real study needs bugs of kind 2 and 3 above, and the mistakes that no claim notices yet are a good next try.
 
 Data: [pilot-2026-12-29.json](../experiments/review_families/pilot-2026-12-29.json). To make the same changes:
 `python experiments/review_families/make_pilot.py OUT_FOLDER`.

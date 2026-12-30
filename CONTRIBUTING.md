@@ -43,7 +43,12 @@ The best way to improve a check is to fool it.
 3. Add it to `bugs()` in that intent's `examples.py`.
 4. Run `claim-check gate payments`
 
-Not caught? You found a hole. Open a pull request with just the bug if you like: that alone is a real contribution.
+Not caught? You found a hole. Now choose:
+
+- **Fix it too:** change `check.py` until the gate says it is caught. This is the most useful pull request we can get.
+- **Just the bug:** move it to a function `missed()` in the same file, and say where you have seen it. The gate then passes and
+  counts it as a bug that is known to slip through. Whoever fixes the check moves it to `bugs()`.
+
 Caught? Then the check is a little more trustworthy, and the bug is still welcome if it is a new kind.
 
 The opposite counts too: correct code that a check refuses belongs in `good()`.

@@ -210,3 +210,9 @@ values = [["eur", "€"], ["usd", "$"], ["gbp", "£"]]
 default = "€"
 unknown = ["euro", "EUR", ""]
 fallback = "€"
+
+[[claim]]
+intent = "web/form-labels"
+about = "People can tell which login field asks for a password"
+site = { start = "python:adapter:start_site" }
+paths = ["/login"]
