@@ -34,10 +34,10 @@ code that could pass before no longer do.
 - **For AI agents:** [a guide](docs/for-agents.md), and the skill as a Claude Code plugin:
   `/plugin install claim-check --marketplace yaitsmesj/claim-check`
 - **For people who want to help:** our issues say who they suit, and `claim-check issues` lists the ones that suit you.
-  When a check misses a bug, you can send in just that bug.
+  When a check misses a bug, you can send in just that bug, as `missed()` in `examples.py`.
 - **A new check for plain wrong answers,** `core/listed-results`: you list inputs, and the answers that the request asks for.
   The code must give those. It is as good as your list.
-- **A new check for web forms,** `web/form-labels`: each form field has a label with text.
+- **A new pack for web pages,** `web`. Its first check, `web/form-labels`, looks for form fields without a label.
 - **A new check for sign-up,** `signin/taken-name-kept`: signing up with a name that is taken must not give away the account.
 - `payments/charge-and-refund` takes `amounts`, and `cache/basic-cache` takes `keys`.
 
