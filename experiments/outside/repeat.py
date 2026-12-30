@@ -1,22 +1,31 @@
 """Repeat the outside tests. Python 3.11+, git and the internet; test 2 also needs Java, test 3 needs uv.
 
     python experiments/outside/repeat.py ai-code      # test 1, about 2 minutes
+    python experiments/outside/repeat.py new-check    # the check core/listed-results on new tasks, about 2 minutes
     python experiments/outside/repeat.py languages    # test 2, about 3 minutes
     python experiments/outside/repeat.py old-bugs     # test 3, about 5 minutes
     python experiments/outside/repeat.py reviewers    # test 4, seconds after a download of 110 MB
 
 It downloads the public data, checks that it is the data we used, and runs the claims that were written blind. The code it runs was
-written by AI models and strangers, so use a machine or container that you can throw away. Options: --work FOLDER, --draw (test 1:
-judge all published answers again and draw again, about 5 minutes).
+written by AI models and strangers, so use a machine or container that you can throw away. Options: --work FOLDER, --draw (test 1
+and new-check: judge all published answers again and draw again, about 5 minutes).
 """
 import argparse, gzip, hashlib, io, json, os, random, re, shutil, subprocess, sys, urllib.request, venv, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from clean import clean
+
 HERE = Path(__file__).resolve().parent
 SEED = 20261229
 SAMPLES = ["chatgpt_temp_0.0", "chatgpt_temp_0.8", "codegen-16b_temp_0.0", "gpt-4_temp_0.0", "gptneo-2b_temp_0.0", "incoder-6b_temp_0.0", "mistral-7b_temp_0.0",
            "polycoder_temp_0.0", "santacoder_temp_0.0", "stablelm-7b_temp_0.0", "starcoder_temp_0.0", "vicuna-13b_temp_0.0"]
+SAMPLES_MBPP = ["code-llama-7b", "codegen-16b", "codegen-6b", "codet5p-16b", "codet5p-2b", "codet5p-6b", "deepseek-coder-1.3b-instruct",
+                "deepseek-coder-6.7b-instruct", "gpt-3.5-turbo", "gpt-4-1106-preview", "mistral-7b", "starcoder", "wizardcoder-15b"]
+# Inputs that a file can't hold, or a rule of its own instead of "equal"
+SPECIAL_MBPP = {2, 7, 63, 64, 70, 75, 94, 106, 111, 116, 120, 124, 132, 140, 222, 232, 237, 250, 252, 259, 261, 272, 273, 278, 299, 394, 405, 409,
+                413, 421, 424, 429, 445, 446, 470, 473, 558, 560, 579, 580, 581, 596, 614, 615, 616, 630, 720, 722, 726, 737, 740, 744, 750, 753, 763,
+                769, 780, 787, 791, 794, 808, 809}
 QUIXBUGS = "4257f44b0ff1181dedaedee6a447e133219fcebf"
 sha = lambda text: hashlib.sha256(text.encode()).hexdigest()[:16]
 
@@ -67,9 +76,26 @@ def published(work):
     return problems, answers
 
 
+def published_mbpp():
+    """The same for MBPP+, without the tasks that evalplus treats in a special way. Answers are cleaned like evalplus does it."""
+    lines = gzip.decompress(get("https://github.com/evalplus/mbppplus_release/releases/download/v0.2.0/MbppPlus.jsonl.gz")).decode().splitlines()
+    problems = {p["task_id"].replace("/", "_"): p for p in map(json.loads, lines)}
+    problems = {t: p for t, p in problems.items() if int(t.split("_")[1]) not in SPECIAL_MBPP}
+    answers = {}
+    for model in SAMPLES_MBPP:
+        z = zipfile.ZipFile(io.BytesIO(get(f"https://github.com/evalplus/evalplus/releases/download/v0.2.0/{model}_temp_0.0.zip")))
+        for name in z.namelist():
+            m = re.search(r"(Mbpp_\d+)/0\.py$", name)
+            if m and m[1] in problems:
+                code = clean(z.read(name).decode(errors="replace"), problems[m[1]]["entry_point"])
+                if code:
+                    answers.setdefault(model, {})[m[1]] = code
+    return problems, answers
+
+
 def judge(problem, source):
     """right, looks done or fails: by HumanEval+ only"""
-    both = lambda x: x if isinstance(x, list) else json.loads(x)
+    both = lambda x: json.loads(x) if isinstance(x, str) else list(x)  # one task of MBPP+ has {} for "no more inputs"
     job = {"ep": problem["entry_point"], "ref": problem["prompt"] + problem["canonical_solution"], "cand": source, "base": both(problem["base_input"]), "plus": both(problem["plus_input"]), "atol": float(problem["atol"] or 0)}
     try:
         r = subprocess.run([sys.executable, "-I", HERE / "ground_truth.py"], input=json.dumps(job), capture_output=True, text=True, timeout=25)
@@ -80,9 +106,22 @@ def judge(problem, source):
 
 
 def ai_code(work, draw_again):
-    problems, answers = published(work)
-    drawn = json.loads((HERE / "results/ai_code_draw.json").read_text())
+    score(work, draw_again, *published(work), "results/ai_code_draw.json", "blind.json")
+    show_ai_code(json.loads((work / "ai_code.json").read_text()))
+    review = json.loads((HERE / "results/ai_code_review.json").read_text())
+    said = lambda code, v: sum(r["code"] == code and r["verdict"] == v for r in review)
+    print(f"plain AI review (recorded, not repeated): caught {said('wrong', 'wrong')} of {len(review) // 2}; flagged {said('right', 'wrong')} right answers")
+
+
+def new_check(work, draw_again):
+    score(work, draw_again, *published_mbpp(), "results/listed_results_draw.json", "blind-listed-results.json", count=40)
+    show_ai_code(json.loads((work / "ai_code.json").read_text()))
+
+
+def score(work, draw_again, problems, answers, draw, blind, count=None):
+    drawn = json.loads((HERE / draw).read_text())
     official = lambda t: problems[t]["prompt"] + problems[t]["canonical_solution"]
+    number = lambda t: int(t.split("_")[1])
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         if draw_again:
             groups = {}
@@ -90,12 +129,13 @@ def ai_code(work, draw_again):
                 for t, code in byt.items():
                     groups.setdefault((t, code), who)
             verdicts = dict(zip(groups, pool.map(lambda k: judge(problems[k[0]], k[1]), groups)))
-            pick = random.Random(SEED)
-            again = {}
-            for t in sorted(problems, key=lambda t: int(t.split("_")[1])):
-                of = lambda v: sorted(code for (task, code), x in verdicts.items() if task == t and x == v)
-                if of("looks done") and of("right"):
-                    again[t] = [sha(pick.choice(of("looks done"))), sha(pick.choice(of("right")))]
+            pick = random.Random(SEED + 1 if count else SEED)
+            of = lambda t, v: sorted(code for (task, code), x in verdicts.items() if task == t and x == v)
+            tasks = [t for t in sorted(problems, key=number) if of(t, "looks done") and of(t, "right")]
+            if count:
+                tasks = [t for t in tasks if judge(problems[t], official(t)) == "right"]
+                tasks = sorted(pick.sample(tasks, min(count, len(tasks))), key=number)
+            again = {t: [sha(pick.choice(of(t, v))) for v in ("looks done", "right")] for t in tasks}
             print("same draw as ours:", again == {t: [d["wrong"]["sha"], d["right"]["sha"]] for t, d in drawn.items()})
         jobs, full = [], {}
         for t, d in drawn.items():
@@ -104,13 +144,12 @@ def ai_code(work, draw_again):
             full[t] = {"official": official(t), **{k: {"src": v} for k, v in code.items()}, "all_wrong": [], "all_right": []}
             jobs += [(t, k, v) for k, v in code.items()] + [(t, "official", official(t))]
         for (t, k, _), v in zip(jobs, pool.map(lambda j: judge(problems[j[0]], j[2]), jobs)):
-            assert v == ("looks done" if k == "wrong" else "right"), f"{t}: HumanEval+ says {v} for {k}"
-    print(f"HumanEval+ agrees: {len(drawn)} wrong and {2 * len(drawn)} right answers")
-    unpack("blind.json", work / "blind")
+            assert v == ("looks done" if k == "wrong" else "right"), f"{t}: the bigger tests say {v} for {k}"
+    print(f"the bigger tests agree: {len(drawn)} wrong and {2 * len(drawn)} right answers")
+    shutil.rmtree(work / "blind", ignore_errors=True)
+    unpack(blind, work / "blind")
     (work / "draw.json").write_text(json.dumps(full))
-    out = work / "ai_code.json"
-    subprocess.run([sys.executable, HERE / "score_ai_code.py", work / "draw.json", work / "blind", clean_python(work, "pytest"), out], check=True)
-    show_ai_code(json.loads(out.read_text()))
+    subprocess.run([sys.executable, HERE / "score_ai_code.py", work / "draw.json", work / "blind", clean_python(work, "pytest"), work / "ai_code.json"], check=True)
 
 
 def show_ai_code(results):
@@ -122,9 +161,6 @@ def show_ai_code(results):
         flagged = lambda kind: sum(at[way, t, kind]["verdict"] == "failed" for t in tasks)
         print(f"{way}: caught {len(caught)} of {len(tasks)} wrong answers; flagged {flagged('right')} of {len(tasks)} right AI answers and {flagged('official')} official ones; "
               f"nothing fits: {sum(at[way, t, 'wrong']['verdict'] == 'nothing fits' for t in tasks)}")
-    review = json.loads((HERE / "results/ai_code_review.json").read_text())
-    said = lambda code, v: sum(r["code"] == code and r["verdict"] == v for r in review)
-    print(f"plain AI review (recorded, not repeated): caught {said('wrong', 'wrong')} of {len(tasks)}; flagged {said('right', 'wrong')} right answers")
 
 
 def languages(work):
@@ -189,10 +225,10 @@ BUGSINPY = "11c5f1eea954a42132cfd06bf257766a7963e0fd"
 REVIEWS = "2fe7cc4fb993801774b1d39ab7066be6105692b7"
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("test", choices=["ai-code", "languages", "old-bugs", "reviewers"])
+    p.add_argument("test", choices=["ai-code", "new-check", "languages", "old-bugs", "reviewers"])
     p.add_argument("--work", type=Path, default=Path("outside-tests"))
     p.add_argument("--draw", action="store_true")
     a = p.parse_args()
     work = a.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
-    {"ai-code": lambda: ai_code(work, a.draw), "languages": lambda: languages(work), "old-bugs": lambda: old_bugs(work), "reviewers": lambda: reviewers(work)}[a.test]()
+    {"ai-code": lambda: ai_code(work, a.draw), "new-check": lambda: new_check(work, a.draw), "languages": lambda: languages(work), "old-bugs": lambda: old_bugs(work), "reviewers": lambda: reviewers(work)}[a.test]()

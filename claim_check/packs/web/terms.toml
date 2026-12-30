@@ -1,0 +1,3 @@
+form = "The controls on a page where a person enters or chooses values."
+field = "An input, select or textarea, except inputs of type hidden, submit, button or image."
+label = "Text in a wrapping label or one linked by for and id, a nonempty aria-label, or text at an id listed in aria-labelledby."

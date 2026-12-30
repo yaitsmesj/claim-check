@@ -225,7 +225,7 @@ def _gate(a) -> int:
         found, n = gate(catalog[name], catalog)
         problems += [(name, x) for x in found]
         print(f"[{'FAIL' if found else ' ok '}] {name}: {n['good']} good examples, "
-              f"{n['caught']}/{n['bugs']} planted bugs caught")
+              f"{n['caught']}/{n['bugs']} planted bugs caught" + (f", {n['missed']} known to slip through" if n["missed"] else ""))
     for name, x in problems:
         print(f"  {name}: {x}")
     return 1 if problems else 0

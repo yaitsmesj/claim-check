@@ -9,6 +9,7 @@ code that could pass before no longer do.
 
 - Of 30 real bugs from public Python projects, it noticed 12. After the fix, 4 to 6 of the 30 still got a false alarm.
 - Of 38 AI answers that look done but are wrong, it noticed 6. Ordinary tests noticed 26, and an AI that read the code 31.
+- On 40 new tasks of that kind, with the new check `core/listed-results`, it noticed 23. Ordinary tests noticed 23 too.
 
 [How we measured, and more](docs/evidence.md)
 
@@ -33,6 +34,11 @@ code that could pass before no longer do.
   `/plugin install claim-check --marketplace yaitsmesj/claim-check`
 - **For people who want to help:** our issues say who they suit, and `claim-check issues` lists the ones that suit you.
 - **A new check for sign-up,** `signin/taken-name-kept`: signing up with a name that is taken must not give away the account.
+- **A new check for plain wrong answers,** `core/listed-results`: for each input you list, the code returns the result you wrote
+  next to it. It asks where those results come from.
+- **A new pack for web pages,** `web`. Its first check, `web/form-labels`, looks for form fields without a label.
+- **For people who write checks:** a bug that a check misses can go in `missed()` in `examples.py`. `claim-check gate` then passes
+  and counts it. Once the check catches it, the gate asks to move it to `bugs()`.
 - `payments/charge-and-refund` takes `amounts`, and `cache/basic-cache` takes `keys`.
 
 **Fixed**
@@ -45,10 +51,11 @@ code that could pass before no longer do.
 - The check of upload names tries one more way out of the folder, and `signin/own-data-only` tries an empty session.
 - A failure after many steps says when earlier steps are left out.
 
-**Thank you** to the first three people from outside who helped:
+**Thank you** to the first four people from outside who helped:
 [@jeremyjpj0916](https://github.com/jeremyjpj0916) ([#27](https://github.com/yaitsmesj/claim-check/pull/27)),
-[@SuNeK9](https://github.com/SuNeK9) ([#71](https://github.com/yaitsmesj/claim-check/pull/71)) and
-[@Fr0styBox](https://github.com/Fr0styBox) ([#73](https://github.com/yaitsmesj/claim-check/pull/73)).
+[@SuNeK9](https://github.com/SuNeK9) ([#71](https://github.com/yaitsmesj/claim-check/pull/71)),
+[@Fr0styBox](https://github.com/Fr0styBox) ([#73](https://github.com/yaitsmesj/claim-check/pull/73)) and
+[@Sinan2114](https://github.com/Sinan2114) ([#78](https://github.com/yaitsmesj/claim-check/pull/78)).
 
 ## 0.1.0
 

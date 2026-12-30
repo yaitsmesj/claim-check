@@ -2,7 +2,7 @@
 
 Made by `python tools/make_map.py` from the packs. Don't edit it by hand.
 
-48 intents in 6 packs. **In use** links to a claims file you can copy from. A gap is a check that nobody has written yet, so it is also an invitation.
+50 intents in 7 packs. **In use** links to a claims file you can copy from. A gap is a check that nobody has written yet, so it is also an invitation.
 
 ## signin
 
@@ -125,6 +125,7 @@ Small checks that fit many kinds of code.
 | `core/filter-exact` | For each query in {queries}, {target} returns each item of {items} for which {keep} returns true, and no other item. | [shop](../projects/shop/claims.toml), [self](../self/claims.toml) |
 | `core/input-unchanged` | For each input in {inputs}, the input is equal before and after one call to {target}. | [shop](../projects/shop/claims.toml) |
 | `core/listed-input-refused` | {target} ends with an error in the list {errors} for each input in {refused}, and returns a value for each input in {accepted}. | [shop](../projects/shop/claims.toml), [self](../self/claims.toml) |
+| `core/listed-results` | For each pair in {examples}, {target} returns the second part of the pair when its input is the first part. |  |
 | `core/login-required` | For each path in {paths}, {site} sends the page to a request with {signed_in} and sends a refusal to a request without them. | [shop](../projects/shop/claims.toml) |
 | `core/only-listed-errors` | For each input in {inputs}, {target} returns a value or ends with an error in the list {allowed}. | [shop](../projects/shop/claims.toml), [self](../self/claims.toml) |
 | `core/output-parses` | For each input in {inputs}, the output of {target} is text that the {format} parser of the Python standard library reads without an error. | [self](../self/claims.toml) |
@@ -138,3 +139,17 @@ Small checks that fit many kinds of code.
 | `core/setting-switches-back` (part) | When the setting {name} changes from one value in {values} to the next and back again, {read} returns the second part of each pair at each step. |  |
 | `core/setting-unknown-refused` (part) | For each value in {unknown}, {read} ends with an error or returns {fallback} when the setting {name} has that value. |  |
 | `core/setting-value-used` (part) | For each pair in {values}, {read} returns the second part of the pair when the setting {name} has the first part as its value. |  |
+
+## web
+
+Checks on the HTML a site sends.
+
+People ask for: web, forms, accessibility
+
+| Intent | What it checks | In use |
+|---|---|---|
+| `web/form-labels` | On each page in {paths}, {site} gives each form field a label with text. | [shop](../projects/shop/claims.toml) |
+
+Gaps:
+
+- Changes made by scripts in the browser.

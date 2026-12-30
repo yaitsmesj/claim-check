@@ -1,8 +1,8 @@
 # What we measured
 
-Small experiments. The first three used the 32 intents that existed while building version 0.1; there are 48 now. They guided the design. They don't prove that the idea works for you.
+Small experiments. The first three used the 32 intents that existed while building version 0.1; there are 50 now. They guided the design. They don't prove that the idea works for you.
 
-**In short:** on data by others, the claims notice some real bugs and few of the subtle ones in small functions, where ordinary tests do much better. Use them next to your tests, not instead.
+**In short:** on data by others, the claims notice some real bugs. For small functions that compute an answer they did much worse than ordinary tests, until a claim could list the expected answers. Now they do the same there, not better. Use them next to your tests, not instead.
 
 ## Do requests repeat?
 
@@ -40,7 +40,7 @@ adapter. Expect to check a failure before you believe it.
 
 ## Do the claims notice mistakes in a whole project?
 
-We chose 29 mistakes for the [shop](../projects/shop). Its 21 claims noticed 24; a 22nd claim, added later, makes that 25. We
+We chose 29 mistakes for the [shop](../projects/shop). Its 21 claims noticed 24; two claims added later make that 26. We
 wrote the shop, the mistakes and the checks, so that number is flattering.
 
 Then a program made 80 random small changes to the code of the shop, one at a time, such as `<` to `<=` or 4 to 5. The
@@ -81,7 +81,7 @@ So 4 to 6 of the 30 fixed versions (13% to 20%) got a false alarm, not 15.
 
 ## Do they catch AI code that looks done but is wrong?
 
-Rarely, for small functions that compute an answer. [HumanEval+](https://github.com/evalplus/evalplus) has small tasks, many test
+Rarely, for small functions that compute an answer, before one more intent was made because of this result: see the next part. [HumanEval+](https://github.com/evalplus/evalplus) has small tasks, many test
 inputs, and code that AI models wrote. We took the 38 tasks where a published answer passes the original tests and is still wrong.
 Fresh AI sessions saw only the request, never the code.
 
@@ -97,8 +97,27 @@ nothing fitted, and for 14 the claims could only say "it gives an answer". Where
 noticed. (That last split was made after seeing the results.)
 *Limits: small, well-known tasks that the AI may have seen in training, one try for each, older AI models wrote the code.*
 
-**What to take from it:** for code that computes something, write ordinary tests. These tasks have no payments, sign-in or cache, where most intents
-are. We found no public set of such bugs, so for those there is no outside number yet.
+**What to take from it:** these tasks have no payments, sign-in or cache, where most intents are. We found no public set of such bugs, so for those there is no outside number yet.
+
+## Did listing the expected answers close that gap?
+
+Yes, on new tasks. `core/listed-results` says "for this input, the answer is that". It was made because of the result above, so those
+38 tasks can't judge it. We took 40 others, drawn at random from [MBPP+](https://github.com/evalplus/mbppplus_release), with code that
+13 AI models wrote. The [method](../experiments/outside/PROTOCOL-listed-results.md) was written first. The AI sessions that wrote the
+claims saw only the request, and nobody told them that one intent was new.
+
+| Way to check | Wrong code noticed, of 40 | Right AI code flagged, of 40 |
+|---|---|---|
+| Claims, now with `core/listed-results` | **23** (58%, range 42 to 71) | 3 |
+| Ordinary tests, written by the same AI | **23** (58%, range 42 to 71) | 2 |
+
+All 23 come from the new intent. 21 of them are the same tasks for both ways, so together they notice 25. Both missed the other 15.
+We read those afterwards: most go wrong only where the request says nothing, such as lists of different lengths, or are too slow
+for big inputs. The flags come from requests that leave something open, such as what an empty text gives.
+
+**What to take from it:** a list of inputs and answers does what an ordinary test does, and is as good as the list. It has to come from the
+request. If your project has tests already, this adds a second list, not a better kind of check.
+*Limits: small, well-known tasks that the AI may have seen in training, one try for each. Older AI models wrote the code.*
 
 ## Does the same claim work in another language?
 
@@ -136,10 +155,10 @@ from the name. AI judges decided what counts as found.*
 
 ## Repeat it
 
-The [method](../experiments/outside/PROTOCOL.md) was written and pushed before the first score. One command for each test downloads the public data and prints the table:
+The [method](../experiments/outside/PROTOCOL.md) was written and pushed before the first score. The one for new-check was written before its first score too, but pushed later. One command for each test downloads the public data and prints the table:
 
 ```bash
-python experiments/outside/repeat.py ai-code     # or: languages, old-bugs, reviewers
+python experiments/outside/repeat.py ai-code     # or: new-check, languages, old-bugs, reviewers
 ```
 
 It runs code by AI models and strangers, so use a computer or container that you can throw away.

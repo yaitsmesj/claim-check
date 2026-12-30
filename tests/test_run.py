@@ -287,6 +287,35 @@ class Connection(Files):
         self.assertNotEqual(prints(b"\xff").value, prints(b"\xfe").value)
         self.assertEqual(prints("é".encode()).value, "é")
 
+    def test_listed_results(self):
+        (self.folder / "answers.py").write_text(
+            "def pair(n): return (n, n)\ndef some(n): return {n, 0}\ndef third(n): return n / 3\n"
+            "def maybe(n): return n or None\ndef add(v): return v.pop() + v.pop()\ndef two(n): return 2\n")
+        for name, examples, source, code, words in [
+            ("maybe", '[[0, "<none>"], [1, 1]]', "it", 0, ""),
+            ("add", "[[[1, 2], 3], [[0, -1], -1]]", "it", 0, ""),
+            ("add", "[[[1, 2], 3], [[0, -1], 1]]", "the request", 1, "input [0, -1] gave -1, not 1. Source of that result: the request"),
+            ("maybe", '[[1, 1], [0, "nothing"]]', "it", 1, "gave None, not 'nothing'"),
+            ("add", "[[[1, 2], 3], [[1], 1]]", "it", 1, "gave IndexError"),
+            ("two", "[[1, 2], [2, 2]]", "it", 2, "at least two different results"),
+            ("two", "[[1, 2], [2]]", "it", 2, "as pairs"),
+            ("add", "[[[1, 2], 3], [[0, 0], 0]]", " ", 2, "where the results come from"),
+            # A claims file has no tuple and no set, and 1/3 has no last digit. That is no pass, and no mistake in the code.
+            ("pair", "[[1, [1, 1]], [2, [2, 2]]]", "it", 2, "list(...)"),
+            ("some", "[[1, [0, 1]], [2, [0, 2]]]", "it", 2, "sorted(...)"),
+            ("third", "[[1, 0.3333333333], [3, 1.0]]", "it", 2, "round(..., 6)"),
+            # A real mistake is still a failure, also after one of those.
+            ("pair", "[[1, [1, 1]], [2, [2, 3]]]", "it", 1, "gave (2, 2), not [2, 3]"),
+            ("some", "[[1, [0, 1]], [2, [0, 3]]]", "it", 1, "not [0, 3]"),
+            ("third", "[[1, 0.3333], [3, 1.0]]", "it", 1, "not 0.3333"),
+        ]:
+            with self.subTest(name, examples=examples):
+                got, out, _ = call("run", self.claims(
+                    f'[[claim]]\nintent = "core/listed-results"\nabout = "x"\ntarget = "python:answers:{name}"\n'
+                    f'examples = {examples}\nsource = "{source}"\n'))
+                self.assertEqual(got, code, out)
+                self.assertIn(words, out)
+
     def test_the_last_words_of_a_program_are_shown(self):
         self.assertIn("not filled in", self.run_one('"python:code_under_test:gives_up"')[1]["detail"])
 
