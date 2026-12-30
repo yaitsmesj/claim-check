@@ -11,7 +11,7 @@ MIN_GOOD, MIN_BUGS = 2, 3
 def gate(intent: Intent, catalog: Catalog) -> tuple[list[str], dict]:
     """Returns the problems found and the counts of good examples and planted bugs."""
     problems = lint(intent, catalog, catalog.terms_for(intent.id), load_plain_words())
-    counts = {"good": 0, "bugs": 0, "caught": 0}
+    counts = {"good": 0, "bugs": 0, "caught": 0, "missed": 0}
     if problems:
         return problems, counts
     examples = load_examples(intent)
@@ -30,6 +30,14 @@ def gate(intent: Intent, catalog: Catalog) -> tuple[list[str], dict]:
             counts["caught"] += 1
         else:
             problems.append(f"planted bug {name!r} was not caught: {result.verdict}: {result.detail}")
+    # Bugs that slip through, and that nobody has fixed yet. Once the check catches one, it belongs in bugs().
+    for name, args in getattr(examples, "missed", list)():
+        counts["missed"] += 1
+        result = run_intent(intent, args, catalog)[0]
+        if result.verdict == FAILED:
+            problems.append(f"missed bug {name!r} is caught now: move it from missed() to bugs()")
+        elif result.verdict != PASSED:
+            problems.append(f"missed bug {name!r}: {result.verdict}: {result.detail}")
     if counts["good"] < MIN_GOOD:
         problems.append(f"needs at least {MIN_GOOD} good examples")
     if counts["bugs"] < MIN_BUGS:

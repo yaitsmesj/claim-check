@@ -97,6 +97,16 @@ class Refusals(unittest.TestCase):
         self.assertIn("at least 2 good", problems)
         self.assertIn("at least 3 planted", problems)
 
+    def test_gate_accepts_a_known_miss_until_it_is_caught(self):
+        intent = self._copy("cache/value-expires")
+        file = intent.folder / "examples.py"
+        plain = file.read_text("utf-8")
+        for bug, problem in [("keeps first lifetime", None), ("never expires", "move it from missed() to bugs()")]:
+            file.write_text(plain + f"\n\ndef missed():\n    yield {bug!r}, Cache({bug!r}).args(*NAMES)\n", "utf-8")
+            problems, counts = gate(intent, CATALOG)
+            self.assertEqual(counts["missed"], 1)
+            self.assertIn(problem, problems[0]) if problem else self.assertEqual(problems, [])
+
     def test_packs_with_problems(self):
         core = CATALOG.packs["core"]
         self.assertIn("vague", " ".join(lint_pack(replace(core, terms={"x": "Something correct."}), core)))
