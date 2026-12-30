@@ -17,6 +17,14 @@ class LockedTools(unittest.TestCase):
                 with self.subTest(file=file.name, used=used):  # the version in the comment is what Dependabot updates
                     self.assertRegex(used, r"^[\w./-]+@[0-9a-f]{40} # v\d+(\.\d+)+$")
 
+    def test_only_one_job_can_publish_and_it_runs_no_code_of_ours(self):
+        can = [file.name for file in WORKFLOWS if "gh-action-pypi-publish" in file.read_text(encoding="utf-8")]
+        self.assertEqual(can, ["pypi.yml"])
+        rest, publish = (ROOT / ".github/workflows/pypi.yml").read_text(encoding="utf-8").split("\n  publish:\n")
+        self.assertNotIn("id-token", rest)
+        self.assertIn("environment: pypi", publish)
+        self.assertNotIn("run:", publish)
+
     def test_build_tools_are_locked_to_a_file(self):
         lines = (ROOT / ".github" / "build-tools.txt").read_text(encoding="utf-8").replace("\\\n", " ").splitlines()
         for line in lines:

@@ -52,7 +52,11 @@ middle number too, and comes first in the notes.
    to the number. A test then lists the examples that need the new version. Merge it.
 2. Push a tag with the same number, such as `v0.2.0`. A workflow tests the package and makes the release, with that part
    of the changelog as its notes. A release can't be taken back, so the owner says yes to each one.
+3. To put that release on PyPI, start the workflow `pypi` on `main` with the tag: **Actions > pypi > Run workflow**, or
+   `gh workflow run pypi.yml -f tag=v0.2.0`. It uploads the files that the release already has. PyPI never takes the same
+   file name twice, so a version there can be hidden ("yanked") or deleted, but not replaced.
 
-To also publish on PyPI, once: on pypi.org add a "pending publisher" for the project `claimchecks`, this repository, the
-workflow `release.yml` and the environment `pypi`. Then set the repository variable `PUBLISH_TO_PYPI` to `true`.
-The name on PyPI is `claimchecks` because `claimcheck` belongs to another project.
+PyPI has to know this repository first. On pypi.org, once, add a "pending publisher" of the kind GitHub: project `claimchecks`,
+owner `yaitsmesj`, repository `claim-check`, workflow `pypi.yml`, environment `pypi`. No password or token is stored here.
+To be asked before each upload, add yourself as a required reviewer of the environment `pypi` in the settings of this repository.
+The name on PyPI is `claimchecks` because `claimcheck` belongs to another project, and PyPI treats `claim-check` as too close to it.
