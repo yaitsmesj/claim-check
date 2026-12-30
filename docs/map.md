@@ -2,7 +2,7 @@
 
 Made by `python tools/make_map.py` from the packs. Don't edit it by hand.
 
-48 intents in 6 packs. **In use** links to a claims file you can copy from. A gap is a check that nobody has written yet, so it is also an invitation.
+49 intents in 7 packs. **In use** links to a claims file you can copy from. A gap is a check that nobody has written yet, so it is also an invitation.
 
 ## signin
 
@@ -138,3 +138,17 @@ Small checks that fit many kinds of code.
 | `core/setting-switches-back` (part) | When the setting {name} changes from one value in {values} to the next and back again, {read} returns the second part of each pair at each step. |  |
 | `core/setting-unknown-refused` (part) | For each value in {unknown}, {read} ends with an error or returns {fallback} when the setting {name} has that value. |  |
 | `core/setting-value-used` (part) | For each pair in {values}, {read} returns the second part of the pair when the setting {name} has the first part as its value. |  |
+
+## web
+
+Checks on the HTML a site sends.
+
+People ask for: web, forms, accessibility
+
+| Intent | What it checks | In use |
+|---|---|---|
+| `web/form-labels` | On each page in {paths}, {site} gives each form field a label with text. | [shop](../projects/shop/claims.toml) |
+
+Gaps:
+
+- Changes made by scripts in the browser.

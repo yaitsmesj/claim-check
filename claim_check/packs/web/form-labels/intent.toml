@@ -1,0 +1,23 @@
+id = "web/form-labels"
+version = 1
+sentence = "On each page in {paths}, {site} gives each form field a label with text."
+why = "A field without a name can leave a screen reader user guessing what to enter."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Whether the words describe the field well or a screen reader announces them.",
+    "Fields added by scripts, hidden inputs, submit buttons, buttons and image inputs.",
+    "Visibility, duplicate IDs and names supplied by images.",
+]
+suggest_when = ["form", "label", "accessibility", "screen reader"]
+
+[sabotage]
+site = "open"
+
+[args.site]
+kind = "target"
+meaning = "A running site or a function that starts a test copy."
+
+[args.paths]
+kind = "list"
+meaning = "Pages with fields to check, such as /login."

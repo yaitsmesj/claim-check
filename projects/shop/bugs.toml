@@ -176,7 +176,6 @@ what = "The password form has no label for its field"
 file = "web.py"
 find = "<label>Password <input name=\"password\" type=\"password\"></label>"
 put = "<input name=\"password\" type=\"password\">"
-missed = true
 
 [[bug]]
 what = "The cost of guessing passwords is almost nothing"
