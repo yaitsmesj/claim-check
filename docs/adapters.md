@@ -24,6 +24,9 @@ out:  {"error": "RangeError", "message": "more than was paid"}
 [examples/node-payments/adapter.js](../examples/node-payments/adapter.js) is a complete one, about 30 lines. A larger one, in Python: [the shop](../projects/shop/adapter.py). Print
 nothing else on standard output; use standard error for logging.
 
+**Started programs** run in the folder of the claims file, with your environment variables. They don't see the packages that are
+installed next to claim-check. To compare two versions of a library, start each program with the Python of its own environment.
+
 ## Tips
 
 - **Code you don't fully trust** needs a throwaway container or virtual machine with no network and no keys in it. claim-check

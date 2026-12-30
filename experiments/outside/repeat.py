@@ -42,7 +42,7 @@ def unpack(name, folder):
 
 
 def clean_python(work, *packages):
-    """claim-check in an environment of its own, because programs that it starts see its packages too."""
+    """claim-check in an environment of its own, because up to 0.2.0 the programs that it starts see its packages too."""
     folder = work / ("claim-check-env" + "-".join(["", *[x.split("=")[0] for x in packages]]))
     if not folder.exists():
         venv.create(folder, with_pip=True)

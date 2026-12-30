@@ -153,5 +153,7 @@ runs:
       run: |
         options=()
         if [ "$STRICT" = "true" ]; then options+=(--strict); fi
-        PYTHONPATH="$CODE${PYTHONPATH:+:$PYTHONPATH}" python -P -m claim_check run "$FILE" --format markdown \
+        # Not through PYTHONPATH: the programs that a claim starts would see the folder of this action too.
+        start='import sys; sys.path.insert(0, sys.argv.pop(1)); from claim_check.cli import main; sys.exit(main())'
+        python -P -c "$start" "$CODE" run "$FILE" --format markdown \
           --timeout "$TIMEOUT" "${options[@]}" | tee -a "$GITHUB_STEP_SUMMARY"

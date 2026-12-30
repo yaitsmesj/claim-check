@@ -69,7 +69,7 @@ class Action(unittest.TestCase):
 
     def test_the_token_and_the_code_of_the_project_stay_apart(self):
         self.assertIn("GH_TOKEN", TEXT)
-        self.assertLess(TEXT.index("GH_TOKEN"), TEXT.index("claim_check run"))
+        self.assertLess(TEXT.index("GH_TOKEN"), TEXT.index('"$CODE" run'))
         self.assertNotIn("GH_TOKEN", TEXT[TEXT.index("inputs.file != ''"):])
 
     def reviews(self, base, head, **env):
@@ -133,6 +133,16 @@ class Action(unittest.TestCase):
         done = self.bash(RUN, FILE="claims.toml", STRICT="false", TIMEOUT="60")
         self.assertEqual(done.returncode, 2, done.stderr)
         self.assertIn("1 with no check", done.stdout)
+
+    def test_programs_that_a_claim_starts_do_not_see_the_action(self):
+        # The folder of the action has more than claim-check, such as a folder called tools.
+        program = "import os, sys; print('tools' in sys.stdin.read() and os.environ.get('PYTHONPATH'))"
+        (self.root / "claims.toml").write_text(
+            '[[claim]]\nintent = "core/listed-results"\nabout = "x"\nsource = "x"\n'
+            f"target = {{ command = {json.dumps([sys.executable, '-c', program])} }}\n"
+            'examples = [["", "False\\n"], ["tools", "/mine\\n"]]\n')
+        done = self.bash(RUN, FILE="claims.toml", STRICT="false", TIMEOUT="60", PYTHONPATH="/mine")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
 
 if __name__ == "__main__":

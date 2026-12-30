@@ -12,6 +12,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from claim_check.cli import main
 from claim_check.inputs import BadInputs, make_inputs
@@ -238,6 +239,77 @@ class Run(Files):
             self.assertEqual(repr(make_inputs(spec)), repr(make_inputs(spec)))
             self.assertEqual(len(make_inputs(spec)), 61)
             self.assertNotEqual(repr(make_inputs(spec)), repr(make_inputs({**spec, "seed": 4})))
+
+
+class StartedPrograms(Files):
+    """A program that a claim starts must see what it would see without claim-check, and no more."""
+
+    # Says what it finds, as a command and as a session. -S leaves out the packages of the Python that runs it, so that it
+    # stands for another environment, where claim-check is not installed.
+    PROGRAM = """
+import importlib.util, json, os, sys
+def answer(name):
+    return [bool(importlib.util.find_spec(name)), os.environ.get("PYTHONPATH", "not set")]
+if "session" in sys.argv:
+    for line in sys.stdin: print(json.dumps({"value": answer(*json.loads(line)["args"])}), flush=True)
+else:
+    print(json.dumps(answer(json.loads(sys.stdin.read()))))
+"""
+
+    def setUp(self):
+        super().setUp()
+        (self.folder / "tools").mkdir()
+        self.program = self.folder / "tools" / "program.py"
+        self.program.write_text(self.PROGRAM)
+        self.python = [sys.executable, "-S", str(self.program)]
+        (self.folder / "starts.py").write_text(
+            f"import json, subprocess\ndef program(name):\n    done = subprocess.run({self.python!r}, input=json.dumps(name), "
+            "capture_output=True, text=True, check=True)\n    return json.loads(done.stdout)\n")
+
+    def seen(self, answers):
+        """Checks what each kind of started program answers: {name of a module: [is it found, PYTHONPATH]}."""
+        examples = json.dumps([[name, answer] for name, answer in answers.items()])
+        targets = {"command": f"{{ command = {json.dumps(self.python)}, json = true }}",
+                   "session": f'{{ session = {json.dumps([*self.python, "session"])}, call = "answer" }}',
+                   "function": '"python:starts:program"'}
+        for kind, target in targets.items():
+            with self.subTest(kind):
+                code, out, _ = call("run", self.claims(
+                    f'[[claim]]\nintent = "core/listed-results"\nabout = "x"\ntarget = {target}\n'
+                    f'examples = {examples}\nsource = "a run without claim-check"\n'))
+                self.assertEqual(code, 0, out)
+
+    def test_they_do_not_see_the_packages_of_claim_check(self):
+        with mock.patch.dict(os.environ):
+            os.environ.pop("PYTHONPATH", None)
+            self.seen({"claim_check": [False, "not set"], "json": [True, "not set"]})
+
+    def test_they_get_the_python_path_of_the_user(self):
+        own = self.folder / "own"
+        own.mkdir()
+        (own / "only_here.py").write_text("")
+        path = os.pathsep.join([str(own), "a folder"])
+        with mock.patch.dict(os.environ, PYTHONPATH=path):
+            self.seen({"claim_check": [False, path], "only_here": [True, path]})
+            (self.folder / "uses_it.py").write_text("import only_here\ndef same(s): return s\n")
+            self.assertEqual(self.run_one('"python:uses_it:same"')[0], 0)
+
+    def test_two_versions_of_a_library_stay_two(self):
+        """Next to claim-check is a third version. Both programs used to load that one, and so they gave the same answers."""
+        shutil.copytree(ROOT / "claim_check", self.folder / "env" / "claim_check", ignore=shutil.ignore_patterns("__pycache__"))
+        for name in ("env", "old", "new"):
+            (self.folder / name).mkdir(exist_ok=True)
+            (self.folder / name / "library.py").write_text(f"version = {name!r}\n")
+        self.program.write_text("import json, sys\nsys.path.append(sys.argv[1])\nimport library\n"
+                                "for line in sys.stdin: print(json.dumps({'value': library.version}), flush=True)\n")
+        before, after = (json.dumps([*self.python, str(self.folder / name)]) for name in ("old", "new"))
+        path = self.claims('[[claim]]\nintent = "core/same-output-as-before"\nabout = "x"\ninputs = ["a"]\n'
+                           f'before = {{ session = {before}, call = "x" }}\nafter = {{ session = {after}, call = "x" }}\n')
+        done = subprocess.run([sys.executable, "-m", "claim_check", "run", str(path)], cwd=self.folder / "env",
+                              capture_output=True, text=True)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("'old'", done.stdout)
+        self.assertIn("'new'", done.stdout)
 
 
 class Connection(Files):

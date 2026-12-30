@@ -1,5 +1,19 @@
 # Changelog
 
+## Not released yet
+
+**Fixed**
+
+- Two versions of a library no longer pass as the same. A program that a claim starts used to see the Python packages installed
+  next to claim-check, and could load those in place of its own. If you compare two versions, run those claims again
+  ([#75](https://github.com/yaitsmesj/claim-check/issues/75)).
+
+**What may change for you**
+
+- A program that a claim starts now gets your own `PYTHONPATH`, without the folder of the claims file. A Python adapter in
+  another folder, such as `tools/adapter.py`, may need that folder in `PYTHONPATH` to import your code.
+  `python:module:function` works as before.
+
 ## 0.2.0
 
 claim-check now also shows who reviewed a change, and what nobody looked at. It is also stricter: several kinds of broken

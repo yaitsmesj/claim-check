@@ -15,7 +15,3 @@ def main() -> None:
     result, parts = run_intent(catalog[claim.intent], claim.args, catalog)
     data = {**result.to_dict(), "parts": [{"intent": n, **r.to_dict()} for n, r in parts]}
     out.write_text(json.dumps(data, ensure_ascii=True), "utf-8")
-
-
-if __name__ == "__main__":
-    main()

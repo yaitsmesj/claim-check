@@ -21,6 +21,10 @@ from claim_check.targets import BadTarget, Sabotaged, make_target
 
 PRINTED = "printed.txt"
 
+# The worker gets its folders as arguments. In PYTHONPATH, every program that a claim starts would inherit them, and could load
+# a package that sits next to claim-check in place of its own.
+WORKER = "import sys; sys.path[:0] = [sys.argv.pop(1), sys.argv.pop(1)]; from claim_check.worker import main; main()"
+
 
 def prepare(intent: Intent, args: dict) -> dict:
     ready = {}
@@ -164,9 +168,8 @@ def _in_own_process(path: Path, number: int, timeout: float) -> dict:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         out = Path(folder) / "result.json"
         env = {"PYTHONDONTWRITEBYTECODE": "1", **os.environ}  # leave no extra files in the project
-        env["PYTHONPATH"] = os.pathsep.join(
-            [str(Path(__file__).parent.parent), str(path.parent), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
-        command = [sys.executable, "-P", "-m", "claim_check.worker", str(path), str(number), str(out)]
+        folders = [str(Path(__file__).parent.parent), str(path.parent)]
+        command = [sys.executable, "-P", "-c", WORKER, *folders, str(path), str(number), str(out)]
         # Output goes to a file: a pipe stays open as long as any program that the claim started, and we would wait for it.
         with open(Path(folder) / "errors.txt", "w+b") as errors:
             process = subprocess.Popen(command, cwd=path.parent, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
