@@ -64,11 +64,10 @@ summary of the run), and as a badge like the one on this page.
 ## Use it
 
 ```bash
-pip install https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip
+pip install claimchecks
 ```
 
-With uv: `uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip"`. The package is
-called `claimchecks`, the command `claim-check`.
+With uv: `uv add --dev claimchecks`. The package is called `claimchecks`, the command `claim-check`.
 
 ```bash
 claim-check start cache --adapter python
