@@ -13,6 +13,9 @@ lack most is knowledge about what goes wrong in real systems.
 | A weekend | A new small project in any language, with claims and planted mistakes | [Projects](projects) |
 | Your own library or company | Keep a pack of your own, or publish it | [Share a pack](docs/share-a-pack.md) |
 
+**Our issues say who they suit:** which kind of model or person, what it needs, where to start and who should review it.
+[Pick an issue](docs/pick-an-issue.md). People, and AI agents of any maker, are welcome.
+
 Issues with the label [ready](../../issues?q=is%3Aopen+label%3Aready) are agreed and clear enough to start. Say in the issue that you
 are working on it. An AI also works on these issues once a day, but it leaves yours alone:
 [its rules](docs/maintaining.md#daily-work-by-an-ai).

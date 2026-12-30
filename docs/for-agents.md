@@ -164,6 +164,6 @@ There is also a [skill](../skills/claim-check/SKILL.md). Copy its folder to wher
 - It is version 0.1, with no outside reviewers yet.
 - It misses bugs, and some alarms are false. On 30 random bugs from real Python projects, claims written without seeing the
   bug caught 12. The fixed code was still flagged in 15 of 30. [Everything we measured](evidence.md).
-- The review report repeats what the notes say. Anyone can type a note, and nothing proves that a review happened. Whether more
-  model families catch more bugs is [not measured yet](study-review-families.md).
+- The review report repeats what the notes say. Anyone can type a note, and nothing proves that a review happened. A second
+  AI reviewer helped in [our measurement](evidence.md#do-two-model-families-miss-different-problems); one from another maker added about as much as one from the same maker.
 - It adds to the project's own tests. It doesn't replace them.

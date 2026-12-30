@@ -27,6 +27,12 @@ review|fbca04|A person reads an intent and says what they think
 wrong answer|b60205|A check passed broken code or failed good code
 tool|c5def5|The command line, the action or the docs
 needs an expert|f9d0c4|Knowledge of the subject matters more than code
+suits: small model|e6f4ea|A small, fast AI model should manage this. Advice, not a rule
+suits: mid model|b7e1cd|A middle-sized AI model should manage this. Advice, not a rule
+suits: top model|57bb8a|Wants one of the strongest AI models. Advice, not a rule
+suits: person|fce8b2|Only a person can finish this
+no code needed|d2e3fc|You can help without running code
+looks done|cccccc|Seems finished. A maintainer will look and close it
 LABELS
 
 for file in .github/rulesets/*.json; do

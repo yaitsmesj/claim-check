@@ -1,7 +1,7 @@
 # Review notes: who looked at a change, and what they saw
 
-More and more changes are reviewed by an AI before a person sees them. Two reviews by one model, or by two versions of
-it, tend to miss the same things. A *review note* says which model family reviewed a change, which files it saw and
+More and more changes are reviewed by an AI before a person sees them, and later nobody can tell which one, or what it
+read. A *review note* says which model family reviewed a change, which files it saw and
 what it said. `claim-check reviews` reads the notes and shows the gaps.
 
 ```
@@ -25,6 +25,7 @@ One line. It starts with `Review-Note:` (any capital letters), then `field=value
 | `reviewer` | for `human` | The person, or the bot that ran the review, in small letters. Each person counts as their own reviewer. |
 | `saw` | yes | `all`, or the files with `,` between them. Patterns work: `src/`, `**/*.py`. A file can't be called `all`. |
 | `verdict` | yes | `approve`, `changes` (asks for changes) or `comment`. |
+| `checked` | for the [breadth score](#how-broad-was-the-review) | What the reviewer tried or found, in a few words, with the name of a changed file that wants a review, such as `cache.py`. No `;`. |
 | `commit` | in comments | The commit the review looked at, 7 to 64 letters `0-9a-f`. In a commit message, without `commit=`, it is that commit. |
 
 Rules:
@@ -56,10 +57,19 @@ gh api --paginate --slurp repos/OWNER/REPO/issues/N/comments > comments.json
 claim-check reviews --comments comments.json
 ```
 
+**With GitHub's own button.** *Review changes* on a pull request, with *Approve* or *Request changes*, counts as a note by that
+person, for all files, at the commit they saw. What they write is what they checked. A comment alone doesn't count. Get these with `gh api --paginate --slurp repos/OWNER/REPO/pulls/N/reviews`, and
+give them with `--github-reviews reviews.json`.
+
+**From people who are not maintainers.** Their reviews are shown and wait. A maintainer who read one counts it with a comment of
+one line, `Review-Accept: ann`. It covers ann's reviews by button and the comments that ann wrote and last changed before it. Notes inside the text of a review don't
+count for guests, because GitHub doesn't show when that text was changed.
+
 **In a file**, with `--notes notes.txt`. Every line that starts with `Review-Note:` counts. Without `commit=`, a note
 in a file is about the last commit.
 
-When one reviewer left several notes, the newest decides: the one about the latest commit.
+When one reviewer left several notes, the newest decides: the one about the latest commit. A request for
+changes stays until that reviewer approves, or until it is dismissed on GitHub, also after a forced push.
 
 ## The score: gaps, not one number
 
@@ -89,6 +99,42 @@ Exit code: 0, or 1 with `--strict` when there is a gap. 2 when something can't b
 Output: `--format text`, `markdown` (for a pull request comment), `json`, or `badge` (a
 [shields.io endpoint](https://shields.io/badges/endpoint-badge)).
 
+### How broad was the review?
+
+The report starts with one number, from five questions. Each yes is one point:
+
+| Question | Yes when |
+|---|---|
+| Did anyone read every file that wants a review, as it is now? | One reviewer did, in its newest version. Docs don't want a review by default |
+| Did someone who didn't write it? | The same, by a model of another maker or by a person, who says what they `checked` |
+| Did a second one who didn't write it? | Two of them |
+| Did both an AI model and a person read it? | One of each, and both say what they `checked`. When an AI wrote the change, the person who opened it counts here |
+| Is nothing left open? | Every file has the reviewers that its risk wants, counting those who say what they `checked`. Those who wrote the change count as one together. Nobody still asks for changes, and an issue got the reviewers it [asked for](pick-an-issue.md) |
+
+```
+Review breadth: 3 of 5
+Raises it most now (+2): a review of the whole change by a person who didn't write it.
+```
+
+The number never hides a gap: each open question stays in view, and the gaps are listed below it. It also says **who would raise
+it most**, and how to add a review. What doesn't raise it:
+
+- more runs, or other versions, of one maker's models, once that maker has read it all;
+- a note without `checked`, or with the same words as another note: it only answers the first question;
+- a review of an older version, or of only some files, except that it can close a gap;
+- makers we don't know: together they count as one, because it can be a spelling mistake;
+- a person's note that doesn't come from their own GitHub account;
+- people who read a change that they wrote without an AI.
+
+Who wrote a change comes from the authors of its commits, from `Co-authored-by`, and from `--author` (a maker, or a GitHub name). An AI
+tool that doesn't sign its commits can't be seen, and the report says so. Name authors and co-authors whose address isn't a GitHub
+one with `--author`, or they look like people from outside. The action asks GitHub for the authors. Code that was added inside a
+merge commit has no author here.
+
+**More breadth means more eyes, not a right change.** On 50 real pull requests, a second AI reviewer helped, but one from another
+maker added about as much as one from the same maker ([what we measured](evidence.md#do-two-model-families-miss-different-problems)). So the number says how widely a change was
+read, and nothing about how many bugs are left. And anyone can still type a note for a review that never happened.
+
 ### Your own risk rules
 
 ```toml
@@ -116,11 +162,11 @@ means everything in that folder. Matching ignores capital letters.
 ## On every pull request
 
 ```yaml
-on: pull_request
+on: [pull_request, pull_request_review]
 jobs:
   reviews:
     runs-on: ubuntu-latest
-    permissions: { contents: read, pull-requests: write }
+    permissions: { contents: read, pull-requests: write, issues: read }
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
@@ -129,6 +175,9 @@ jobs:
       - uses: yaitsmesj/claim-check@main  # pin a release or commit in real use
         with: { file: "", reviews: "true" }
 ```
+
+It runs on each push, and when someone reviews with GitHub's button. A note in a comment starts nothing, so it shows with the next
+run. The action also reads who opened the pull request, reviews by button, and the issues it closes ("Closes #7").
 
 The result goes in the summary of the run, and in one comment on the pull request that is changed on each push. In a
 pull request from a fork, notes in commit messages are shown and not counted, and there is no comment, because the

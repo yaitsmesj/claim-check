@@ -1,0 +1,1174 @@
+[
+{
+"name": "bitcount",
+"language": "python",
+"kind": "wrong",
+"verdict": "could not run",
+"claims": [
+[
+"core/only-listed-errors",
+"could not run",
+"no answer after 60 seconds"
+]
+]
+},
+{
+"name": "bitcount",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "bitcount",
+"language": "java",
+"kind": "wrong",
+"verdict": "could not run",
+"claims": [
+[
+"core/only-listed-errors",
+"could not run",
+"no answer after 60 seconds"
+]
+]
+},
+{
+"name": "bitcount",
+"language": "java",
+"kind": "right",
+"verdict": "failed",
+"claims": [
+[
+"core/only-listed-errors",
+"failed",
+"input 4294967296 ended with BridgeProblem: java.lang.IllegalArgumentException: argument type mismatch"
+]
+]
+},
+{
+"name": "find_first_in_sorted",
+"language": "python",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+],
+[
+"core/only-listed-errors",
+"failed",
+"input [[], 5] ended with IndexError: list index out of range"
+]
+]
+},
+{
+"name": "find_first_in_sorted",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+],
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "find_first_in_sorted",
+"language": "java",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+],
+[
+"core/only-listed-errors",
+"failed",
+"input [[], 5] ended with ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0"
+]
+]
+},
+{
+"name": "find_first_in_sorted",
+"language": "java",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+],
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "find_in_sorted",
+"language": "python",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/only-listed-errors",
+"failed",
+"input [[3, 4, 5, 5, 5, 5, 6], 7] ended with RecursionError: maximum recursion depth exceeded"
+],
+[
+"core/round-trip-equal",
+"passed",
+""
+],
+[
+"core/filter-exact",
+"failed",
+"query [5] ended with RecursionError: maximum recursion depth exceeded"
+]
+]
+},
+{
+"name": "find_in_sorted",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+],
+[
+"core/round-trip-equal",
+"passed",
+""
+],
+[
+"core/filter-exact",
+"passed",
+""
+]
+]
+},
+{
+"name": "find_in_sorted",
+"language": "java",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/only-listed-errors",
+"failed",
+"input [[3, 4, 5, 5, 5, 5, 6], 7] ended with StackOverflowError: null"
+],
+[
+"core/round-trip-equal",
+"passed",
+""
+],
+[
+"core/filter-exact",
+"failed",
+"query [5] ended with StackOverflowError: null"
+]
+]
+},
+{
+"name": "find_in_sorted",
+"language": "java",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+],
+[
+"core/round-trip-equal",
+"passed",
+""
+],
+[
+"core/filter-exact",
+"passed",
+""
+]
+]
+},
+{
+"name": "gcd",
+"language": "python",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/only-listed-errors",
+"failed",
+"input [35, 21] ended with RecursionError: maximum recursion depth exceeded"
+],
+[
+"core/same-output-as-before",
+"failed",
+"input [35, 21]: before 7, after RecursionError: maximum recursion depth exceeded"
+]
+]
+},
+{
+"name": "gcd",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+],
+[
+"core/same-output-as-before",
+"passed",
+""
+]
+]
+},
+{
+"name": "gcd",
+"language": "java",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/only-listed-errors",
+"failed",
+"input [35, 21] ended with StackOverflowError: null"
+],
+[
+"core/same-output-as-before",
+"failed",
+"input [35, 21]: before 7, after StackOverflowError: null"
+]
+]
+},
+{
+"name": "gcd",
+"language": "java",
+"kind": "right",
+"verdict": "failed",
+"claims": [
+[
+"core/only-listed-errors",
+"failed",
+"input [18446744073709551616, 6] ended with BridgeProblem: java.lang.IllegalArgumentException: argument type mismatch"
+],
+[
+"core/same-output-as-before",
+"failed",
+"input [18446744073709551616, 6]: before 2, after BridgeProblem: java.lang.IllegalArgumentException: argument type mismatch"
+]
+]
+},
+{
+"name": "get_factors",
+"language": "python",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/sorted-by",
+"failed",
+"[2] came back without 2"
+]
+]
+},
+{
+"name": "get_factors",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/sorted-by",
+"passed",
+""
+]
+]
+},
+{
+"name": "get_factors",
+"language": "java",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/sorted-by",
+"failed",
+"[2] came back without 2"
+]
+]
+},
+{
+"name": "get_factors",
+"language": "java",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/sorted-by",
+"passed",
+""
+]
+]
+},
+{
+"name": "hanoi",
+"language": "python",
+"kind": "wrong",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "hanoi",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "hanoi",
+"language": "java",
+"kind": "wrong",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "hanoi",
+"language": "java",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "kheapsort",
+"language": "python",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/sorted-by",
+"failed",
+"[3, 2, 1, 5, 4] came back with 2, which is not in it or was there fewer times"
+],
+[
+"core/sorted-by",
+"failed",
+"[3, 2, 1, 5, 4] came back with 1, which is not in it or was there fewer times"
+]
+]
+},
+{
+"name": "kheapsort",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/sorted-by",
+"passed",
+""
+],
+[
+"core/sorted-by",
+"passed",
+""
+]
+]
+},
+{
+"name": "kheapsort",
+"language": "java",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/sorted-by",
+"failed",
+"[3, 2, 1, 5, 4] came back with 2, which is not in it or was there fewer times"
+],
+[
+"core/sorted-by",
+"failed",
+"[3, 2, 1, 5, 4] came back with 1, which is not in it or was there fewer times"
+]
+]
+},
+{
+"name": "kheapsort",
+"language": "java",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/sorted-by",
+"passed",
+""
+],
+[
+"core/sorted-by",
+"passed",
+""
+]
+]
+},
+{
+"name": "knapsack",
+"language": "python",
+"kind": "wrong",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "knapsack",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "knapsack",
+"language": "java",
+"kind": "wrong",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "knapsack",
+"language": "java",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "kth",
+"language": "python",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/same-output-as-before",
+"failed",
+"input {'arr': [1, 2, 3, 4, 5], 'k': 2}: before 3, after IndexError: list index out of range"
+]
+]
+},
+{
+"name": "kth",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/same-output-as-before",
+"passed",
+""
+]
+]
+},
+{
+"name": "kth",
+"language": "java",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/same-output-as-before",
+"failed",
+"input {'arr': [1, 2, 3, 4, 5], 'k': 2}: before 3, after IndexOutOfBoundsException: Index 0 out of bounds for length 0"
+]
+]
+},
+{
+"name": "kth",
+"language": "java",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/same-output-as-before",
+"passed",
+""
+]
+]
+},
+{
+"name": "longest_common_subsequence",
+"language": "python",
+"kind": "wrong",
+"verdict": "nothing fits"
+},
+{
+"name": "longest_common_subsequence",
+"language": "python",
+"kind": "right",
+"verdict": "nothing fits"
+},
+{
+"name": "longest_common_subsequence",
+"language": "java",
+"kind": "wrong",
+"verdict": "nothing fits"
+},
+{
+"name": "longest_common_subsequence",
+"language": "java",
+"kind": "right",
+"verdict": "nothing fits"
+},
+{
+"name": "max_sublist_sum",
+"language": "python",
+"kind": "wrong",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "max_sublist_sum",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "max_sublist_sum",
+"language": "java",
+"kind": "wrong",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "max_sublist_sum",
+"language": "java",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "mergesort",
+"language": "python",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/sorted-by",
+"failed",
+"[7] ended with RecursionError: maximum recursion depth exceeded"
+]
+]
+},
+{
+"name": "mergesort",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/sorted-by",
+"passed",
+""
+]
+]
+},
+{
+"name": "mergesort",
+"language": "java",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/sorted-by",
+"failed",
+"[7] ended with StackOverflowError: null"
+]
+]
+},
+{
+"name": "mergesort",
+"language": "java",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/sorted-by",
+"passed",
+""
+]
+]
+},
+{
+"name": "next_palindrome",
+"language": "python",
+"kind": "wrong",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "next_palindrome",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "next_palindrome",
+"language": "java",
+"kind": "wrong",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "next_palindrome",
+"language": "java",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "pascal",
+"language": "python",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/only-listed-errors",
+"failed",
+"input 3 ended with IndexError: list index out of range"
+]
+]
+},
+{
+"name": "pascal",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "pascal",
+"language": "java",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/only-listed-errors",
+"failed",
+"input 3 ended with IndexOutOfBoundsException: Index 1 out of bounds for length 1"
+]
+]
+},
+{
+"name": "pascal",
+"language": "java",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "possible_change",
+"language": "python",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/only-listed-errors",
+"failed",
+"input [[1, 5, 10, 25], 11] ended with ValueError: not enough values to unpack (expected at least 1, got 0)"
+]
+]
+},
+{
+"name": "possible_change",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "possible_change",
+"language": "java",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/only-listed-errors",
+"failed",
+"input [[1, 5, 10, 25], 11] ended with ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0"
+]
+]
+},
+{
+"name": "possible_change",
+"language": "java",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "quicksort",
+"language": "python",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/sorted-by",
+"failed",
+"[5, 5, 5, 5] came back without 5"
+]
+]
+},
+{
+"name": "quicksort",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/sorted-by",
+"passed",
+""
+]
+]
+},
+{
+"name": "quicksort",
+"language": "java",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/sorted-by",
+"failed",
+"[5, 5, 5, 5] came back without 5"
+]
+]
+},
+{
+"name": "quicksort",
+"language": "java",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/sorted-by",
+"passed",
+""
+]
+]
+},
+{
+"name": "rpn_eval",
+"language": "python",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/only-listed-errors",
+"failed",
+"input [0.0, 4.0, '/'] ended with ZeroDivisionError: float division by zero"
+]
+]
+},
+{
+"name": "rpn_eval",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "rpn_eval",
+"language": "java",
+"kind": "wrong",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "rpn_eval",
+"language": "java",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "shunting_yard",
+"language": "python",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/round-trip-equal",
+"failed",
+"reading back [10, '-', 5, '-', 2] ended with ValueError: too many values to unpack (expected 1)"
+],
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "shunting_yard",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+],
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "shunting_yard",
+"language": "java",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/round-trip-equal",
+"failed",
+"reading back [10, '-', 5, '-', 2] ended with ValueError: too many values to unpack (expected 1)"
+],
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "shunting_yard",
+"language": "java",
+"kind": "right",
+"verdict": "failed",
+"claims": [
+[
+"core/round-trip-equal",
+"failed",
+"[1, '+', 2, '*', 3, '/', 4, '-', 5] came back as [1, '+', 2, '*', '(', 3, '/', 4, ')', '-', 5]"
+],
+[
+"core/only-listed-errors",
+"passed",
+""
+]
+]
+},
+{
+"name": "to_base",
+"language": "python",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/round-trip-equal",
+"failed",
+"[31, 16] came back as [241, 16]"
+]
+]
+},
+{
+"name": "to_base",
+"language": "python",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+]
+]
+},
+{
+"name": "to_base",
+"language": "java",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/round-trip-equal",
+"failed",
+"[31, 16] came back as [241, 16]"
+]
+]
+},
+{
+"name": "to_base",
+"language": "java",
+"kind": "right",
+"verdict": "passed",
+"claims": [
+[
+"core/round-trip-equal",
+"passed",
+""
+]
+]
+},
+{
+"name": "wrap",
+"language": "python",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/round-trip-equal",
+"failed",
+"'The quick brown fox jumps over the lazy dog.' came back as 'The quick brown fox jumps over the'"
+],
+[
+"core/round-trip-equal",
+"could not run",
+"the process ended early: Python was stopped because it couldn't allocate memory. Programs in this sandbox can't catch that as a MemoryError. Reduce the program's memory use. If the program was reading"
+],
+[
+"core/round-trip-equal",
+"failed",
+"'The quick brown fox jumps over the lazy dog.' came back as 'The quick brown fox jumps over the lazy'"
+]
+]
+},
+{
+"name": "wrap",
+"language": "python",
+"kind": "right",
+"verdict": "could not run",
+"claims": [
+[
+"core/round-trip-equal",
+"could not run",
+"the process ended early: Python was stopped because it couldn't allocate memory. Programs in this sandbox can't catch that as a MemoryError. Reduce the program's memory use. If the program was reading"
+],
+[
+"core/round-trip-equal",
+"could not run",
+"the process ended early: Python was stopped because it couldn't allocate memory. Programs in this sandbox can't catch that as a MemoryError. Reduce the program's memory use. If the program was reading"
+],
+[
+"core/round-trip-equal",
+"passed",
+""
+]
+]
+},
+{
+"name": "wrap",
+"language": "java",
+"kind": "wrong",
+"verdict": "failed",
+"claims": [
+[
+"core/round-trip-equal",
+"failed",
+"'The quick brown fox jumps over the lazy dog.' came back as 'The quick brown fox jumps over the'"
+],
+[
+"core/round-trip-equal",
+"failed",
+"writing 'The quick brown fox jumps over the lazy dog.' ended with OutOfMemoryError: Java heap space"
+],
+[
+"core/round-trip-equal",
+"failed",
+"'The quick brown fox jumps over the lazy dog.' came back as 'The quick brown fox jumps over the lazy'"
+]
+]
+},
+{
+"name": "wrap",
+"language": "java",
+"kind": "right",
+"verdict": "failed",
+"claims": [
+[
+"core/round-trip-equal",
+"failed",
+"writing 'exactly10! exactly10!' ended with OutOfMemoryError: Java heap space"
+],
+[
+"core/round-trip-equal",
+"failed",
+"writing 'The quick brown fox jumps over the lazy dog.' ended with OutOfMemoryError: Java heap space"
+],
+[
+"core/round-trip-equal",
+"passed",
+""
+]
+]
+}
+]
