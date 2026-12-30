@@ -1,0 +1,7 @@
+name = "web"
+version = 1
+description = "Checks on the HTML a site sends."
+tasks = ["web", "forms", "accessibility"]
+maintainers = []
+no_check = ["Changes made by scripts in the browser."]
+left_to_you = ["Which pages to check."]
