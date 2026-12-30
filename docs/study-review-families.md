@@ -101,11 +101,11 @@ prompt. [Numbers and limits](evidence.md#do-two-model-families-miss-different-pr
 
 ## What it costs
 
-| Part | Cost | Who |
+| Part | Cost | Status |
 |---|---|---|
-| Within one family, shop and real bugs | free here | done in part |
-| Other families: 3 makers × 1 run × about 300 changes, 5k to 20k tokens each | about $20 to $100 with small models, up to about $300 with the largest | needs the owner's yes and API keys |
-| Look back over public repositories | free, but slow because of GitHub's rate limits | anyone |
+| Within one family, shop and real bugs | free | done in part |
+| Other families: 3 makers × 1 run × about 300 changes, 5k to 20k tokens each | about $20 to $100 with small models, up to about $300 with the largest | not started |
+| Look back over public repositories | free, but slow because of GitHub's rate limits | open to anyone |
 
 ## What this will not tell you
 

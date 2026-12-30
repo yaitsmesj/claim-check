@@ -1,10 +1,10 @@
-# Puts a finished release on PyPI: the same two files that the release already has. A person starts it, once for each version.
+# Publishes a release on PyPI, with the files of that release on GitHub.
 name: pypi
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: The release to publish, such as v0.2.0. This can't be undone.
+        description: Release tag, such as v0.2.0. A version on PyPI can't be replaced.
         required: true
 permissions: {}
 jobs:

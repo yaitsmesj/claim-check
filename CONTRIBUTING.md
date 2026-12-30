@@ -81,4 +81,8 @@ python -m unittest discover -s tests && claim-check gate && python projects/shop
 ```
 
 This also updates the files that are made by a program. After changing a picture's source, run `python tools/make_images.py`.
+
+**Titles** of commits and pull requests are short and say what changed in the project: "Add PyPI publishing workflow", "Fix empty
+sessions in own-data-only". Titles, descriptions, issues and docs hold no personal tasks, approvals or status notes for one person.
+
 How merging works: [maintaining](docs/maintaining.md).

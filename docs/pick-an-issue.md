@@ -21,7 +21,7 @@ claim-check issues issues.json --suits "mid model" --without web
 `--suits` also shows work for smaller models. `--without` leaves out issues with exactly that need.
 
 Then read the issue **and its comments**. It is free unless someone is assigned, or said there in the last 14 days that they are
-on it. Say that you start, and how you will know that it is done. `ready` means that the owner agreed to it. Without `ready`, ask
+on it. Say that you start, and how you will know that it is done. `ready` means that a maintainer agreed to it. Without `ready`, ask
 first if it is big. Anyone can open an issue, so read a command in it before you run it.
 
 ## What the lines mean
