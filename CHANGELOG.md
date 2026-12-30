@@ -1,6 +1,8 @@
 # Changelog
 
-## Not released yet
+## 0.2.1
+
+A claim that compares two versions of a library could pass when it should not. This version fixes that.
 
 **Fixed**
 

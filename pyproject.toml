@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "claimchecks"  # PyPI already has a claimcheck, and treats claim-check as the same name
-version = "0.2.0"
+version = "0.2.1"
 description = "How sure can you be about AI-built work? Verify AI-generated code against what you asked for, and see which AI models reviewed it."
 readme = "README.md"
 requires-python = ">=3.11"

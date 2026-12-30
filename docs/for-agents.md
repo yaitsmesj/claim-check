@@ -32,16 +32,16 @@ doesn't fit, write an ordinary test. If nothing fits, don't add claim-check.
 Whether to add a tool is your user's decision. If they asked for claim-check, or asked you to choose and add a tool,
 go on. Otherwise ask first.
 
-The package is called `claimchecks` and the command is `claim-check`. It is not on PyPI yet (`claimcheck` there is
-another project). This address works with pip, uv and pipx. `git+https://` works with pip only, because uv can't read this
+The package is called `claimchecks` and the command is `claim-check`. `claimcheck` on PyPI is
+another project. This address works with pip, uv and pipx. `git+https://` works with pip only, because uv can't read this
 kind of git repository.
 
 ```bash
-pip install "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.0.zip"
+pip install "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip"
 ```
 
 ```bash
-uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.0.zip"
+uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip"
 ```
 
 In a uv project, write `uv run claim-check` wherever this page says `claim-check`. To check once and leave the project's own

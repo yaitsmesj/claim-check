@@ -5,13 +5,13 @@ About ten minutes, most of it reading. You need Python 3.11 or newer. Your own c
 ## 1. Install
 
 ```bash
-pip install https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.0.zip
+pip install https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip
 ```
 
 There are no other packages to install. In a project that uses uv:
 
 ```bash
-uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.0.zip"
+uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip"
 ```
 
 `git+https://` also works with pip, but not with uv, which can't read this kind of git repository (sha256) yet. This
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
       # install your project here
-      - uses: yaitsmesj/claim-check@v0.2.0
+      - uses: yaitsmesj/claim-check@v0.2.1
         with: { file: claims.toml }
 ```
 

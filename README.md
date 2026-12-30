@@ -64,10 +64,10 @@ summary of the run), and as a badge like the one on this page.
 ## Use it
 
 ```bash
-pip install https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.0.zip
+pip install https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip
 ```
 
-With uv: `uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.0.zip"`. The package is
+With uv: `uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip"`. The package is
 called `claimchecks`, the command `claim-check`.
 
 ```bash
@@ -118,7 +118,7 @@ jobs:
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
       # install your project here
-      - uses: yaitsmesj/claim-check@v0.2.0
+      - uses: yaitsmesj/claim-check@v0.2.1
         with: { file: claims.toml }
   reviews:
     runs-on: ubuntu-latest
@@ -128,7 +128,7 @@ jobs:
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
-      - uses: yaitsmesj/claim-check@v0.2.0
+      - uses: yaitsmesj/claim-check@v0.2.1
         with: { file: "", reviews: "true" }
 ```
 

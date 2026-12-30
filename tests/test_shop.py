@@ -60,6 +60,9 @@ class Made(unittest.TestCase):
         self.assertEqual(re.findall(r"\]\((?!https?://|#)[^)]*\)", text), [])
         self.assertIn("](https://raw.githubusercontent.com/yaitsmesj/claim-check/v9/docs/images/payments-fail.svg)", text)
         self.assertIn("](https://github.com/yaitsmesj/claim-check/blob/v9/docs/map.md)", text)
+        self.assertIn("\npip install claimchecks\n", text)
+        self.assertIn('`uv add --dev "claimchecks"`', text)
+        self.assertNotIn("archive/refs/tags", text)
 
 
 class StartedSite(unittest.TestCase):

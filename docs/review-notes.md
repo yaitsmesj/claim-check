@@ -172,7 +172,7 @@ jobs:
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
-      - uses: yaitsmesj/claim-check@v0.2.0
+      - uses: yaitsmesj/claim-check@v0.2.1
         with: { file: "", reviews: "true" }
 ```
 
