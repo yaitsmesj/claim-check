@@ -169,7 +169,6 @@ what = "The session cookie can be read by scripts on the page"
 file = "web.py"
 find = "; HttpOnly"
 put = ""
-missed = true
 
 [[bug]]
 what = "The password form has no label for its field"

@@ -27,6 +27,7 @@ NODE_CANNOT = {
     "core/input-unchanged": "it works for Python functions only",
     "core/secret-not-in-output": "what a session logs is not seen; use a command, see docs/adapters.md",
     "core/login-required": 'it needs a website; write site = "http://localhost:3000" with the address of a test copy',
+    "signin/session-cookie-flags": 'it needs a website; write site = "http://localhost:3000" with the address of a test copy',
 }
 
 

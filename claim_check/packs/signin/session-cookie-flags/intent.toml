@@ -1,0 +1,43 @@
+id = "signin/session-cookie-flags"
+version = 1
+sentence = "Each session cookie that {site} returns after the sign-in form has every attribute in {attributes}."
+why = "Without HttpOnly, one bad script on a page can copy the session of everyone who opens it."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Secure, unless you list it. A site on https needs it.",
+    "Cookies that other pages set, such as one that renews the session.",
+    "Sessions kept in another place, such as the storage of the browser.",
+    "Whether the page or a script shows the session in another way.",
+    "The path, the domain and the lifetime of the cookie.",
+    "Other ways to sign in, such as through another company.",
+]
+suggest_when = ["login", "log in", "sign in", "signed in", "session", "sessions", "cookie", "cookies"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+site = "open"
+
+[args.site]
+kind = "target"
+meaning = "Web address of a running test copy, such as http://localhost:3000, or { start = \"python:adapter:start_site\" } for a function that starts a test copy and returns its address."
+
+[args.form]
+kind = "table"
+setup = true
+meaning = "The fields of the sign-in form for a test account, such as { name = \"ann\", password = \"...\" }. Never a real account."
+
+[args.private_path]
+kind = "text"
+setup = true
+meaning = "A page that answers with status 200 only when signed in, such as /account."
+
+[args.login_path]
+kind = "text"
+default = "/login"
+meaning = "Where the sign-in form is sent."
+
+[args.attributes]
+kind = "list"
+default = ["HttpOnly", "SameSite"]
+meaning = "What each session cookie must have: HttpOnly, Secure, SameSite (Lax or Strict), or one exact value such as SameSite=Strict. Add Secure if the test copy sets it."

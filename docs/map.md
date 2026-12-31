@@ -2,7 +2,7 @@
 
 Made by `python tools/make_map.py` from the packs. Don't edit it by hand.
 
-50 intents in 7 packs. **In use** links to a claims file you can copy from. A gap is a check that nobody has written yet, so it is also an invitation.
+51 intents in 7 packs. **In use** links to a claims file you can copy from. A gap is a check that nobody has written yet, so it is also an invitation.
 
 ## signin
 
@@ -15,6 +15,7 @@ People ask for: login, sign in, sign up, accounts, password, authentication, ses
 | `signin/basic-sign-in` | {sign_up}, {sign_in}, {who}, {sign_out}, {send_code} and {use_code} give the results in the table: {sign_in} accepts only the password, a session ends with one {sign_out}, and a reset code can be used once. **Made of:** only-own-password, sign-out-ends-session, reset-code-works-once, accounts-match-table. | [shop](../projects/shop/claims.toml) |
 | `signin/own-data-only` | A text that {save} put under a session from {sign_in} is given back by {read} for its owner, and is refused for another user and for a visitor. | [shop](../projects/shop/claims.toml) |
 | `signin/password-not-stored` | After {sign_up}, the password, its base64 and its direct hash appear nowhere in the stored data that {stored} returns. | [shop](../projects/shop/claims.toml) |
+| `signin/session-cookie-flags` | Each session cookie that {site} returns after the sign-in form has every attribute in {attributes}. | [shop](../projects/shop/claims.toml) |
 | `signin/taken-name-kept` | After a second {sign_up} with a taken name or another spelling of it, and another password, {sign_in} with the taken name accepts the first password and not the second, {who} never returns the taken name for a session from the second password, and {sign_in} with the second password and a spelling in {same_name} is refused. | [shop](../projects/shop/claims.toml) |
 | `signin/accounts-match-table` (part) | For {count} random operations on {sign_in}, {sign_out}, {send_code} and {use_code}, {sign_in} and {who} return at each step what the table says. |  |
 | `signin/only-own-password` (part) | For each user, {sign_in} with the name and password returns a session for which {who} returns that name, and {sign_in} with each other password or an unknown name is refused. |  |
@@ -26,7 +27,7 @@ Gaps:
 - Many guesses in a short time.
 - How long a session or a reset code lasts.
 - Whether an answer reveals that an account exists.
-- Cookie settings and requests made by other websites.
+- Requests made by other websites, apart from the SameSite setting of the session cookie.
 - Signing in through another company.
 
 ## payments

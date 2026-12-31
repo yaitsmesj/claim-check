@@ -9,7 +9,7 @@ no_check = [
     "Many guesses in a short time.",
     "How long a session or a reset code lasts.",
     "Whether an answer reveals that an account exists.",
-    "Cookie settings and requests made by other websites.",
+    "Requests made by other websites, apart from the SameSite setting of the session cookie.",
     "Signing in through another company.",
 ]
 left_to_you = [
