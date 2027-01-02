@@ -50,7 +50,7 @@ An AI assistant (Claude) works on this repository once a day. These are its rule
 0.3), fixes alone raise the last one (0.2.0 to 0.2.1). Something that stops working for people who use it raises the
 middle number too, and comes first in the notes.
 
-1. A pull request sets the version in `pyproject.toml`, `claim_check/__init__.py` and `plugin.json`, and renames "Not released yet" in
+1. A pull request sets the version in `pyproject.toml`, `claim_check/__init__.py` and both `plugin.json` files, and renames "Not released yet" in
    `CHANGELOG.md` to the number. A test then lists the examples that need the new version.
 2. A tag with the same number, such as `v0.2.0`, starts the workflow `release`. It tests the package and makes the release,
    with that part of the changelog as its notes. Release tags are final.

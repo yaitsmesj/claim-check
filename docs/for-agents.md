@@ -42,8 +42,8 @@ pip install claimchecks
 uv add --dev claimchecks
 ```
 
-In a uv project, write `uv run claim-check` wherever this page says `claim-check`. To check once and leave the project's own
-files alone: `uvx --from claimchecks claim-check`, or a virtual environment of its own.
+In a uv project, write `uv run --locked claim-check` wherever this page says `claim-check`. To check once and leave the project's own
+files alone: `uvx --from claimchecks==0.2.1 claim-check`, or a virtual environment of its own.
 
 To keep one version, write `claimchecks==` and its number from the [releases page](https://github.com/yaitsmesj/claim-check/releases).
 For a change that isn't released yet, install `https://github.com/yaitsmesj/claim-check/archive/COMMIT.zip`. `git+https://` works
@@ -144,7 +144,7 @@ If your user wants later agents to keep using it, add this to the project's `AGE
 ## Checking behaviour
 
 `claims.toml` lists what was promised, and `my_adapter.py` connects it to the code.
-After changing that code, run `claim-check run claims.toml` (with uv: `uv run claim-check run claims.toml`). 0: all passed. 1: a claim failed. 2: no answer, never a pass.
+After changing that code, run `claim-check run claims.toml` (with uv: `uv run --locked claim-check run claims.toml`). 0: all passed. 1: a claim failed. 2: no answer, never a pass.
 Fix the code, not the claim. New promise: add a claim, or list it under `no_check`.
 Report what failed, what nobody checked and what a person has to decide.
 After you review a change that you did not write, add the line from `claim-check note` to the commit message, with only the files

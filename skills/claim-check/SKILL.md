@@ -18,7 +18,7 @@ plainly what is left.
    needs Python 3.11 or newer and no other packages. The package is called `claimchecks`:
    - pip: `pip install claimchecks`
    - uv: `uv add --dev claimchecks`
-   - For a check that should leave the project's own files alone: `uvx --from claimchecks claim-check`, or a virtual
+   - For a check that should leave the project's own files alone: `uvx --from claimchecks==0.2.1 claim-check`, or a virtual
      environment of its own.
 4. **Match them.** Use `claim-check list`, `claim-check suggest "<request or file>"` and `claim-check show <intent>`. Read the
    exact sentence. Use an intent only if its sentence is what the user meant. If none is, stop here, say so, and write
@@ -51,7 +51,7 @@ report can't know who wrote the change, so a note about your own work would coun
 - "Could not run" is not a pass.
 - Ask the user to read the claims and the adapter. They are short, and everything rests on them.
 
-More, including pull requests and the text for a project's `AGENTS.md`:
-[guide for agents](https://github.com/yaitsmesj/claim-check/blob/main/docs/for-agents.md).
+If the user wants to read more, or to run this on every pull request, point them to the
+[documentation](https://github.com/yaitsmesj/claim-check#use-it).
 
 Running claims runs code. Use a test copy with pretend services, and never real accounts, real money or production data.
