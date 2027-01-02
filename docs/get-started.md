@@ -5,17 +5,17 @@ About ten minutes, most of it reading. You need Python 3.11 or newer. Your own c
 ## 1. Install
 
 ```bash
-pip install https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip
+pip install claimchecks
 ```
 
 There are no other packages to install. In a project that uses uv:
 
 ```bash
-uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip"
+uv add --dev claimchecks
 ```
 
-`git+https://` also works with pip, but not with uv, which can't read this kind of git repository (sha256) yet. This
-address keeps one version: [more on that](for-agents.md#install).
+The package is called `claimchecks`, and the command is `claim-check`. To keep one version, or to try a change that isn't released
+yet: [more on installing](for-agents.md#install).
 
 ## 2. See it find a mistake
 
