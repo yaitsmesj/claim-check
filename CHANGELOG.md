@@ -1,5 +1,11 @@
 # Changelog
 
+## Not released yet
+
+**Fixed**
+
+- `cache/change-shows-up` no longer fails a cache that only takes numbers and refuses empty text.
+
 ## 0.2.1
 
 A claim that compares two versions of a library could pass when it should not. This version fixes that.
