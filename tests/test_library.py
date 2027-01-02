@@ -101,7 +101,7 @@ class Refusals(unittest.TestCase):
         intent = self._copy("cache/value-expires")
         file = intent.folder / "examples.py"
         plain = file.read_text("utf-8")
-        for bug, problem in [("keeps first lifetime", None), ("never expires", "move it from missed() to bugs()")]:
+        for bug, problem in [("delete ignored", None), ("never expires", "move it from missed() to bugs()")]:
             file.write_text(plain + f"\n\ndef missed():\n    yield {bug!r}, Cache({bug!r}).args(*NAMES)\n", "utf-8")
             problems, counts = gate(intent, CATALOG)
             self.assertEqual(counts["missed"], 1)

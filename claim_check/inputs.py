@@ -42,7 +42,7 @@ def _flat(r: random.Random) -> dict:
 GENERATORS = {
     "text": (AWKWARD_TEXT, lambda r: _text(r, 30)),
     "integers": (AWKWARD_INTEGERS, lambda r: r.randrange(-10**12, 10**12)),
-    "json": ([None, True, 0, 1.5, "", [], {}, {"": ""}, [[]], {"a": [1, 0.5, True]}], lambda r: _json(r, 3)),
+    "json": ([None, True, 0, 1.5, 1.07, 0.05, 10.01, "", [], {}, {"": ""}, [[]], {"a": [1, 0.5, True]}], lambda r: _json(r, 3)),
     "json-objects": ([{}, {"": ""}, {"a": None}, {"a": {"b": []}}],
                      lambda r: {_text(r, 6): _json(r, 2) for _ in range(r.randrange(5))}),
     "text-records": ([{}, {"a": ""}, {"a": "x\ny"}, {"a": '"'}, {"a": "\\"}], _flat),

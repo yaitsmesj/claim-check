@@ -16,10 +16,10 @@ plainly what is left.
    was never built is a result already: report it first.
 3. **Find the tool.** Run `claim-check --version`. If it is missing, install it only if the user asked for it or says yes. It
    needs Python 3.11 or newer and no other packages. The package is called `claimchecks`:
-   - pip: `pip install "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip"`
-   - uv: `uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip"`
-   - For a check that should leave the project's own files alone: `uvx --from` or a virtual environment of its own, and that
-     address without `claimchecks @`.
+   - pip: `pip install claimchecks`
+   - uv: `uv add --dev claimchecks`
+   - For a check that should leave the project's own files alone: `uvx --from claimchecks claim-check`, or a virtual
+     environment of its own.
 4. **Match them.** Use `claim-check list`, `claim-check suggest "<request or file>"` and `claim-check show <intent>`. Read the
    exact sentence. Use an intent only if its sentence is what the user meant. If none is, stop here, say so, and write
    ordinary tests.

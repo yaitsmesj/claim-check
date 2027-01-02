@@ -32,23 +32,22 @@ doesn't fit, write an ordinary test. If nothing fits, don't add claim-check.
 Whether to add a tool is your user's decision. If they asked for claim-check, or asked you to choose and add a tool,
 go on. Otherwise ask first.
 
-The package is called `claimchecks` and the command is `claim-check`. `claimcheck` on PyPI is
-another project. This address works with pip, uv and pipx. `git+https://` works with pip only, because uv can't read this
-kind of git repository.
+The package is called `claimchecks` and the command is `claim-check`. `claimcheck`, without the s, is another project.
 
 ```bash
-pip install "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip"
+pip install claimchecks
 ```
 
 ```bash
-uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip"
+uv add --dev claimchecks
 ```
 
 In a uv project, write `uv run claim-check` wherever this page says `claim-check`. To check once and leave the project's own
-files alone, use a virtual environment of its own instead.
+files alone: `uvx --from claimchecks claim-check`, or a virtual environment of its own.
 
-This address keeps one version. The newest one is on the [releases page](https://github.com/yaitsmesj/claim-check/releases).
-For changes that have no version yet, use `.../archive/COMMIT.zip`.
+To keep one version, write `claimchecks==` and its number from the [releases page](https://github.com/yaitsmesj/claim-check/releases).
+For a change that isn't released yet, install `https://github.com/yaitsmesj/claim-check/archive/COMMIT.zip`. `git+https://` works
+with pip but not with uv, which can't read this kind of git repository (sha256).
 
 ## Set up
 
@@ -154,8 +153,8 @@ you read.
 
 Leave out the part that your user doesn't use.
 
-There is also a [skill](../skills/claim-check/SKILL.md). Copy its folder to where the project keeps skills, such as
-`.claude/skills/` or `.agents/skills/`.
+There is also a [skill](../skills/claim-check/SKILL.md), and a [plugin](get-started.md#7-let-your-ai-use-it-too) that holds it for
+Claude Code and Codex. Or copy its folder to where the project keeps skills, such as `.claude/skills/` or `.agents/skills/`.
 
 ## What to tell your user
 

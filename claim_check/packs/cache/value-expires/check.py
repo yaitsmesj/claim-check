@@ -16,3 +16,11 @@ def check(ctx, reset, set, get, advance, miss, seconds):
     late = do(ctx, get, "key", step="getting")
     if not is_miss(late, miss):
         ctx.fail(f"after {seconds + 1} seconds a value with a lifetime of {seconds} was still there: {short(late)}")
+    ctx.case()
+    do(ctx, set, "again", "stored", seconds, step="storing")
+    do(ctx, advance, 1, step="moving the clock")
+    do(ctx, set, "again", "stored", seconds, step="storing again")
+    do(ctx, advance, seconds - 1, step="moving the clock")
+    renewed = do(ctx, get, "again", step="getting")
+    if not equal(renewed, "stored"):
+        ctx.fail(f"{seconds - 1} of {seconds} seconds after storing a value again get returned {short(renewed)}")

@@ -7,6 +7,10 @@ def check(ctx, reset, sign_up, sign_in, send_code, use_code):
     if refused(sent):
         ctx.fail(f"sending a reset code ended with {sent.describe()}")
     ctx.case()
+    later = send_code.call("bo")
+    if refused(later):
+        ctx.fail(f"sending a reset code to bo ended with {later.describe()}")
+    ctx.case()
     used = use_code.call(sent.value, "New-password 1")
     if not used.ok or used.value is False:
         ctx.fail(f"the first use of the code ended with {used.describe()}")

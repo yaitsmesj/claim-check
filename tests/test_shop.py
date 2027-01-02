@@ -38,6 +38,9 @@ class Made(unittest.TestCase):
         self.assertEqual(tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]["version"], __version__)
         plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text("utf-8"))
         self.assertEqual(plugin.get("version", __version__), __version__)
+        shared = json.loads((ROOT / "plugin.json").read_text("utf-8"))  # the same plugin, for assistants other than Claude Code
+        self.assertEqual(shared.pop("version"), __version__)
+        self.assertEqual({key: value for key, value in shared.items() if key != "$schema"}, plugin)
         for page in [ROOT / "README.md", ROOT / "skills/claim-check/SKILL.md", *ROOT.glob("docs/*.md")]:
             for tag in re.findall(r"(?:uses: yaitsmesj/claim-check@|claim-check/archive/refs/tags/)(v[\d.]*\d)", page.read_text("utf-8")):
                 self.assertEqual(tag, f"v{__version__}", page.name)
@@ -61,8 +64,7 @@ class Made(unittest.TestCase):
         self.assertIn("](https://raw.githubusercontent.com/yaitsmesj/claim-check/v9/docs/images/payments-fail.svg)", text)
         self.assertIn("](https://github.com/yaitsmesj/claim-check/blob/v9/docs/map.md)", text)
         self.assertIn("\npip install claimchecks\n", text)
-        self.assertIn('`uv add --dev "claimchecks"`', text)
-        self.assertNotIn("archive/refs/tags", text)
+        self.assertIn("`uv add --dev claimchecks`", text)
 
 
 class StartedSite(unittest.TestCase):

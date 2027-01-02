@@ -7,6 +7,10 @@
 - `signin/session-cookie-flags`: signs in with the form of a website and looks at the cookie that keeps someone signed in. It fails
   when scripts can read that cookie, or when `SameSite` is missing ([#2](https://github.com/yaitsmesj/claim-check/issues/2)).
 
+**Fixed**
+
+- `cache/change-shows-up` no longer fails a cache that only takes numbers and refuses empty text.
+
 ## 0.2.1
 
 A claim that compares two versions of a library could pass when it should not. This version fixes that.

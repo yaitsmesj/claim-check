@@ -64,11 +64,10 @@ summary of the run), and as a badge like the one on this page.
 ## Use it
 
 ```bash
-pip install https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip
+pip install claimchecks
 ```
 
-With uv: `uv add --dev "claimchecks @ https://github.com/yaitsmesj/claim-check/archive/refs/tags/v0.2.1.zip"`. The package is
-called `claimchecks`, the command `claim-check`.
+With uv: `uv add --dev claimchecks`. The package is called `claimchecks`, the command `claim-check`.
 
 ```bash
 claim-check start cache --adapter python
@@ -102,6 +101,23 @@ claim-check reviews --base origin/main
 
 > **There is no sandbox.** Running a claims file runs your code and the code in the packs it uses, with your rights on your
 > computer. Only run files and packs you trust, and use test accounts: [security](SECURITY.md).
+
+### As a plugin for your AI assistant
+
+The plugin teaches your assistant to choose the claims, write the adapter and report the gaps. In Claude Code:
+
+```text
+/plugin install claim-check --marketplace yaitsmesj/claim-check
+```
+
+In Codex:
+
+```bash
+codex plugin marketplace add yaitsmesj/claim-check
+codex plugin add claim-check@claim-check
+```
+
+Then ask: "Check this against what I asked for." For other assistants, [copy the skill](docs/get-started.md#7-let-your-ai-use-it-too).
 
 ### On every pull request
 
