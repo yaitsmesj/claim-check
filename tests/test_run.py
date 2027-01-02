@@ -497,6 +497,22 @@ class Commands(Files):
         self.assertTrue(out.isascii())
         self.assertNotIn("signin_", call("start", "signin")[1])
 
+    def test_same_output_could_not_run_when_nothing_returns_a_value(self):
+        (self.folder / "never.py").write_text(
+            "def never(x):\n    raise NotImplementedError\n"
+            "def refuse_text(x):\n"
+            "    if isinstance(x, str):\n        raise ValueError('text')\n"
+            "    return x\n")
+        head = '[[claim]]\nabout = "x"\nintent = "core/same-output-as-before"\n'
+        code, out, _ = call("run", self.claims(
+            head + 'before = "python:never:never"\nafter = "python:never:never"\ninputs = [1, 2, 3]\n'))
+        self.assertEqual(code, 2, out)
+        self.assertIn("no input gave a value on either side", out)
+        code, out, _ = call("run", self.claims(
+            head + 'before = "python:never:refuse_text"\nafter = "python:never:refuse_text"\n'
+            'inputs = [1, "a", 2]\n'))
+        self.assertEqual(code, 0, out)
+
     def test_code_that_refuses_with_unusual_errors_still_passes(self):
         (self.folder / "strict.py").write_text(
             "import ast, os\nclass Mode: safe = 1\ndef mode(): return getattr(Mode, os.environ['A'])\n"
@@ -505,7 +521,7 @@ class Commands(Files):
         for text in ['intent = "core/setting-unknown-refused"\nread = "python:strict:mode"\nname = "A"\n'
                      'unknown = ["sfae"]\nfallback = "off"\n',
                      'intent = "core/same-output-as-before"\nbefore = "python:strict:old"\nafter = "python:strict:new"\n'
-                     'inputs = ["a b"]\n']:
+                     'inputs = ["a", "a +"]\n']:
             code, out, _ = call("run", self.claims(head + text))
             self.assertEqual(code, 0, out)
 

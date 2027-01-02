@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from claim_check.catalog import Catalog, Intent, lint, load_examples, load_plain_words
-from claim_check.core import FAILED, PASSED
+from claim_check.core import COULD_NOT_RUN, FAILED, PASSED
 from claim_check.runner import run_intent
 
 MIN_GOOD, MIN_BUGS = 2, 3
@@ -26,7 +26,10 @@ def gate(intent: Intent, catalog: Catalog) -> tuple[list[str], dict]:
     for name, args in examples.bugs():
         counts["bugs"] += 1
         result = run_intent(intent, args, catalog)[0]
-        if result.verdict == FAILED:
+        # A bug is caught when the check refuses to pass it. "Could not run" counts when the check
+        # itself reached that answer; a crash in the check, or a check that isn't connected, does not.
+        broke = result.detail.startswith("the check itself broke") or result.detail.startswith("not connected")
+        if result.verdict == FAILED or (result.verdict == COULD_NOT_RUN and not broke):
             counts["caught"] += 1
         else:
             problems.append(f"planted bug {name!r} was not caught: {result.verdict}: {result.detail}")
