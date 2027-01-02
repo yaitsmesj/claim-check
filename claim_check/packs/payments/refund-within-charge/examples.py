@@ -22,3 +22,12 @@ def bugs():
         "full refund refused",
     ]:
         yield bug, Shop(bug).args(*NAMES)
+
+    trusting = Shop()
+
+    def first_refund_is_free(order, amount, key):
+        if order in trusting.given and amount > trusting.total(order):
+            raise ValueError("more than was paid")
+        trusting.given[order] = trusting.given.get(order, 0) + amount
+
+    yield "the first refund has no limit", {**trusting.args(*NAMES), "refund": first_refund_is_free}
