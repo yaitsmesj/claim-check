@@ -23,6 +23,8 @@ def store(clear="one"):
 def good():
     yield "drops the old copy", store()
     yield "drops everything", store("all")
+    numbers = store()
+    yield "only takes numbers", {**numbers, "write": lambda key, value: numbers["write"](key, int(value))}
 
 
 def bugs():
@@ -44,3 +46,11 @@ def bugs():
         return cache[key]
 
     yield "a change to 0 or empty text is not noticed", {"write": write, "read": read}
+
+    loses = store()
+
+    def write_numbers(key, value):
+        loses["write"](key, None)
+        loses["write"](key, int(value))
+
+    yield "a refused change loses the old value", {"write": write_numbers, "read": loses["read"]}

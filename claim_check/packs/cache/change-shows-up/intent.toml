@@ -7,6 +7,7 @@ reviewers = []
 not_checked = [
     "Changes made by another program.",
     "A read and a write at the same moment.",
+    "Whether empty text should be accepted: a store that refuses it must only keep the old value.",
     "A write after the old value expired: cache/matches-plain-table tries that.",
 ]
 suggest_when = ["cache", "cached", "caching", "stale", "out of date", "invalidate", "invalidation", "refresh"]
