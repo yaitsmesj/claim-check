@@ -2,6 +2,12 @@
 
 ## Not released yet
 
+**New**
+
+- `signin/reset-code-many-values`: asks for 300 reset codes and counts the characters that really change from code to code. It
+  fails when a code comes twice, or when a program could try them all, such as six digits
+  ([#3](https://github.com/yaitsmesj/claim-check/issues/3)).
+
 **Fixed**
 
 - `cache/change-shows-up` no longer fails a cache that only takes numbers and refuses empty text.

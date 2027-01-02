@@ -2,7 +2,7 @@
 
 Made by `python projects/shop/plant_bugs.py --write`. Don't edit it by hand.
 
-**26 of 29 noticed.** We chose these mistakes ourselves, so this is not a measure of how many real bugs the checks find.
+**27 of 29 noticed.** We chose these mistakes ourselves, so this is not a measure of how many real bugs the checks find.
 
 | Mistake | Noticed by | What the report says |
 |---|---|---|
@@ -31,7 +31,7 @@ Made by `python projects/shop/plant_bugs.py --write`. Don't edit it by hand.
 | An unknown currency quietly becomes a dollar | `core/setting-defined` | core/setting-unknown-refused: SHOP_CURRENCY = 'euro' gave '$' instead of an error or '€' |
 | The order form accepts 0 pieces | `core/listed-input-refused` | '0' was accepted and returned 0 |
 | Someone who signs up with a name that is taken gets the account | `signin/taken-name-kept` | after a second sign-up with 'ann', signing in as ann with the first password was refused: Refused: wrong name or password |
-| Reset codes are short enough to guess | **nobody** | Nothing. Can you write a check? |
+| Reset codes are short enough to guess | `signin/reset-code-many-values` | reset codes of 6 characters allow about as many codes as there are numbers with 6 digits, not 15 |
 | The session cookie can be read by scripts on the page | **nobody** | Nothing. Can you write a check? |
 | The password form has no label for its field | `web/form-labels` | /login line 1: input has no label with text |
 | The cost of guessing passwords is almost nothing | **nobody** | Nothing. Can you write a check? |
