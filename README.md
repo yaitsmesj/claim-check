@@ -104,7 +104,8 @@ claim-check reviews --base origin/main
 
 ### As a plugin for your AI assistant
 
-The plugin teaches your assistant to choose the claims, write the adapter and report the gaps. In Claude Code:
+The plugin holds one [skill](skills/claim-check/SKILL.md). It teaches your assistant to choose the claims, write the adapter and
+report the gaps. In Claude Code:
 
 ```text
 /plugin install claim-check --marketplace yaitsmesj/claim-check
@@ -117,7 +118,16 @@ codex plugin marketplace add yaitsmesj/claim-check
 codex plugin add claim-check@claim-check
 ```
 
-Then ask: "Check this against what I asked for." For other assistants, [copy the skill](docs/get-started.md#7-let-your-ai-use-it-too).
+Then ask, for example:
+
+- "Check this against what I asked for."
+- "Does the refund code do what the request says? Only check it, don't change it."
+- "Who reviewed this branch, and which files did nobody look at?"
+
+The plugin has no hooks and no servers. It collects nothing and sends nothing. If the command `claim-check` is missing, the
+skill tells your assistant to ask you before installing it from PyPI. Questions and problems:
+[issues](https://github.com/yaitsmesj/claim-check/issues). For other assistants,
+[copy the skill](docs/get-started.md#7-let-your-ai-use-it-too).
 
 ### On every pull request
 
