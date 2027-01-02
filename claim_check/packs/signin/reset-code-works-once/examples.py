@@ -28,3 +28,15 @@ class Quiet(Accounts):
 def bugs():
     for bug in ['code works again', 'changes everyone', 'new password not saved']:
         yield bug, Accounts(bug).args(*NAMES)
+
+    class LastAsked(Accounts):
+        def send_code(self, name):
+            self.asked = name
+            return super().send_code(name)
+
+        def use_code(self, code, password):
+            if code in self.codes:
+                self.codes[code] = self.asked
+            return super().use_code(code, password)
+
+    yield "the code changes whoever asked last", LastAsked().args(*NAMES)
