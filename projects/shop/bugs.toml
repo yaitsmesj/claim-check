@@ -162,7 +162,6 @@ what = "Reset codes are short enough to guess"
 file = "accounts.py"
 find = "code = secrets.token_urlsafe(24)"
 put = 'code = f"{secrets.randbelow(10**6):06}"'
-missed = true
 
 [[bug]]
 what = "The session cookie can be read by scripts on the page"

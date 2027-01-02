@@ -1,0 +1,36 @@
+id = "signin/reset-code-many-values"
+version = 1
+sentence = "300 calls of {send_code} give 300 different reset codes, with at least as many possible values as a number with {digits} digits."
+why = "A program can try every code of six digits, and the one that fits opens the account."
+status = "tested"
+reviewers = []
+not_checked = [
+    "Whether the next code can be predicted, such as a hash of the time or of a small number. Read how the code is made.",
+    "Places that depend on each other, such as words from a list or a code written twice. They count as more codes than there are.",
+    "Whether the number of guesses is limited. With a strict limit a short code can be fine, and this claim does not fit.",
+    "How long a reset code lasts.",
+]
+suggest_when = ["forgot password", "reset password", "password reset", "reset link", "reset code"]
+
+# Swap in a target that gives wrong answers: the check has to notice.
+[sabotage]
+send_code = "junk"
+
+[args.reset]
+kind = "target"
+setup = true
+meaning = "Starts again with no accounts. Called with no input."
+
+[args.sign_up]
+kind = "target"
+setup = true
+meaning = "Makes an account. Called with a name and a password. If names must be email addresses, let your adapter add the rest."
+
+[args.send_code]
+kind = "target"
+meaning = "Called with a name. Returns the reset code that the user would get by email. Here it is called 300 times for one user: switch off a limit on requests in the test copy, and if an open code is sent again, let your adapter end it first."
+
+[args.digits]
+kind = "any"
+default = 15
+meaning = "How many digits a number needs to have as many possible values as a reset code should. A code of six digits has 6, and 16 random characters from 0-9 and a-f have 19."
