@@ -15,3 +15,4 @@ def bugs():
         yield bug, Cache(bug).args(*NAMES)
     cache = Cache()
     yield "expires at once", {**cache.args("reset", "get", "advance"), "set": lambda k, v, s: cache.set(k, v, 0)}
+    yield "storing again keeps the old end time", Cache("keeps first lifetime").args(*NAMES)
