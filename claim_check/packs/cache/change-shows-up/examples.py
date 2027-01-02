@@ -30,3 +30,17 @@ def bugs():
     yield "drops a differently written key", store("wrong key")
     yield "keeps the first copy", store("first time")
     yield "one place for all keys", store("one key for all")
+
+    data, cache = {}, {}
+
+    def write(key, value):
+        data[key] = value
+        if value:
+            cache.pop(key, None)
+
+    def read(key):
+        if key not in cache:
+            cache[key] = data[key]
+        return cache[key]
+
+    yield "a change to 0 or empty text is not noticed", {"write": write, "read": read}
