@@ -63,6 +63,13 @@ site = { start = "python:adapter:start_site" }
 paths = ["/account", "/orders", "/admin/export"]
 signed_in = { Cookie = "session=test-session" }
 
+[[claim]]
+intent = "signin/session-cookie-flags"
+about = "Scripts on a page can't read the cookie that keeps someone signed in"
+site = { start = "python:adapter:start_site" }
+form = { name = "ann", password = "a-long-password" }
+private_path = "/account"
+
 # --- products ---
 
 [[claim]]

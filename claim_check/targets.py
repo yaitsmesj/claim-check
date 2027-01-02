@@ -17,6 +17,7 @@ import sys
 import tempfile
 import types
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 
@@ -270,12 +271,17 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 @dataclass
 class WebTarget(Target):
-    """A website. The value is a dict with status, location and body. Redirects are not followed."""
+    """A website. The value is a dict with status, location and body. Redirects are not followed.
+
+    With `form`, it sends that table as an HTML form (POST), and the value also has `cookies`: each Set-Cookie line. They are left
+    out of other answers, because a new cookie in each answer would make two equal pages look different.
+    """
 
     base: str = ""
 
-    def call(self, path="/", headers=None, env=None) -> Outcome:
-        request = urllib.request.Request(self.base.rstrip("/") + path, headers=headers or {})
+    def call(self, path="/", headers=None, env=None, form=None) -> Outcome:
+        data = None if form is None else urllib.parse.urlencode(form).encode()
+        request = urllib.request.Request(self.base.rstrip("/") + path, data, headers or {})
         opener = urllib.request.build_opener(_NoRedirect)
         try:
             response = opener.open(request, timeout=20)
@@ -284,11 +290,14 @@ class WebTarget(Target):
         except (OSError, ValueError) as e:
             raise BadTarget(f"can't reach {self.base}: {e}") from e
         with response:
-            return Outcome({
+            answer = {
                 "status": response.status if hasattr(response, "status") else response.code,
                 "location": response.headers.get("Location", ""),
                 "body": response.read(1_000_000).decode("utf-8", "replace"),
-            })
+            }
+            if form is not None:
+                answer["cookies"] = response.headers.get_all("Set-Cookie") or []
+            return Outcome(answer)
 
 
 SABOTAGE_VALUE = "<<sabotaged by claim-check>>"
@@ -316,7 +325,7 @@ class Sabotaged(Target):
         if self.how == "counter":
             return Outcome(self.count)
         if self.how == "open":
-            return Outcome({"status": 200, "location": "", "body": "open"})
+            return Outcome({"status": 200, "location": "", "body": "open", "cookies": []})
         if self.how == "changes":
             for value in args:
                 value.append(SABOTAGE_VALUE) if isinstance(value, list) else value.update({SABOTAGE_VALUE: 1})
