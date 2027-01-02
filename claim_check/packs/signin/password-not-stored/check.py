@@ -8,7 +8,7 @@ def forms(password):
     data = password.encode()
     yield "as it is", password
     yield "as base64", base64.b64encode(data).decode().rstrip("=")
-    for kind in ("md5", "sha1", "sha256"):
+    for kind in ("md5", "sha1", "sha256", "sha512"):
         digest = hashlib.new(kind, data).digest()
         yield f"as its {kind} with nothing added", digest.hex()
         yield f"as its {kind} with nothing added", base64.b64encode(digest).decode().rstrip("=")

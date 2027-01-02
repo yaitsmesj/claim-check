@@ -17,3 +17,10 @@ def good():
 def bugs():
     for bug in ["stored as it is", "stored as base64", "direct hash"]:
         yield bug, Accounts(bug).args(*NAMES)
+
+    class Sha512(Accounts):
+        def _hash(self, name, password):
+            import hashlib
+            return hashlib.sha512(password.encode()).hexdigest()
+
+    yield "a direct sha512", Sha512().args(*NAMES)

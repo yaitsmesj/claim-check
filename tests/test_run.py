@@ -239,6 +239,9 @@ class Run(Files):
             self.assertEqual(repr(make_inputs(spec)), repr(make_inputs(spec)))
             self.assertEqual(len(make_inputs(spec)), 61)
             self.assertNotEqual(repr(make_inputs(spec)), repr(make_inputs({**spec, "seed": 4})))
+        json_inputs = make_inputs({"generate": "json", "count": 60, "seed": 3})
+        for value in (1.07, 0.05, 10.01):
+            self.assertIn(value, json_inputs)
 
 
 class StartedPrograms(Files):
