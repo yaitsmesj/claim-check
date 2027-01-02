@@ -39,6 +39,7 @@ class Made(unittest.TestCase):
         plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text("utf-8"))
         self.assertEqual(plugin.get("version", __version__), __version__)
         shared = json.loads((ROOT / "plugin.json").read_text("utf-8"))  # the same plugin, for assistants other than Claude Code
+        self.assertEqual(shared.pop("version"), __version__)
         self.assertEqual({key: value for key, value in shared.items() if key != "$schema"}, plugin)
         for page in [ROOT / "README.md", ROOT / "skills/claim-check/SKILL.md", *ROOT.glob("docs/*.md")]:
             for tag in re.findall(r"(?:uses: yaitsmesj/claim-check@|claim-check/archive/refs/tags/)(v[\d.]*\d)", page.read_text("utf-8")):

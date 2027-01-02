@@ -1,6 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "claim-check",
+  "version": "0.2.1",
   "description": "How sure can you be about AI-built work? Checks finished code against what the user asked for with ready-made checks, not an AI, and shows which AI models reviewed a change.",
   "author": {
     "name": "claim-check contributors"
