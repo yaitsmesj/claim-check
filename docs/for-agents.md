@@ -154,8 +154,8 @@ you read.
 
 Leave out the part that your user doesn't use.
 
-There is also a [skill](../skills/claim-check/SKILL.md). Copy its folder to where the project keeps skills, such as
-`.claude/skills/` or `.agents/skills/`.
+There is also a [skill](../skills/claim-check/SKILL.md), and a [plugin](get-started.md#7-let-your-ai-use-it-too) that holds it for
+Claude Code and Codex. Or copy its folder to where the project keeps skills, such as `.claude/skills/` or `.agents/skills/`.
 
 ## What to tell your user
 

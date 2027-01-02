@@ -110,7 +110,15 @@ adapter and report gaps honestly. In Claude Code 2.1.275 or newer, this adds it 
 /plugin install claim-check --marketplace yaitsmesj/claim-check
 ```
 
-For other assistants, copy the folder `skills/claim-check` to where the assistant keeps its skills. For a whole team, put it in
+In Codex, these two commands add it:
+
+```bash
+codex plugin marketplace add yaitsmesj/claim-check
+codex plugin add claim-check@claim-check
+```
+
+The file [plugin.json](../plugin.json) describes the same plugin in Agent Plugins, a format that several assistants share.
+For an assistant without plugins, copy the folder `skills/claim-check` to where it keeps its skills. For a whole team, put it in
 the project: `.agents/skills/` works for several assistants, `.claude/skills/` for Claude Code. The skill still needs the
 command from step 1.
 
