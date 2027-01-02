@@ -17,3 +17,12 @@ def check(ctx, reset, charge, refund, total):
         wanted = 500 - first - (second if allowed else 0)
         if not equal(left, wanted):
             ctx.fail(f"after refunds of {first} and {second} from 500 the total is {short(left)}, not {wanted}")
+    ctx.case()
+    do(ctx, reset, step="reset")
+    do(ctx, charge, "order-1", 500, "charge", step="the charge")
+    result = refund.call("order-1", 900, "refund-1")
+    if result.ok:
+        ctx.fail("a first refund of 900 from 500 was accepted")
+    left = do(ctx, total, "order-1", step="reading the total")
+    if not equal(left, 500):
+        ctx.fail(f"after a refused first refund of 900 from 500 the total is {short(left)}, not 500")
